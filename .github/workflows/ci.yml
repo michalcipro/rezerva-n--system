@@ -29,6 +29,11 @@ jobs:
         run: npm run typecheck
       - name: Testy
         run: npm test
+      # stejné testy v časovém pásmu klientů (letní/zimní čas) – engine musí počítat stejně jako server v UTC
+      - name: Testy v časovém pásmu Praha
+        run: npm test
+        env:
+          TZ: Europe/Prague
       - name: Sestavení testovací verze (artefakt)
         run: npm run build
       - name: Sestavení ostrého provozu
