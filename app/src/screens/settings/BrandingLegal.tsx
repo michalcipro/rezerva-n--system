@@ -4,8 +4,11 @@ import { Markdown } from '../../components/Markdown';
 import { MAX_LEGAL_LENGTH, updateSettings } from '../../engine/commands';
 import { legalDraftProblems } from '../../engine/legalDraft';
 import { formatDateTimeShort } from '../../engine/format';
-import { useClinic, useCommand } from '../../store/hooks';
+import { dateOf } from '../../engine/time';
+import { useClinic, useCommand, useNow } from '../../store/hooks';
 import { Button, Callout, Card, Field, Input, Segmented, Textarea } from '../../ui';
+import { LegalGeneratorDialog } from './LegalGeneratorDialog';
+import { legalOutdated, type LegalDraft } from './legalGenerator';
 
 /**
  * Vzhled provozovny (barva značky, logo) a její právní texty – každá provozovna na platformě má vlastní.
@@ -130,11 +133,24 @@ export function LegalTextsSection({ headingId }: { headingId: string }): JSX.Ele
   const [terms, setTerms] = useState(saved.terms);
   const [privacy, setPrivacy] = useState(saved.privacy);
   const [preview, setPreview] = useState(false);
+  const [genOpen, setGenOpen] = useState(false);
+  const [generated, setGenerated] = useState<LegalDraft | null>(null);
+  const now = useNow();
 
   useEffect(() => {
     setTerms(saved.terms);
     setPrivacy(saved.privacy);
   }, [saved.terms, saved.privacy]);
+
+  const outdated = legalOutdated(clinic, saved.terms, dateOf(now));
+  const create = (draft: LegalDraft): void => {
+    setTerms(draft.terms);
+    setPrivacy(draft.privacy);
+    setGenerated(draft);
+    setDoc('terms');
+    setPreview(true);
+    setGenOpen(false);
+  };
 
   const dirty = terms !== saved.terms || privacy !== saved.privacy;
   const value = doc === 'terms' ? terms : privacy;
@@ -152,10 +168,39 @@ export function LegalTextsSection({ headingId }: { headingId: string }): JSX.Ele
         </p>
       </div>
       <div className="set-legal">
-        <Callout tone="info" icon="info">
-          Vložte texty zkontrolované advokátem (šablony dodá dodavatel systému). Formátování: řádek začínající # je nadpis, - odrážka, **tučně**.
-          Dokud tu text není, klienti uvidí obecnou stránku platformy.
+        <Callout
+          tone="info"
+          icon="info"
+          title="Texty podle vašeho nastavení"
+          actions={
+            <Button size="sm" variant="primary" icon="file" onClick={() => setGenOpen(true)}>
+              Vytvořit podle nastavení
+            </Button>
+          }
+        >
+          Aplikace sestaví obchodní podmínky i informace o zpracování osobních údajů z ověřených šablon a z toho, jak máte nastavené storno pravidla, platby,
+          permanentky a další funkce. Texty pak můžete upravit. Formátování: řádek začínající # je nadpis, - odrážka, **tučně**. Dokud tu text není, klienti uvidí
+          obecnou stránku platformy.
         </Callout>
+        {outdated.length > 0 && !(generated && dirty) && (
+          <Callout
+            tone="warning"
+            icon="alert"
+            title="Uložené podmínky neodpovídají nastavení"
+            actions={
+              <Button size="sm" variant="secondary" onClick={() => setGenOpen(true)}>
+                Vytvořit znovu
+              </Button>
+            }
+          >
+            Od uložení se změnilo: {outdated.join(', ')}. Klienti v aplikaci vidí nová pravidla, v obchodních podmínkách ale zůstala stará – vytvořte texty znovu a uložte je.
+          </Callout>
+        )}
+        {generated && dirty && (
+          <Callout tone="success" icon="checkCircle" title="Texty jsou vytvořené – zatím neuložené">
+            Projděte náhled obou dokumentů{generated.missing.length ? ', doplňte údaje označené [DOPLŇTE …]' : ''} a uložte je tlačítkem Uložit texty.
+          </Callout>
+        )}
         <div className="set-legal__bar">
           <Segmented
             aria-label="Dokument"
@@ -197,6 +242,7 @@ export function LegalTextsSection({ headingId }: { headingId: string }): JSX.Ele
           </Button>
         </div>
       </div>
+      <LegalGeneratorDialog open={genOpen} onClose={() => setGenOpen(false)} onCreate={create} overwrite={!!(terms.trim() || privacy.trim())} />
     </Card>
   );
 }

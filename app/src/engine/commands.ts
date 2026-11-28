@@ -68,6 +68,7 @@ import {
   getService,
   getSession,
   getTherapist,
+  packageEntryOf,
   packageUsage,
   therapistName,
 } from './selectors';
@@ -374,8 +375,6 @@ export const createBooking: Command<CreateBookingInput, Id> = (d, input, ctx) =>
       if (!pkg) return fail('Klient nemá platnou permanentku s volným vstupem pro tuto službu.');
       payment.packageId = pkg.id;
       payment.paid = true;
-      const u = packageUsage(d, pkg, dateOf(ctx.now));
-      notices.push(`Vstup ${u.used + u.forfeited + u.reserved + 1}/${u.total} z permanentky ${pkg.name}.`);
       break;
     }
     case 'credit': {
@@ -447,6 +446,12 @@ export const createBooking: Command<CreateBookingInput, Id> = (d, input, ctx) =>
     fromWaitlist: input.fromWaitlist,
   };
   d.bookings.push(booking);
+  if (payment.method === 'package' && payment.packageId) {
+    // pořadí vstupu stejně jako kalendář, karta klienta a Vstupy a platby (podle data termínu)
+    const pkg = getPackage(d, payment.packageId);
+    const n = packageEntryOf(d, booking);
+    if (pkg && n) notices.push(`Vstup ${n}/${pkg.entriesTotal} z permanentky ${pkg.name}.`);
+  }
   if (payment.method === 'qr') {
     const req = addPaymentRequest(d, ctx, {
       clientId: client.id,
@@ -505,8 +510,9 @@ function refundPayment(d: ClinicState, ctx: Ctx, b: Booking, amount: number, not
   }
   if (b.payment.method === 'package') return 'Vstup se vrátil na permanentku.';
   if (b.payment.paid && b.payment.paidAmount > 0 && amount > 0) {
+    // zůstatek u klienta: s kreditem ho klient použije, bez kreditu ho recepce vrátí (payOutCredit)
     addLedger(d, ctx, { clientId: b.clientId, amount, kind: 'refund', bookingId: b.id, note });
-    return `${formatMoney(amount)} vráceno na kredit.`;
+    return moduleOn(d, 'credit') ? `${formatMoney(amount)} vráceno na kredit.` : `Zaplacených ${formatMoney(amount)} vám vrátíme.`;
   }
   return '';
 }
@@ -809,6 +815,57 @@ function settle(d: ClinicState, ctx: Ctx, b: Booking, method: MoneyMethod | 'cre
   return ok(undefined);
 }
 
+/**
+ * Oprava omylem zapsaného nedostavení: poplatek zmizí a s ním i to, co nedostavení udělalo s penězi.
+ * - Předplacený termín: poplatek se ponechal z platby, zbytek šel klientovi zpět. Termín proběhl, platba za něj
+ *   tedy platí celá – vrácená část se vezme zpět z kreditu (co tam už není, zůstane k úhradě na místě).
+ * - Poplatek zaplacený penězi (karta, hotově, QR, převod) se započte na cenu termínu, klient neplatí dvakrát.
+ * - Poplatek stržený z kreditu se vrátí na kredit; nezaplacený poplatek se zruší i s QR výzvou.
+ * - Vstup z permanentky a náhradní termín se termínem spotřebují, není co vracet.
+ */
+function undoNoShowFee(d: ClinicState, ctx: Ctx, b: Booking): void {
+  const fee = b.fee;
+  closeRequests(d, ctx, b.id, 'storno_fee', 'cancelled');
+  b.fee = undefined;
+  if (!fee || fee.status !== 'paid' || fee.amount <= 0 || fee.settledBy === 'package_entry') return;
+  if (b.payment.method === 'makeup') return;
+  if (b.payment.paid && b.payment.paidAmount > 0) {
+    // poplatek se ponechal z předplacené ceny; vrácený zbytek (refundPayment při nedostavení) patří zpět termínu
+    const back = Math.max(0, b.payment.paidAmount - fee.amount);
+    if (back <= 0) return;
+    const take = Math.min(back, Math.max(0, clientCredit(d, b.clientId)));
+    if (take > 0) addLedger(d, ctx, { clientId: b.clientId, amount: -take, kind: 'booking_payment', bookingId: b.id, note: 'Oprava docházky – termín proběhl, vrácená část platby zpět na termín' });
+    const missing = back - take;
+    if (missing > 0) {
+      // zbytek už klient dostal (vyplacený kredit) – doplatí ho na místě
+      b.payment.paidAmount -= missing;
+      b.payment.paid = false;
+      if (b.payment.method !== 'onsite' && b.payment.method !== 'qr') b.payment.method = 'onsite';
+    }
+    return;
+  }
+  if (fee.settledBy === 'credit') {
+    addLedger(d, ctx, { clientId: b.clientId, amount: fee.amount, kind: 'refund', bookingId: b.id, note: 'Zrušení poplatku za nedostavení' });
+    return;
+  }
+  // zaplaceno penězi: platba poplatku se přeúčtuje na cenu termínu
+  const rec = d.payments.find((p) => p.bookingId === b.id && p.purpose === 'storno_fee' && p.amount === fee.amount);
+  if (rec) {
+    rec.purpose = 'booking';
+    rec.note = `${rec.note} – přeúčtováno na termín (proběhl)`;
+  }
+  const applied = Math.min(fee.amount, Math.max(0, b.price - b.payment.paidAmount));
+  b.payment.paidAmount += applied;
+  if (b.payment.paidAmount >= b.price) {
+    b.payment.paid = true;
+    b.payment.paidAt = ctx.now;
+    b.payment.settledBy = fee.settledBy;
+    closeRequests(d, ctx, b.id, 'booking', 'cancelled');
+  }
+  if (fee.amount > applied)
+    addLedger(d, ctx, { clientId: b.clientId, amount: fee.amount - applied, kind: 'refund', bookingId: b.id, note: 'Přeplatek poplatku po opravě docházky' });
+}
+
 export const markCompleted: Command<{ bookingId: Id; settleWith?: MoneyMethod | 'credit' | null }> = (d, input, ctx) => {
   if (!isStaff(ctx)) return fail('Docházku zapisuje personál.');
   // platby přijímá recepce nebo majitel (finanční akce jsou v registry.ts jen pro ně); terapeut zapíše jen docházku
@@ -816,12 +873,7 @@ export const markCompleted: Command<{ bookingId: Id; settleWith?: MoneyMethod | 
   const b = findBooking(d, input.bookingId);
   if (!b) return fail('Rezervace neexistuje.');
   if (b.status !== 'confirmed' && b.status !== 'no_show') return fail('Termín nelze označit jako proběhlý.');
-  if (b.status === 'no_show') {
-    // oprava omylem zapsaného nedostavení
-    if (b.fee?.status === 'paid' && b.fee.settledBy === 'credit')
-      addLedger(d, ctx, { clientId: b.clientId, amount: b.fee.amount, kind: 'refund', bookingId: b.id, note: 'Zrušení poplatku za nedostavení' });
-    b.fee = undefined;
-  }
+  if (b.status === 'no_show') undoNoShowFee(d, ctx, b);
   b.status = 'completed';
   if (input.settleWith && (b.payment.method === 'onsite' || b.payment.method === 'qr') && !b.payment.paid) {
     const r = settle(d, ctx, b, input.settleWith);
@@ -920,7 +972,7 @@ export const waiveFee: Command<{ bookingId: Id; reason: string }> = (d, input, c
   if (b.fee.status === 'paid' && b.fee.settledBy === 'credit' && b.fee.amount > 0)
     addLedger(d, ctx, { clientId: b.clientId, amount: b.fee.amount, kind: 'refund', bookingId: b.id, note: 'Odpuštění poplatku' });
   if (b.fee.status === 'paid' && b.fee.settledBy !== 'credit' && b.fee.settledBy !== 'package_entry' && b.fee.amount > 0)
-    addLedger(d, ctx, { clientId: b.clientId, amount: b.fee.amount, kind: 'refund', bookingId: b.id, note: 'Odpuštění poplatku (vráceno na kredit)' });
+    addLedger(d, ctx, { clientId: b.clientId, amount: b.fee.amount, kind: 'refund', bookingId: b.id, note: moduleOn(d, 'credit') ? 'Odpuštění poplatku (vráceno na kredit)' : 'Odpuštění poplatku (k vrácení klientovi)' });
   closeRequests(d, ctx, b.id, 'storno_fee', 'cancelled');
   b.fee.status = 'waived';
   b.fee.settledBy = undefined;
@@ -1095,10 +1147,14 @@ export const createPaymentRequest: Command<PaymentRequestInput, { requestId: Id;
  */
 function applyRequestPayment(d: ClinicState, ctx: Ctx, r: PaymentRequest, opts: { received?: number; extra?: string } = {}): string {
   const note = `QR platba · ${r.label}`;
+  // platba za něco, co už k úhradě není: peníze zůstanou klientovi (bez bonusu – nejde o dobití kreditu)
   const toCredit = (why: string): string => {
-    const { payment } = applyTopUp(d, ctx, r.clientId, r.amount, 'qr', r.vs);
+    const payment = addPayment(d, ctx, { clientId: r.clientId, amount: r.amount, method: 'qr', purpose: 'credit_topup', vs: r.vs, note: `${note} · ${why}` });
+    addLedger(d, ctx, { clientId: r.clientId, amount: r.amount, kind: 'refund', method: 'qr', note: why });
     r.paymentId = payment.id;
-    return `${why} Částka ${formatMoney(r.amount)} je připsaná na kredit klienta.`;
+    return moduleOn(d, 'credit')
+      ? `${why} Částka ${formatMoney(r.amount)} je připsaná na kredit.`
+      : `${why} Částku ${formatMoney(r.amount)} vám vrátíme.`;
   };
   let message: string;
   switch (r.purpose) {
@@ -1615,6 +1671,8 @@ export const withdrawFromPackage: Command<{ packageId: Id }, { refundAmount: num
     cancelledBookings++;
     offerFreedSlot(d, ctx, { serviceId: b.serviceId, therapistId: b.therapistId, start: b.start, end: b.end, sessionId: b.sessionId, excludeClientId: b.clientId });
   }
+  // otevřené náhrady z permanentky zanikají s ní (jejich vstupy jsou ve vrácené částce)
+  for (const m of d.makeups) if (m.packageId === p.id && m.status === 'open') m.status = 'cancelled';
   const refundDue = addDays(dateOf(ctx.now), WITHDRAWAL_REFUND_DAYS);
   p.cancelled = true;
   p.withdrawal = { at: ctx.now, by: ctx.actor.name, usedEntries: info.usedEntries, refundAmount: info.refundAmount, refundDue };
@@ -1659,12 +1717,14 @@ export const cancelPackage: Command<{ packageId: Id; refundToCredit: boolean }> 
   if (!isStaff(ctx)) return fail('Permanentky ruší personál.');
   const p = d.packages.find((x) => x.id === input.packageId);
   if (!p || p.cancelled) return fail('Permanentka neexistuje nebo je už zrušená.');
-  if (input.refundToCredit && !moduleOn(d, 'credit')) return fail(MODULE_OFF.credit);
   const u = packageUsage(d, p, dateOf(ctx.now));
-  if (u.reserved > 0) return fail('Na permanentku jsou rezervované termíny – nejdřív je zrušte nebo přepište.');
+  if (u.reserved - u.makeupsOpen > 0) return fail('Na permanentku jsou rezervované termíny – nejdřív je zrušte nebo přepište.');
   p.cancelled = true;
-  if (input.refundToCredit && u.free > 0) {
-    addLedger(d, ctx, { clientId: p.clientId, amount: u.free * u.unitValue, kind: 'refund', packageId: p.id, note: `Vrácení ${u.free} nevyčerpaných vstupů` });
+  // vstupy držené otevřenými náhradami se vrací spolu s volnými; náhrady zanikají
+  for (const m of d.makeups) if (m.packageId === p.id && m.status === 'open') m.status = 'cancelled';
+  const back = u.free + u.makeupsOpen;
+  if (input.refundToCredit && back > 0) {
+    addLedger(d, ctx, { clientId: p.clientId, amount: back * u.unitValue, kind: 'refund', packageId: p.id, note: `Vrácení ${back} nevyčerpaných vstupů` });
   }
   audit(d, ctx, 'Zrušení permanentky', p.name, { clientId: p.clientId });
   return ok(undefined);
@@ -1709,6 +1769,35 @@ export const adjustCredit: Command<{ clientId: Id; amount: number; note: string 
   if (balance + input.amount < 0) return fail('Zůstatek kreditu nesmí být záporný.');
   addLedger(d, ctx, { clientId: input.clientId, amount: Math.round(input.amount), kind: 'adjustment', note: input.note.trim() });
   audit(d, ctx, 'Úprava kreditu', `${formatMoney(input.amount)} · ${input.note}`, { clientId: input.clientId });
+  return ok(undefined);
+};
+
+/** Kolik ze zůstatku vrátit penězi: zůstatek snížený o připsané bonusy (obchodní podmínky – bonus je sleva, ne peníze). */
+export function creditPayoutSuggestion(s: ClinicState, clientId: Id): { balance: number; bonuses: number; suggested: number } {
+  const balance = clientCredit(s, clientId);
+  let bonuses = 0;
+  for (const e of s.ledger) if (e.clientId === clientId && e.kind === 'bonus') bonuses += e.amount;
+  bonuses = Math.max(0, Math.round(bonuses));
+  return { balance, bonuses, suggested: Math.max(0, balance - bonuses) };
+}
+
+/**
+ * Recepce vrátí klientovi zůstatek penězi (na žádost, při zrušení účtu, nebo když je kredit vypnutý a klientovi
+ * zůstaly peníze za zrušený termín). Sníží zůstatek a v tržbách zapíše vrácenou platbu.
+ */
+export const payOutCredit: Command<{ clientId: Id; amount: number; method: MoneyMethod; note?: string }> = (d, input, ctx) => {
+  if (!isStaff(ctx)) return fail('Peníze klientům vrací personál.');
+  const client = getClient(d, input.clientId);
+  if (!client) return fail('Klient neexistuje.');
+  if (input.method === 'online') return fail('Vyberte, jak jste peníze vrátili.');
+  const amount = Math.round(input.amount);
+  if (!Number.isFinite(amount) || amount <= 0) return fail('Zadejte částku.');
+  const balance = clientCredit(d, input.clientId);
+  if (amount > balance) return fail(`Vrátit lze nejvýše zůstatek ${formatMoney(Math.max(0, balance))}.`);
+  const why = input.note?.trim() || 'Vrácení zůstatku klientovi';
+  addLedger(d, ctx, { clientId: client.id, amount: -amount, kind: 'payout', method: input.method, note: why });
+  addPayment(d, ctx, { clientId: client.id, amount: -amount, method: input.method, purpose: 'credit_topup', note: `${why} (${MONEY_LABEL[input.method]})` });
+  audit(d, ctx, 'Vrácení zůstatku', `${formatMoney(amount)} ${MONEY_LABEL[input.method]} · ${why}`, { clientId: client.id });
   return ok(undefined);
 };
 

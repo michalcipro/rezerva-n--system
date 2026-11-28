@@ -161,6 +161,7 @@ export function FinanceTab({
   onCancelPkg,
   onTopUp,
   onAdjust,
+  onPayOut,
   onSettle,
   onWaive,
   onBookMakeup,
@@ -177,6 +178,7 @@ export function FinanceTab({
   onTopUp?: () => void;
   /** Bez úpravy kreditu (vypnutý modul). */
   onAdjust?: () => void;
+  onPayOut?: () => void;
   onSettle: (i: DebtItem) => void;
   onWaive: (i: DebtItem) => void;
   onBookMakeup: (m: MakeupRight) => void;
@@ -243,6 +245,11 @@ export function FinanceTab({
               {onTopUp && (
                 <Button size="sm" variant="secondary" icon="plus" onClick={onTopUp}>
                   Dobít
+                </Button>
+              )}
+              {onPayOut && credit > 0 && (
+                <Button size="sm" variant={mod.credit ? 'ghost' : 'secondary'} icon="cash" onClick={onPayOut}>
+                  Vrátit peníze
                 </Button>
               )}
               {onAdjust && (

@@ -114,6 +114,7 @@ const LEDGER_LABEL: Record<LedgerEntry['kind'], string> = {
   storno_fee: 'Storno poplatek',
   package_purchase: 'Nákup permanentky',
   adjustment: 'Úprava kreditu',
+  payout: 'Vráceno na účet nebo hotově',
 };
 
 const PURPOSE_LABEL: Record<PaymentPurpose, string> = {
@@ -279,7 +280,8 @@ export function clientDataExport(s: ClinicState, clientId: Id, opts: ClientDataE
           'Vstupů celkem': p.entriesTotal,
           Využito: u.used,
           Propadlo: u.forfeited,
-          Rezervováno: u.reserved,
+          Rezervováno: u.reserved - u.makeupsOpen,
+          'V náhradě za omluvený termín': u.makeupsOpen,
           Volné: u.free,
           'Omluvenky celkem': p.excusesAllowed,
           'Omluvenky využité': u.excusesUsed,
@@ -439,7 +441,8 @@ export function anonymizationCheck(s: ClinicState, clientId: Id, now: LocalDateT
   for (const p of s.packages) {
     if (p.clientId !== clientId || p.cancelled) continue;
     const u = packageUsage(s, p, today);
-    if (!u.expired) freeEntries += u.free;
+    // vstupy držené otevřenou náhradou jsou také nevyčerpané
+    if (!u.expired) freeEntries += u.free + u.makeupsOpen;
   }
   if (freeEntries > 0) notes.push(`Na permanentkách zůstává ${countLabel(freeEntries, ['nevyčerpaný vstup', 'nevyčerpané vstupy', 'nevyčerpaných vstupů'])}.`);
   let debt = 0;

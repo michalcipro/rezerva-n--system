@@ -754,3 +754,33 @@ textarea.set-legal__text {
   line-height: var(--leading-sm);
   color: var(--text-secondary);
 }
+
+/* Vytvoření právních textů podle nastavení */
+.set-legalgen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  container-type: inline-size;
+}
+.set-legalgen__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+@container (max-width: 560px) {
+  .set-legalgen__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.set-legalgen__list {
+  margin: 0;
+  padding-left: 1.1em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.set-legalgen__note {
+  margin: 0;
+  font-size: var(--text-note);
+}

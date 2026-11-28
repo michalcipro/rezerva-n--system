@@ -59,6 +59,7 @@ export const COMMANDS: Record<string, CommandEntry> = {
   markWithdrawalRefunded: entry(C.markWithdrawalRefunded, FRONT),
   cancelPackage: entry(C.cancelPackage, FRONT),
   adjustCredit: entry(C.adjustCredit, FRONT),
+  payOutCredit: entry(C.payOutCredit, FRONT),
   // čekací listina
   joinWaitlist: entry(C.joinWaitlist, ALL),
   leaveWaitlist: entry(C.leaveWaitlist, ALL),

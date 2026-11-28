@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { LegalLink } from '../app/Legal';
 import type { ClientConsents, ClientPackage, Id, LedgerEntry, Message } from '../domain/types';
 import { ClientAvatar } from '../components/domain';
 import { businessContact, businessIdentity, phoneHref, webHref, webLabel } from '../engine/business';
@@ -210,6 +211,11 @@ function AccountRoot(): JSX.Element {
             {line}
           </span>
         ))}
+        <span className="por-block por-foot__docs">
+          <LegalLink doc="terms">Obchodní podmínky</LegalLink>
+          <span aria-hidden="true"> · </span>
+          <LegalLink doc="privacy">Ochrana osobních údajů</LegalLink>
+        </span>
       </p>
     </Screen>
   );
@@ -367,6 +373,7 @@ function ConsentsView({ onBack }: { onBack: () => void }): JSX.Element {
   const words = useTerms();
   const { client } = usePortal();
   const gdpr = client.consents.gdpr;
+  const privacyEmail = businessContact(clinic.settings).email;
   return (
     <Screen title="Souhlasy a soukromí" onBack={onBack} backLabel="Zpět na účet">
       <div className="por-group por-group--pad">
@@ -377,7 +384,7 @@ function ConsentsView({ onBack }: { onBack: () => void }): JSX.Element {
           <span className="por-consent__body">
             <span className="por-consent__label">Zpracování osobních údajů</span>
             <span className="por-consent__desc">
-              Nutné pro vedení rezervací{gdpr ? ` · uděleno ${formatDate(gdpr.at)}` : ''}. Pro výmaz účtu napište {words.business.dat}.
+              Nutné pro vedení účtu a rezervací{gdpr ? ` · potvrzeno ${formatDate(gdpr.at)}` : ''}. Nejde o souhlas, který byste museli udělit – bez těchto údajů vám ale nemůžeme termín rezervovat.
             </span>
           </span>
         </div>
@@ -395,9 +402,31 @@ function ConsentsView({ onBack }: { onBack: () => void }): JSX.Element {
           );
         })}
       </div>
-      <p className="por-note">
-        Souhlasy můžete kdykoli změnit. Otázky k ochraně údajů: <a href={`mailto:${clinic.settings.senderEmail}`}>{clinic.settings.senderEmail}</a>
-      </p>
+      <p className="por-note">Souhlasy můžete kdykoli změnit – změna platí hned.</p>
+      <section className="por-stack por-stack--tight" aria-labelledby="por-rights-title">
+        <SectionTitle id="por-rights-title">Vaše práva</SectionTitle>
+        <div className="por-card por-rights">
+          <p>
+            Máte právo vědět, jaké údaje o vás vedeme, dostat jejich kopii, nechat je opravit nebo vymazat (pokud je už nepotřebujeme a
+            zákon nám nevelí je uchovat), omezit jejich zpracování, přenést je jinam a vznést námitku.
+          </p>
+          <p>
+            Jméno, telefon a datum narození upravíte sami v Osobních údajích. O změnu e-mailu, kopii údajů, výmaz účtu nebo cokoli dalšího požádejte{' '}
+            {privacyEmail ? (
+              <>
+                e-mailem na <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a>
+              </>
+            ) : (
+              'na recepci'
+            )}{' '}
+            – vyřídíme to nejpozději do 1 měsíce, zdarma.
+          </p>
+          <p>
+            Podrobnosti najdete v dokumentu <LegalLink doc="privacy">Informace o zpracování osobních údajů</LegalLink>. Stížnost můžete podat
+            u Úřadu pro ochranu osobních údajů (uoou.gov.cz).
+          </p>
+        </div>
+      </section>
     </Screen>
   );
 }
@@ -750,6 +779,7 @@ const LEDGER_LABEL: Record<LedgerEntry['kind'], string> = {
   storno_fee: 'Storno poplatek',
   package_purchase: 'Nákup permanentky',
   adjustment: 'Úprava kreditu',
+  payout: 'Vráceno vám penězi',
 };
 
 const LEDGER_ICON: Record<LedgerEntry['kind'], IconName> = {
@@ -760,6 +790,7 @@ const LEDGER_ICON: Record<LedgerEntry['kind'], IconName> = {
   storno_fee: 'calendarX',
   package_purchase: 'ticket',
   adjustment: 'edit',
+  payout: 'cash',
 };
 
 const PURPOSE_LABEL: Record<string, string> = {

@@ -886,3 +886,8 @@ strong.cli-stat__value { font-weight: var(--weight-semibold); }
   .cli-fchip { height: 36px; }
   .cli-tagedit { height: 32px; min-width: 32px; }
 }
+
+/* filtr „Bez aktivity 3 roky“ – připomínka anonymizace */
+.cli-retention {
+  margin: 0 0 var(--space-3);
+}

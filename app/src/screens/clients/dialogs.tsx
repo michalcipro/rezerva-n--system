@@ -4,6 +4,8 @@ import { SMS_ENABLED } from '../../engine/channels';
 import {
   adjustCredit,
   cancelPackage,
+  creditPayoutSuggestion,
+  payOutCredit,
   withdrawalInfo,
   withdrawFromPackage,
   creditBonusFor,
@@ -396,13 +398,15 @@ export function CancelPackageDialog({ pkg, open, onClose }: { pkg: ClientPackage
 
   if (!pkg) return null;
   const u = packageUsage(clinic, pkg, dateOf(now));
-  // s vypnutým kreditem se nevyčerpané vstupy na kredit nevrací
+  // s vypnutým kreditem jde hodnota vstupů klientovi k vyplacení (Vrátit peníze v kartě klienta)
   const creditOn = moduleOn(clinic, 'credit');
-  const refund = refundChoice && creditOn;
-  const refundAmount = u.free * u.unitValue;
+  const refund = refundChoice;
+  const back = u.free + u.makeupsOpen;
+  const refundAmount = back * u.unitValue;
+  const reservedBookings = u.reserved - u.makeupsOpen;
   const wInfo = withdrawalInfo(clinic, pkg, now);
   // odstoupení od smlouvy (koupeno online, do 14 dnů) – termíny zruší samo, peníze se vrací na účet
-  const blocked = u.reserved > 0 && !withdraw;
+  const blocked = reservedBookings > 0 && !withdraw;
 
   return (
     <ConfirmDialog
@@ -412,7 +416,7 @@ export function CancelPackageDialog({ pkg, open, onClose }: { pkg: ClientPackage
       message={
         blocked
           ? undefined
-          : `Permanentka přestane platit. Využito ${u.used} z ${u.total}, volných ${countLabel(u.free, ['vstup', 'vstupy', 'vstupů'])}.`
+          : `Permanentka přestane platit. Využito ${u.used} z ${u.total}, nevyčerpaných ${countLabel(back, ['vstup', 'vstupy', 'vstupů'])}${u.makeupsOpen ? ` (z toho ${u.makeupsOpen} v otevřené náhradě)` : ''}.`
       }
       tone="danger"
       confirmLabel="Zrušit permanentku"
@@ -423,7 +427,12 @@ export function CancelPackageDialog({ pkg, open, onClose }: { pkg: ClientPackage
           : run(
               cancelPackage,
               { packageId: pkg.id, refundToCredit: refund },
-              { success: refund && refundAmount > 0 ? `Permanentka zrušena, ${formatMoney(refundAmount)} vráceno na kredit` : 'Permanentka zrušena' },
+              {
+                success:
+                  refund && refundAmount > 0
+                    ? `Permanentka zrušena, ${formatMoney(refundAmount)} ${creditOn ? 'vráceno na kredit' : 'k vrácení klientovi'}`
+                    : 'Permanentka zrušena',
+              },
             );
         if (!r.ok) throw new Error(r.error);
       }}
@@ -438,16 +447,17 @@ export function CancelPackageDialog({ pkg, open, onClose }: { pkg: ClientPackage
       )}
       {withdraw ? null : blocked ? (
         <Callout tone="danger" title="Nejdřív termíny">
-          Na permanentku {u.reserved === 1 ? 'je rezervovaný 1 termín' : `jsou rezervované ${countLabel(u.reserved, ['termín', 'termíny', 'termínů'])}`}. Zrušte je nebo změňte jejich platbu v kalendáři.
+          Na permanentku {reservedBookings === 1 ? 'je rezervovaný 1 termín' : `jsou rezervované ${countLabel(reservedBookings, ['termín', 'termíny', 'termínů'])}`}. Zrušte je nebo změňte jejich platbu v kalendáři.
         </Callout>
-      ) : u.free > 0 && !creditOn ? (
-        <p className="muted">Kredit je v nastavení vypnutý – nevyčerpané vstupy ({u.free}) se na kredit nevrátí.</p>
-      ) : u.free > 0 ? (
+      ) : back > 0 ? (
         <Checkbox
           checked={refund}
           onChange={setRefund}
-          label={`Vrátit nevyčerpané vstupy na kredit (${formatMoney(refundAmount)})`}
-          description={`${countLabel(u.free, ['vstup', 'vstupy', 'vstupů'])} × ${formatMoney(u.unitValue)} (cena za vstup)`}
+          label={creditOn ? `Vrátit nevyčerpané vstupy na kredit (${formatMoney(refundAmount)})` : `Vrátit klientovi hodnotu nevyčerpaných vstupů (${formatMoney(refundAmount)})`}
+          description={
+            `${countLabel(back, ['vstup', 'vstupy', 'vstupů'])} × ${formatMoney(u.unitValue)} (cena za vstup)` +
+            (creditOn ? '' : '. Kredit je vypnutý – peníze pak vyplaťte tlačítkem Vrátit peníze v kartě klienta.')
+          }
         />
       ) : (
         <p className="muted">Na permanentce nezbývají volné vstupy, nic se nevrací.</p>
@@ -606,6 +616,98 @@ export function AdjustCreditDialog({ client, open, onClose }: { client: Client; 
           items={[
             { term: 'Současný zůstatek', detail: <span className="tnum">{formatMoney(balance)}</span> },
             { term: 'Nový zůstatek', detail: <strong className={next < 0 ? 'text-danger tnum' : 'tnum'}>{formatMoney(next)}</strong> },
+          ]}
+        />
+      </form>
+    </Dialog>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Vrácení zůstatku klientovi                                          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Vrácení zůstatku penězi – na žádost klienta, při zrušení účtu, nebo když je kredit vypnutý a klientovi zůstaly
+ * peníze za zrušený termín. Navrhne zůstatek bez připsaných bonusů (obchodní podmínky: bonus je sleva, ne peníze).
+ */
+export function PayOutCreditDialog({ client, open, onClose }: { client: Client; open: boolean; onClose: () => void }): JSX.Element {
+  const clinic = useClinic();
+  const run = useCommand();
+  const formId = useId();
+  const info = creditPayoutSuggestion(clinic, client.id);
+  const [amount, setAmount] = useState(0);
+  const [method, setMethod] = useState<MoneyMethod>('transfer');
+  const [note, setNote] = useState('');
+  const [tried, setTried] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setAmount(info.suggested);
+    setMethod('transfer');
+    setNote('');
+    setTried(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const creditOn = moduleOn(clinic, 'credit');
+  const balance = Math.max(0, info.balance);
+  const errAmount = amount <= 0 ? 'Zadejte částku.' : amount > balance ? `Vrátit lze nejvýše ${formatMoney(balance)}.` : undefined;
+
+  const submit = (e: FormEvent): void => {
+    e.preventDefault();
+    setTried(true);
+    if (errAmount) return;
+    const r = run(payOutCredit, { clientId: client.id, amount, method, note }, { success: `Vrácení ${formatMoney(amount)} zapsáno` });
+    if (r.ok) onClose();
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title="Vrátit peníze klientovi"
+      description={
+        creditOn
+          ? 'Zůstatek kreditu vrácený penězi – na žádost klienta nebo při zrušení účtu. Peníze nejdřív pošlete, pak vrácení zapište.'
+          : 'Kredit je vypnutý, klientovi ale zůstaly peníze (např. za zrušený zaplacený termín). Peníze nejdřív pošlete, pak vrácení zapište.'
+      }
+      footer={<DialogFooter onClose={onClose} submitLabel="Zapsat vrácení" formId={formId} />}
+    >
+      <form id={formId} className="cli-form" onSubmit={submit} noValidate>
+        <Field
+          label="Kolik jste vrátili"
+          error={tried ? errAmount : undefined}
+          hint={
+            info.bonuses > 0 && balance > 0
+              ? `Podle obchodních podmínek vracíte zůstatek bez bonusů za dobití (${formatMoney(Math.min(info.bonuses, balance))}).`
+              : undefined
+          }
+        >
+          <NumberInput value={amount} onChange={setAmount} min={0} max={Math.max(0, balance)} step={50} suffix="Kč" />
+        </Field>
+        <Field label="Jak">
+          <Segmented
+            aria-label="Jak jste peníze vrátili"
+            size="sm"
+            full
+            value={method}
+            onChange={(v) => setMethod(v as MoneyMethod)}
+            options={[
+              { value: 'transfer', label: 'Převodem' },
+              { value: 'cash', label: 'Hotově' },
+              { value: 'card', label: 'Na kartu' },
+            ]}
+          />
+        </Field>
+        <Field label="Poznámka" hint="Nepovinné – zobrazí se v pohybech kreditu.">
+          <Input value={note} onValueChange={setNote} placeholder="Např. na žádost klienta" />
+        </Field>
+        <DescriptionList
+          termWidth={150}
+          items={[
+            { term: 'Zůstatek', detail: <span className="tnum">{formatMoney(info.balance)}</span> },
+            { term: 'Po vrácení', detail: <strong className="tnum">{formatMoney(info.balance - (amount || 0))}</strong> },
           ]}
         />
       </form>

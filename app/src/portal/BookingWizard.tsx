@@ -1,4 +1,4 @@
-import { TERMS_URL } from '../api/config';
+import { LegalLink } from '../app/Legal';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Booking, ClinicState, Id, LocalDate, LocalDateTime, MakeupRight, Service } from '../domain/types';
 import { TherapistAvatar, ToneDot } from '../components/domain';
@@ -561,9 +561,7 @@ export function BookingWizard({ route }: { route: RezervaceRoute }): JSX.Element
           label={
             <>
               Souhlasím se storno podmínkami a{' '}
-              <a href={TERMS_URL} target="_blank" rel="noreferrer">
-                obchodními podmínkami
-              </a>
+              <LegalLink doc="terms">obchodními podmínkami</LegalLink>
             </>
           }
           description={

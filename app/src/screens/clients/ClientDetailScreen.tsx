@@ -33,6 +33,7 @@ import { EditClientDialog, TagsDialog } from './ClientForm';
 import {
   AdjustCreditDialog,
   BlockDialog,
+  PayOutCreditDialog,
   CancelPackageDialog,
   ExtendPackageDialog,
   SellPackageDialog,
@@ -50,7 +51,7 @@ import { AuditTab, BookingsTab, CommsTab, ConsentsTab, DocsTab, FinanceTab } fro
 type TabId = 'prehled' | 'rezervace' | 'finance' | 'dokumentace' | 'komunikace' | 'souhlasy' | 'historie';
 
 type DialogState =
-  | { kind: 'edit' | 'tags' | 'message' | 'sell' | 'topup' | 'adjust' | 'block' | 'anonymize' }
+  | { kind: 'edit' | 'tags' | 'message' | 'sell' | 'topup' | 'adjust' | 'payout' | 'block' | 'anonymize' }
   | { kind: 'extend' | 'cancelPkg'; pkg: ClientPackage }
   | { kind: 'settle' | 'waive'; item: DebtItem }
   | null;
@@ -161,6 +162,7 @@ function ClientDetail({ client }: { client: Client }): JSX.Element {
   const menuItems: MenuEntry[] = [];
   if (anonymized) {
     // jen vyrovnání zůstatku kreditu (např. vyplacení po anonymizaci)
+    if (perms.finance && summary.credit > 0) menuItems.push({ id: 'payout', label: 'Vrátit peníze', icon: 'cash', onSelect: () => setDlg({ kind: 'payout' }) });
     if (perms.finance && mod.credit) menuItems.push({ id: 'adjust', label: 'Upravit kredit', icon: 'coins', onSelect: () => setDlg({ kind: 'adjust' }) });
   } else {
     if (compact) {
@@ -229,6 +231,7 @@ function ClientDetail({ client }: { client: Client }): JSX.Element {
                 credit={summary.credit}
                 onTopUp={anonymized || !mod.credit || !compact ? undefined : () => setDlg({ kind: 'topup' })}
                 onAdjust={mod.credit ? () => setDlg({ kind: 'adjust' }) : undefined}
+                onPayOut={perms.finance ? () => setDlg({ kind: 'payout' }) : undefined}
                 onShowAll={() => goTab('finance')}
               />
               )}
@@ -263,6 +266,7 @@ function ClientDetail({ client }: { client: Client }): JSX.Element {
           onCancelPkg={(pkg) => setDlg({ kind: 'cancelPkg', pkg })}
           onTopUp={anonymized || !mod.credit || !compact ? undefined : () => setDlg({ kind: 'topup' })}
           onAdjust={mod.credit ? () => setDlg({ kind: 'adjust' }) : undefined}
+          onPayOut={perms.finance ? () => setDlg({ kind: 'payout' }) : undefined}
           onSettle={(item) => setDlg({ kind: 'settle', item })}
           onWaive={(item) => setDlg({ kind: 'waive', item })}
           onBookMakeup={bookMakeup}
@@ -441,6 +445,7 @@ function ClientDetail({ client }: { client: Client }): JSX.Element {
           <SellPackageDialog client={client} open={dlg?.kind === 'sell'} onClose={close} />
           <TopUpCreditDialog client={client} open={dlg?.kind === 'topup'} onClose={close} />
           <AdjustCreditDialog client={client} open={dlg?.kind === 'adjust'} onClose={close} />
+          <PayOutCreditDialog client={client} open={dlg?.kind === 'payout'} onClose={close} />
           <ExtendPackageDialog pkg={dlg?.kind === 'extend' ? dlg.pkg : null} open={dlg?.kind === 'extend'} onClose={close} />
           <CancelPackageDialog pkg={dlg?.kind === 'cancelPkg' ? dlg.pkg : null} open={dlg?.kind === 'cancelPkg'} onClose={close} />
           <SettleDebtDialog item={dlg?.kind === 'settle' ? dlg.item : null} open={dlg?.kind === 'settle'} onClose={close} />

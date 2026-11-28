@@ -9,8 +9,8 @@ import { marked } from 'marked';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'dist-prod');
 const DOCS = [
-  { file: 'ochrana-osobnich-udaju', title: 'Ochrana osobních údajů' },
-  { file: 'obchodni-podminky', title: 'Obchodní podmínky' },
+  { file: 'ochrana-osobnich-udaju', title: 'Ochrana osobních údajů – Bookáček' },
+  { file: 'obchodni-podminky', title: 'Podmínky používání – Bookáček' },
 ];
 
 const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

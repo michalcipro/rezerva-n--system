@@ -3,7 +3,6 @@ import type { Booking, ClinicState, Id, LocalDate, LocalDateTime, MoneyMethod } 
 import {
   cancelSession,
   confirmPaymentRequest,
-  isAutoSettled,
   markCompleted,
   markNoShow,
   payFee,
@@ -23,7 +22,8 @@ import {
   formatTimeRange,
 } from '../../engine/format';
 import { moduleOn } from '../../engine/modules';
-import { bookingPolicy, evaluateCancellation, type CancellationEvaluation } from '../../engine/policy';
+import { noShowPreview } from '../../engine/noShow';
+import { evaluateCancellation, type CancellationEvaluation } from '../../engine/policy';
 import { templateName } from '../../engine/messages';
 import { pendingRequestFor } from '../../engine/qr';
 import { VISIT_PAY_STATE_LABEL, VISIT_STATUSES, visitPaymentInfo, type VisitPaymentInfo } from '../../engine/visits';
@@ -415,7 +415,7 @@ function BookingDrawerView({ booking: b, onClose, onSwitch }: { booking: Booking
           run(markNoShow, { bookingId: b.id }, { success: (v) => v.message || 'Nedostavení zapsáno' });
         }}
       >
-        <p className="cal-lead">{noShowConsequence(clinic, b)}</p>
+        <p className="cal-lead">{noShowPreview(clinic, b, now)}</p>
       </ConfirmDialog>
       <Dialog
         open={dialog === 'waive'}
@@ -444,7 +444,11 @@ function BookingDrawerView({ booking: b, onClose, onSwitch }: { booking: Booking
         }
       >
         <div className="cal-form">
-          {b.fee?.status === 'paid' && <p className="cal-lead">Zaplacená částka se klientovi vrátí na kredit.</p>}
+          {b.fee?.status === 'paid' && b.fee.settledBy !== 'package_entry' && (
+            <p className="cal-lead">
+              {moduleOn(clinic, 'credit') ? 'Zaplacená částka se klientovi vrátí na kredit.' : 'Zaplacenou částku klientovi vrátíte – v kartě klienta tlačítkem Vrátit peníze.'}
+            </p>
+          )}
           <Field label="Důvod" hint="Uloží se do historie rezervace.">
             <Textarea value={waiveReason} onValueChange={setWaiveReason} rows={2} placeholder="Např. doložená nemoc, první zkušenost" data-autofocus="" />
           </Field>
@@ -454,24 +458,6 @@ function BookingDrawerView({ booking: b, onClose, onSwitch }: { booking: Booking
   );
 }
 
-function noShowConsequence(clinic: ClinicState, b: Booking): string {
-  const pct = bookingPolicy(clinic, b).noShowFeePct;
-  const limit = clinic.settings.policy.blockAfterNoShows;
-  let text: string;
-  if (b.payment.method === 'package') text = 'Vstup z permanentky propadne.';
-  else if (b.payment.method === 'makeup') text = 'Náhradní termín propadne.';
-  else if (b.payment.paid && b.payment.paidAmount > 0 && !isAutoSettled(clinic, b)) {
-    const fee = Math.round((b.payment.paidAmount * pct) / 100);
-    text = `Poplatek ${formatMoney(fee)} (${formatPercent(pct)}) se ponechá z platby` + (b.payment.paidAmount - fee > 0 ? `, zbytek se vrátí na kredit.` : '.');
-  } else {
-    const fee = Math.round((b.price * pct) / 100);
-    // platbu kartou předpokládala jen automatická docházka – klient nepřišel, takže se zruší
-    text = isAutoSettled(clinic, b) ? 'Platba kartou zapsaná automatickou docházkou se zruší. ' : '';
-    text += fee > 0 ? `Poplatek ${formatMoney(fee)} (${formatPercent(pct)}) se strhne z kreditu, pokud stačí; jinak zůstane k úhradě.` : 'Bez poplatku.';
-  }
-  if (limit > 0) text += ` Po ${countLabel(limit, ['nedostavení', 'nedostaveních', 'nedostaveních'])} za 90 dní se klientovi pozastaví online rezervace.`;
-  return text;
-}
 
 /* ------------------------------------------------------------------ */
 /* Storno podmínky teď                                                 */

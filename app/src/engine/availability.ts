@@ -398,6 +398,11 @@ export function checkBookingSlot(
       if (sessionParticipants(s, ses.id).some((b) => b.clientId === client.id && b.id !== q.ignoreBookingId))
         push('Klient je na lekci už přihlášený.', true);
       if (sessionFreeSpots(s, ses) <= 0) push('Lekce je plně obsazená.', true);
+      // klient nesmí mít ve stejnou dobu jiný termín (opačný směr hlídá kontrola individuálního termínu níže)
+      const clientClash = bookingsOfClient(s, client.id).find(
+        (b) => b.id !== q.ignoreBookingId && b.sessionId !== ses.id && isOccupying(b.status) && overlaps(ses.start, ses.end, b.start, b.end),
+      );
+      if (clientClash) push('Klient má v tomto čase jinou rezervaci.', true);
     }
     return { ok: errors.length === 0, errors, warnings };
   }

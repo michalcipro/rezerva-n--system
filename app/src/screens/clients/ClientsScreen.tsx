@@ -5,7 +5,7 @@ import { modulesOf } from '../../engine/modules';
 import { useClinic, useNow, useTerms } from '../../store/hooks';
 import { navigate } from '../../store/session';
 import { SERVER_MODE } from '../../api/config';
-import { Avatar, Badge, Button, Card, EmptyState, Icon, IconButton, Input, PageHeader, Select, Table, cx, useScrollEdges, type IconName } from '../../ui';
+import { Avatar, Badge, Button, Callout, Card, EmptyState, Icon, IconButton, Input, PageHeader, Select, Table, cx, useScrollEdges, type IconName } from '../../ui';
 import { NewClientDialog } from './ClientForm';
 import {
   allTags,
@@ -24,7 +24,7 @@ import {
 import { FilterChip, Pagination, useElementWidth, useMediaQuery, usePermissions } from './parts';
 
 const PAGE_SIZE = 50;
-const FINANCE_FILTERS: ClientFilter[] = ['package', 'credit', 'debt', 'noMarketing', 'new', 'blocked'];
+const FINANCE_FILTERS: ClientFilter[] = ['package', 'credit', 'debt', 'noMarketing', 'new', 'blocked', 'inactive'];
 const BASIC_FILTERS: ClientFilter[] = ['package', 'noMarketing', 'new', 'blocked'];
 
 interface ListState {
@@ -209,6 +209,12 @@ export function ClientsScreen(): JSX.Element {
           )}
           <span className="cli-resultline__sort">· řazeno: {SORT_LABEL[sort].toLocaleLowerCase('cs')}</span>
         </div>
+        {activeFilters.includes('inactive') && (
+          <Callout tone="info" icon="shield" className="cli-retention">
+            Tito klienti 3 roky nepřišli ani neplatili a nemají žádné otevřené závazky. Podle informace o zpracování osobních údajů jejich údaje anonymizujte – v kartě
+            klienta v nabídce akcí zvolte Anonymizovat klienta{perms.owner ? '' : ' (může majitel)'}. Účetní doklady zůstanou zachované.
+          </Callout>
+        )}
 
         {rows.length === 0 ? (
           <EmptyState

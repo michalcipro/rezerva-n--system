@@ -91,7 +91,7 @@ describe('storno, omluvenky a náhrady', () => {
     expect(evaluateCancellation(s, b, '2026-10-14T22:00', 'client').feePct).toBe(100);
   });
 
-  it('omluvenka vrátí vstup a vytvoří náhradu, která se dá použít', () => {
+  it('omluvenka vstup nevyčerpá: drží ho náhrada, která se dá použít (a vstup nejde rezervovat podruhé)', () => {
     let { s, clientId } = setup();
     s = run(s, sellPackage, { clientId, templateId: 'pt_fyzio10', paidBy: 'card' }, staff('2026-10-01T09:00')).state;
     const pkgId = s.packages[0].id;
@@ -100,14 +100,16 @@ describe('storno, omluvenky a náhrady', () => {
     expect(packageUsage(s, s.packages[0], '2026-10-14').reserved).toBe(1);
     s = run(s, cancelBooking, { bookingId, option: 'excuse', reason: 'Nemoc' }, asClient('2026-10-14T10:40', clientId)).state;
     const u = packageUsage(s, s.packages[0], '2026-10-14');
-    expect(u.reserved).toBe(0);
-    expect(u.free).toBe(10);
+    // vstup omluveného termínu drží otevřená náhrada – volných je dál 9 z 10 (jinak by šel vstup využít dvakrát)
+    expect(u.reserved).toBe(1);
+    expect(u.makeupsOpen).toBe(1);
+    expect(u.free).toBe(9);
     expect(u.excusesLeft).toBe(1);
     expect(s.makeups).toHaveLength(1);
     expect(s.makeups[0].validUntil).toBe('2026-10-29T09:00');
     s = run(s, createBooking, { clientId, serviceId: 's_fyzio45', therapistId: 't_mala', start: '2026-10-16T10:15', payment: { method: 'makeup' } }, asClient('2026-10-14T11:00', clientId)).state;
     expect(s.makeups[0].status).toBe('used');
-    expect(packageUsage(s, s.packages[0], '2026-10-14').reserved).toBe(1);
+    expect(packageUsage(s, s.packages[0], '2026-10-14')).toMatchObject({ reserved: 1, makeupsOpen: 0, free: 9 });
   });
 
   it('nevyčerpaná náhrada propadne a spotřebuje vstup', () => {

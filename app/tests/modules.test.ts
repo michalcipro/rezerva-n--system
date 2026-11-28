@@ -191,9 +191,12 @@ describe('moduly provozovny', () => {
     const onsite = ok<Parameters<typeof createBooking>[1], string>(s, createBooking, { ...byCredit, payment: { method: 'onsite' } }, staff());
     expect(errorOf(exec(onsite.s, settleBooking, { bookingId: onsite.value, method: 'credit' }, staff()))).toBe(MODULE_OFF.credit);
     expect(exec(onsite.s, settleBooking, { bookingId: onsite.value, method: 'cash' }, staff()).r.ok).toBe(true);
-    // vrácení nevyčerpaných vstupů na kredit při zrušení permanentky
+    // zrušení permanentky: hodnota nevyčerpaných vstupů jde i bez kreditu klientovi k vyplacení
+    // (obchodní podmínky ji slibují vrátit; vyplatí se tlačítkem Vrátit peníze – payOutCredit)
     const pkg = ok<Parameters<typeof sellPackage>[1], string>(s, sellPackage, { clientId, templateId: 'pt_fyzio5', paidBy: 'cash' }, staff());
-    expect(errorOf(exec(pkg.s, cancelPackage, { packageId: pkg.value, refundToCredit: true }, staff()))).toBe(MODULE_OFF.credit);
+    const cancelled = exec(pkg.s, cancelPackage, { packageId: pkg.value, refundToCredit: true }, staff());
+    expect(cancelled.r.ok).toBe(true);
+    expect(cancelled.s.ledger.at(-1)).toMatchObject({ kind: 'refund', amount: 5650, packageId: pkg.value });
     expect(exec(pkg.s, cancelPackage, { packageId: pkg.value, refundToCredit: false }, staff()).r.ok).toBe(true);
   });
 

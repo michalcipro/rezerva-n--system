@@ -124,7 +124,10 @@ describe('export osobních údajů (GDPR)', () => {
     expect(x.Rezervace).toHaveLength(4);
     expect(x.Rezervace.find((b) => b.Začátek === '2026-11-04T09:00')).toMatchObject({ Stav: 'Proběhlo', Poznámka: 'Bolí mě koleno – Zdeňka', 'Způsob platby': 'permanentka Fyzio 10' });
     expect(x.Rezervace.find((b) => b.Začátek === '2026-11-06T11:00')).toMatchObject({ Stav: 'Zrušeno', 'Důvod zrušení': 'Nemoc – chřipka', 'Zrušil(a)': 'klient' });
-    expect(x.Permanentky).toEqual([expect.objectContaining({ Název: 'Fyzio 10', 'Vstupů celkem': 10, Využito: 1, Volné: 9, 'Omluvenky využité': 1 })]);
+    // omluvený termín: jeho vstup drží náhrada (není volný ani rezervovaný na termín)
+    expect(x.Permanentky).toEqual([
+      expect.objectContaining({ Název: 'Fyzio 10', 'Vstupů celkem': 10, Využito: 1, Rezervováno: 0, 'V náhradě za omluvený termín': 1, Volné: 8, 'Omluvenky využité': 1 }),
+    ]);
     expect(x.Kredit['Zůstatek (Kč)']).toBe(clientCredit(s, id));
     expect(x.Kredit.Pohyby).toHaveLength(s.ledger.filter((e) => e.clientId === id).length);
     expect(x.Platby).toHaveLength(s.payments.filter((p) => p.clientId === id).length);

@@ -555,6 +555,24 @@ body:has(.por-app) .dialog__footer .btn {
 .por-block {
   display: block;
 }
+.por-foot__docs {
+  margin-top: var(--space-2);
+}
+.por-foot__docs .link,
+.por-foot__docs a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.por-rights {
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+.por-rights p {
+  margin: 0;
+}
 .por-strike {
   color: var(--text-muted);
   text-decoration: line-through;

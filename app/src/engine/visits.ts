@@ -1,7 +1,7 @@
 import type { Booking, ClinicState, Id, LocalDate, LocalDateTime, MoneyMethod, PaymentRequest } from '../domain/types';
 import { csvText } from './csv';
 import { formatDateTimeShort, formatDayShort, formatMoney, prepZ } from './format';
-import { getMakeup, getPackage, getService, packageUsage } from './selectors';
+import { getMakeup, getPackage, getService, packageEntryIndex, packageUsage } from './selectors';
 import { dateOf } from './time';
 
 /**
@@ -70,29 +70,8 @@ export const VISIT_STATUSES: readonly Booking['status'][] = ['confirmed', 'compl
 export const visitStatusOf = (b: Booking): VisitStatus =>
   b.status === 'confirmed' ? 'planned' : b.status === 'completed' ? 'done' : 'missed';
 
-/** Spotřebovává termín vstup z permanentky? (stejně jako packageUsage) */
-function consumesEntry(b: Booking): boolean {
-  if (b.status === 'completed' || b.status === 'no_show' || b.status === 'confirmed') return true;
-  return b.status === 'late_cancelled' && b.fee?.settledBy === 'package_entry';
-}
-
-/** Pořadí vstupů každé permanentky (id rezervace → pořadí od 1). */
-export function packageEntryIndex(s: ClinicState): Map<Id, number> {
-  const byPackage = new Map<Id, Booking[]>();
-  for (const b of s.bookings) {
-    const pid = b.payment.packageId;
-    if (!pid || !consumesEntry(b)) continue;
-    const list = byPackage.get(pid);
-    if (list) list.push(b);
-    else byPackage.set(pid, [b]);
-  }
-  const index = new Map<Id, number>();
-  for (const list of byPackage.values()) {
-    list.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
-    list.forEach((b, i) => index.set(b.id, i + 1));
-  }
-  return index;
-}
+/** Pořadí vstupů každé permanentky – jedna funkce pro všechny obrazovky (selectors.ts). */
+export { packageEntryIndex };
 
 function pendingRequestsByBooking(s: ClinicState): Map<Id, PaymentRequest> {
   const map = new Map<Id, PaymentRequest>();
@@ -174,10 +153,13 @@ export function visitPaymentInfo(s: ClinicState, b: Booking, today: LocalDate, n
           request,
         };
       } else if (missed) {
-        info = { kind: 'single', payState: 'unpaid', label: VISIT_KIND_LABEL.single, detail: 'nezaplaceno', amount: b.price, prepaid: false };
+        info = { kind: 'single', payState: 'unpaid', label: VISIT_KIND_LABEL.single, detail: 'nezaplaceno', amount: b.price - p.paidAmount, prepaid: false };
       } else {
+        // k úhradě jen to, co ještě chybí (část může být zaplacená, např. po opravě docházky)
         const state: VisitPayState = past ? 'unpaid' : 'onsite';
-        info = { kind: 'single', payState: state, label: VISIT_KIND_LABEL.single, detail: state === 'onsite' ? 'zaplatí na místě' : 'nezaplaceno', amount: b.price, prepaid: false };
+        const due = b.price - p.paidAmount;
+        const detail = state === 'onsite' ? 'zaplatí na místě' : p.paidAmount > 0 ? `zaplaceno ${formatMoney(p.paidAmount)}, chybí ${formatMoney(due)}` : 'nezaplaceno';
+        info = { kind: 'single', payState: state, label: VISIT_KIND_LABEL.single, detail, amount: due, prepaid: false };
       }
     }
   }
@@ -187,7 +169,9 @@ export function visitPaymentInfo(s: ClinicState, b: Booking, today: LocalDate, n
     // u nedostavení / pozdního storna platí klient poplatek – hodnotou vstupu je poplatek
     if (b.fee && b.fee.settledBy !== 'package_entry') {
       info.amount = b.fee.status === 'waived' ? 0 : b.fee.amount;
-      if (info.kind === 'single') info.payState = b.fee.status === 'due' ? 'unpaid' : 'paid';
+      // poplatek k úhradě je nezaplacený u jednorázového vstupu i u permanentky (vstup se vrátil) nebo termínu zdarma
+      info.payState = b.fee.status === 'due' ? 'unpaid' : 'paid';
+      if (info.kind === 'package') info.prepaid = false;
     }
     if (fee) info.detail = `${info.detail} · ${fee}`;
   }

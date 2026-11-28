@@ -13,14 +13,11 @@ import type {
   LocalDateTime,
   MakeupRight,
 } from '../../domain/types';
-import { isAutoSettled } from '../../engine/commands';
-import { formatMoney, formatPercent } from '../../engine/format';
+import { noShowPreview } from '../../engine/noShow';
 import {
   bookingsOfClient,
   bookingsOnDate,
-  clientCredit,
   getClient,
-  getPackage,
   packageUsage,
   sessionParticipants,
   sessionsOnDate,
@@ -172,36 +169,9 @@ export function noShowsLast90(s: ClinicState, clientId: Id, now: LocalDateTime):
 }
 
 /** Co zápis nedostavení způsobí (stejná pravidla jako příkaz markNoShow). */
+/** Co udělá zápis „Nedostavil se“ – stejný text jako v kalendáři (engine/noShow.ts, přesně podle markNoShow). */
 export function noShowConsequence(s: ClinicState, b: Booking, now: LocalDateTime): string {
-  const pctFee = s.settings.policy.noShowFeePct;
-  const parts: string[] = [];
-  if (b.payment.method === 'package') {
-    const p = b.payment.packageId ? getPackage(s, b.payment.packageId) : undefined;
-    parts.push(`Vstup z permanentky${p ? ' ' + p.name : ''} propadne.`);
-  } else if (b.payment.method === 'makeup') {
-    parts.push('Náhradní termín propadne.');
-  } else if (b.payment.paid && b.payment.paidAmount > 0 && !isAutoSettled(s, b)) {
-    const fee = Math.round((b.payment.paidAmount * pctFee) / 100);
-    const back = b.payment.paidAmount - fee;
-    parts.push(
-      `Z uhrazené částky propadne ${formatMoney(fee)} (${formatPercent(pctFee)})` +
-        (back > 0 ? `, ${formatMoney(back)} se vrátí na kredit.` : '.'),
-    );
-  } else {
-    const fee = Math.round((b.price * pctFee) / 100);
-    if (isAutoSettled(s, b)) parts.push('Platba kartou zapsaná automatickou docházkou se zruší.');
-    if (fee <= 0) parts.push('Bez poplatku.');
-    else if (clientCredit(s, b.clientId) >= fee)
-      parts.push(`Poplatek ${formatMoney(fee)} (${formatPercent(pctFee)}) se strhne z kreditu klienta.`);
-    else parts.push(`Vznikne poplatek ${formatMoney(fee)} (${formatPercent(pctFee)}) k úhradě.`);
-  }
-  const limit = s.settings.policy.blockAfterNoShows;
-  const client = getClient(s, b.clientId);
-  if (limit > 0 && client && !client.blocked) {
-    const count = noShowsLast90(s, b.clientId, now) + 1;
-    if (count >= limit) parts.push(`Bude to ${count}. nedostavení za 90 dní, online rezervace klienta se zablokují.`);
-  }
-  return parts.join(' ');
+  return noShowPreview(s, b, now);
 }
 
 /** Platby přijaté v daný den (Kč). */

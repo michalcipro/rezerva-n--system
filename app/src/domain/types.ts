@@ -305,7 +305,9 @@ export type LedgerKind =
   | 'refund'
   | 'storno_fee'
   | 'package_purchase'
-  | 'adjustment';
+  | 'adjustment'
+  /** Zůstatek vrácený klientovi penězi (převodem, hotově) – záporná částka. */
+  | 'payout';
 
 /** Pohyb na kreditu (peněžence) klienta. Zůstatek = součet `amount`. */
 export interface LedgerEntry {

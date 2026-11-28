@@ -20,6 +20,7 @@ import type {
   PaymentPurpose,
 } from '../../domain/types';
 import { countLabel, formatDayShort, formatMoney, formatPercent, formatTime } from '../../engine/format';
+import { isAnonymized } from '../../engine/gdpr';
 import { templateName } from '../../engine/messages';
 import { evaluateCancellation } from '../../engine/policy';
 import { pendingRequestFor } from '../../engine/qr';
@@ -28,6 +29,7 @@ import {
   getBooking,
   getPackage,
   getService,
+  packageEntryOf,
   packageUsage,
   packageValidUntil,
   type PackageUsage,
@@ -90,6 +92,13 @@ export interface ClientRow {
   /** Aktivní permanentky (platné, s volnými nebo rezervovanými vstupy). */
   packages: PackageInfo[];
   isNew: boolean;
+  /** Poslední stopa klienta: založení, rezervace (i budoucí), platba, pohyb kreditu. */
+  lastActivity: LocalDateTime;
+  /**
+   * 3 roky bez aktivity, bez otevřených závazků (termín, kredit, dluh, permanentka) a ještě neanonymizovaný –
+   * podle informace o zpracování osobních údajů je čas údaje anonymizovat.
+   */
+  inactive: boolean;
 }
 
 /**
@@ -119,20 +128,27 @@ export function buildClientRows(s: ClinicState, now: LocalDateTime): ClientRow[]
       lateCancels12m: 0,
       packages: [],
       isNew: c.createdAt >= new30,
+      lastActivity: c.createdAt,
+      inactive: false,
     });
   }
 
   for (const e of s.ledger) {
     const r = rows.get(e.clientId);
-    if (r) r.credit += e.amount;
+    if (!r) continue;
+    r.credit += e.amount;
+    if (e.at > r.lastActivity) r.lastActivity = e.at;
   }
   for (const p of s.payments) {
     const r = rows.get(p.clientId);
-    if (r) r.spent += p.amount;
+    if (!r) continue;
+    r.spent += p.amount;
+    if (p.at > r.lastActivity) r.lastActivity = p.at;
   }
   for (const b of s.bookings) {
     const r = rows.get(b.clientId);
     if (!r) continue;
+    if (b.start > r.lastActivity) r.lastActivity = b.start;
     if (b.status === 'completed') {
       r.visits++;
       if (!r.lastVisit || b.start > r.lastVisit) r.lastVisit = b.start;
@@ -155,17 +171,22 @@ export function buildClientRows(s: ClinicState, now: LocalDateTime): ClientRow[]
   }
 
   const out: ClientRow[] = [];
+  const inactiveBefore = addDays(now, -INACTIVE_DAYS);
   for (const r of rows.values()) {
     r.credit = Math.round(r.credit);
     r.spent = Math.round(r.spent);
     r.debt = Math.round(r.debt);
     r.packages.sort((a, b) => (a.usage.validUntil < b.usage.validUntil ? -1 : 1));
+    r.inactive = !isAnonymized(r.client) && r.lastActivity < inactiveBefore && !r.next && r.credit === 0 && r.debt === 0 && r.packages.length === 0;
     out.push(r);
   }
   return out;
 }
 
-export type ClientFilter = 'package' | 'credit' | 'debt' | 'noMarketing' | 'new' | 'blocked';
+export type ClientFilter = 'package' | 'credit' | 'debt' | 'noMarketing' | 'new' | 'blocked' | 'inactive';
+
+/** Po kolika dnech bez aktivity údaje klienta anonymizovat (informace o zpracování údajů: 3 roky – promlčecí lhůta). */
+export const INACTIVE_DAYS = 3 * 365 + 1;
 export type ClientSort = 'lastVisit' | 'name' | 'spent' | 'created';
 export type SortDir = 'asc' | 'desc';
 
@@ -176,6 +197,7 @@ export const FILTER_LABEL: Record<ClientFilter, string> = {
   noMarketing: 'Bez souhlasu s marketingem',
   new: 'Noví za 30 dní',
   blocked: 'Zablokované rezervace',
+  inactive: 'Bez aktivity 3 roky',
 };
 
 export function matchesFilter(r: ClientRow, f: ClientFilter): boolean {
@@ -192,6 +214,8 @@ export function matchesFilter(r: ClientRow, f: ClientFilter): boolean {
       return r.isNew;
     case 'blocked':
       return r.client.blocked;
+    case 'inactive':
+      return r.inactive;
     default:
       return true;
   }
@@ -266,14 +290,8 @@ export function packageEntryNumber(s: ClinicState, b: Booking): { n: number; tot
   if (!pkgId) return null;
   const pkg = getPackage(s, pkgId);
   if (!pkg) return null;
-  const consuming = bookingsOfClient(s, b.clientId).filter(
-    (x) =>
-      x.payment.packageId === pkgId &&
-      (x.status === 'completed' || x.status === 'confirmed' || x.status === 'no_show' || (x.status === 'late_cancelled' && x.fee?.settledBy === 'package_entry')),
-  );
-  const i = consuming.findIndex((x) => x.id === b.id);
-  if (i < 0) return null;
-  return { n: i + 1, total: pkg.entriesTotal };
+  const n = packageEntryOf(s, b);
+  return n ? { n, total: pkg.entriesTotal } : null;
 }
 
 export function daysLeftLabel(validUntil: LocalDate, today: LocalDate): string {
@@ -502,6 +520,7 @@ export const LEDGER_KIND_LABEL: Record<LedgerKind, string> = {
   storno_fee: 'Poplatek',
   package_purchase: 'Nákup permanentky',
   adjustment: 'Ruční úprava',
+  payout: 'Vráceno klientovi',
 };
 
 export function ledgerOfClient(s: ClinicState, clientId: Id): LedgerEntry[] {

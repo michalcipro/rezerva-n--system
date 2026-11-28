@@ -25,6 +25,7 @@ import {
   getService,
   getSession,
   isOccupying,
+  packageEntryOf,
   packageUsage,
   packageValidUntil,
   sessionParticipants,
@@ -325,25 +326,15 @@ export interface PackageEntryInfo {
   free: number;
 }
 
-const countsAsEntry = (b: Booking): boolean =>
-  b.status === 'completed' ||
-  b.status === 'confirmed' ||
-  b.status === 'no_show' ||
-  (b.status === 'late_cancelled' && b.fee?.settledBy === 'package_entry');
-
 /** Kolikátý vstup permanentky termín je („vstup 7/10“). */
 export function packageEntry(s: ClinicState, b: Booking, today: LocalDate): PackageEntryInfo | null {
   if (!b.payment.packageId) return null;
   const p = getPackage(s, b.payment.packageId);
   if (!p) return null;
-  // Pořadí vstupu: dřívější čerpání (termíny i propadlé náhrady z této permanentky) + 1.
-  const counted = countsAsEntry(b);
-  const before =
-    bookingsOfClient(s, b.clientId).filter((x) => x.id !== b.id && x.payment.packageId === p.id && countsAsEntry(x) && x.start < b.start).length +
-    s.makeups.filter((m) => m.packageId === p.id && m.status === 'expired' && m.validUntil < b.start).length;
+  // pořadí vstupu: stejná funkce jako karta klienta, Vstupy a platby i potvrzení rezervace
   const u = packageUsage(s, p, today);
   return {
-    index: counted ? before + 1 : 0,
+    index: packageEntryOf(s, b) ?? 0,
     total: p.entriesTotal,
     name: p.name,
     validUntil: packageValidUntil(p),
@@ -481,11 +472,13 @@ export function scheduleSummary(s: ClinicState, therapistIds: Id[], dates: Local
   let windows = 0;
   for (const date of dates) {
     for (const b of bookingsOnDate(s, date)) {
-      if (!ids.has(b.therapistId) || b.sessionId) continue;
-      if (isOccupying(b.status)) bookings++;
-      if (b.status === 'confirmed' && b.start <= now && b.end > now) inProgress++;
+      if (!ids.has(b.therapistId)) continue;
+      // omluvení a nedostavení i na skupinových lekcích (stejně jako souhrn dne pro všechny)
       if (b.status === 'excused') excused++;
       if (b.status === 'no_show') noShows++;
+      if (b.sessionId) continue;
+      if (isOccupying(b.status)) bookings++;
+      if (b.status === 'confirmed' && b.start <= now && b.end > now) inProgress++;
     }
     for (const ses of sessionsOnDate(s, date)) {
       if (!ids.has(ses.therapistId) || ses.cancelled) continue;

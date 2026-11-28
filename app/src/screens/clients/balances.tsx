@@ -176,7 +176,22 @@ export function PackagesCard({
 /* Kredit                                                              */
 /* ------------------------------------------------------------------ */
 
-export function CreditCard({ client, credit, onTopUp, onAdjust, onShowAll }: { client: Client; credit: number; onTopUp?: () => void; onAdjust?: () => void; onShowAll: () => void }): JSX.Element {
+export function CreditCard({
+  client,
+  credit,
+  onTopUp,
+  onAdjust,
+  onPayOut,
+  onShowAll,
+}: {
+  client: Client;
+  credit: number;
+  onTopUp?: () => void;
+  onAdjust?: () => void;
+  /** Vrátit zůstatek penězi (jen když je co vracet). */
+  onPayOut?: () => void;
+  onShowAll: () => void;
+}): JSX.Element {
   const clinic = useClinic();
   const last = ledgerOfClient(clinic, client.id).slice(0, 5);
   return (
@@ -204,11 +219,21 @@ export function CreditCard({ client, credit, onTopUp, onAdjust, onShowAll }: { c
       ) : (
         <p className="cli-balance__empty">Zatím žádné pohyby. Kredit lze dobít předem a platit z něj termíny.</p>
       )}
-      {(onTopUp || onAdjust) && (
+      {!moduleOn(clinic, 'credit') && (
+        <p className="cli-balance__empty">
+          {credit > 0 ? `Kredit je v nastavení vypnutý – ${formatMoney(credit)} klientovi vraťte.` : 'Kredit je v nastavení vypnutý – zůstatek nejde použít ani dobít.'}
+        </p>
+      )}
+      {(onTopUp || onAdjust || (onPayOut && credit > 0)) && (
         <div className="cli-balance__actions">
           {onTopUp && (
             <Button size="sm" icon="plus" onClick={onTopUp}>
               Dobít
+            </Button>
+          )}
+          {onPayOut && credit > 0 && (
+            <Button size="sm" variant={moduleOn(clinic, 'credit') ? 'ghost' : 'secondary'} icon="cash" onClick={onPayOut}>
+              Vrátit peníze
             </Button>
           )}
           {onAdjust && (
@@ -218,7 +243,6 @@ export function CreditCard({ client, credit, onTopUp, onAdjust, onShowAll }: { c
           )}
         </div>
       )}
-      {!onTopUp && !onAdjust && !moduleOn(clinic, 'credit') && <p className="cli-balance__empty">Kredit je v nastavení vypnutý – zůstatek nejde použít ani dobít.</p>}
     </Card>
   );
 }

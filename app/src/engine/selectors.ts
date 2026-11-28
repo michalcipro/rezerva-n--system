@@ -228,6 +228,59 @@ export interface PackageUsage {
   expired: boolean;
   /** Hodnota jednoho vstupu (cena / počet). */
   unitValue: number;
+  /** Otevřené náhrady za omluvené vstupy (jsou i v `reserved` – vstup drží náhrada, dokud ji klient nevyčerpá). */
+  makeupsOpen: number;
+}
+
+/** Spotřebuje termín vstup z permanentky? (proběhlý, nedostavení, potvrzený, pozdní storno s propadlým vstupem) */
+export function consumesPackageEntry(b: Booking): boolean {
+  if (b.status === 'completed' || b.status === 'no_show' || b.status === 'confirmed') return true;
+  return b.status === 'late_cancelled' && b.fee?.settledBy === 'package_entry';
+}
+
+interface EntryItem {
+  at: LocalDateTime;
+  tie: string;
+  bookingId: Id | null;
+}
+
+/** Čerpání permanentek seřazené podle času: termíny, které spotřebují vstup, a propadlé náhrady (jako packageUsage). */
+function numberEntries(items: EntryItem[], into: Map<Id, number>): void {
+  items.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.tie < b.tie ? -1 : a.tie > b.tie ? 1 : 0));
+  items.forEach((it, i) => {
+    if (it.bookingId) into.set(it.bookingId, i + 1);
+  });
+}
+
+/**
+ * Pořadí vstupů všech permanentek (id rezervace → kolikátý vstup, od 1). Stejné číslo ukazuje potvrzení rezervace,
+ * kalendář, karta klienta i Vstupy a platby.
+ */
+export function packageEntryIndex(s: ClinicState): Map<Id, number> {
+  const byPackage = new Map<Id, EntryItem[]>();
+  const add = (pid: Id, item: EntryItem): void => {
+    const list = byPackage.get(pid);
+    if (list) list.push(item);
+    else byPackage.set(pid, [item]);
+  };
+  for (const b of s.bookings) if (b.payment.packageId && consumesPackageEntry(b)) add(b.payment.packageId, { at: b.start, tie: `${b.createdAt}|${b.id}`, bookingId: b.id });
+  for (const m of s.makeups) if (m.packageId && m.status === 'expired') add(m.packageId, { at: m.validUntil, tie: `~${m.id}`, bookingId: null });
+  const index = new Map<Id, number>();
+  for (const list of byPackage.values()) numberEntries(list, index);
+  return index;
+}
+
+/** Kolikátý vstup permanentky termín je (stejně jako packageEntryIndex), nebo null. */
+export function packageEntryOf(s: ClinicState, b: Booking): number | null {
+  const pid = b.payment.packageId;
+  if (!pid || !consumesPackageEntry(b)) return null;
+  const owner = getPackage(s, pid)?.clientId ?? b.clientId;
+  const items: EntryItem[] = [];
+  for (const x of bookingsOfClient(s, owner)) if (x.payment.packageId === pid && consumesPackageEntry(x)) items.push({ at: x.start, tie: `${x.createdAt}|${x.id}`, bookingId: x.id });
+  for (const m of s.makeups) if (m.packageId === pid && m.status === 'expired') items.push({ at: m.validUntil, tie: `~${m.id}`, bookingId: null });
+  const index = new Map<Id, number>();
+  numberEntries(items, index);
+  return index.get(b.id) ?? null;
 }
 
 export function packageUsage(s: ClinicState, p: ClientPackage, today: LocalDate): PackageUsage {
@@ -257,8 +310,15 @@ export function packageUsage(s: ClinicState, p: ClientPackage, today: LocalDate)
         break;
     }
   }
+  // náhrada za omluvený vstup drží vstup, dokud ji klient nevyčerpá; propadlá náhrada = propadlý vstup
+  let makeupsOpen = 0;
   for (const m of s.makeups) {
-    if (m.packageId === p.id && m.status === 'expired') forfeited++;
+    if (m.packageId !== p.id) continue;
+    if (m.status === 'expired') forfeited++;
+    else if (m.status === 'open') {
+      reserved++;
+      makeupsOpen++;
+    }
   }
   const validUntil = packageValidUntil(p);
   const free = Math.max(0, p.entriesTotal - used - forfeited - reserved);
@@ -273,6 +333,7 @@ export function packageUsage(s: ClinicState, p: ClientPackage, today: LocalDate)
     validUntil,
     expired: validUntil < today || p.cancelled,
     unitValue: p.entriesTotal > 0 ? Math.round(p.priceCzk / p.entriesTotal) : 0,
+    makeupsOpen,
   };
 }
 

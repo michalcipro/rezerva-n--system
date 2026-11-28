@@ -9,6 +9,7 @@ import {
   type ExcuseStatus,
 } from './selectors';
 import { termsOf } from './terms';
+import { moduleOn } from './modules';
 import { addDays, addHours, dateOf, diffMinutes } from './time';
 
 /**
@@ -73,7 +74,12 @@ function lateImpactText(s: ClinicState, b: Booking, pct: number, amount: number,
     return `Vstup se vrátí na permanentku, storno poplatek ${formatMoney(amount)} (${formatPercent(pct)}).`;
   }
   if (b.payment.method === 'makeup') return 'Náhradní termín propadne.';
-  if (b.payment.paid) return `Vrátí se ${formatMoney(Math.max(0, b.payment.paidAmount - amount))} na kredit, poplatek ${formatMoney(amount)} (${formatPercent(pct)}).`;
+  if (b.payment.paid) {
+    const back = formatMoney(Math.max(0, b.payment.paidAmount - amount));
+    return moduleOn(s, 'credit')
+      ? `Vrátí se ${back} na kredit, poplatek ${formatMoney(amount)} (${formatPercent(pct)}).`
+      : `Poplatek ${formatMoney(amount)} (${formatPercent(pct)}), zbylých ${back} vám vrátíme.`;
+  }
   return `Storno poplatek ${formatMoney(amount)} (${formatPercent(pct)}).`;
 }
 
@@ -174,7 +180,7 @@ export function evaluateCancellation(
     options.push({
       kind: 'free',
       title: 'Zrušit zdarma',
-      description: b.payment.method === 'package' ? 'Vstup se vrátí na permanentku.' : b.payment.paid ? 'Zaplacená částka se vrátí na kredit.' : 'Bez poplatku.',
+      description: b.payment.method === 'package' ? 'Vstup se vrátí na permanentku.' : b.payment.paid ? (moduleOn(s, 'credit') ? 'Zaplacená částka se vrátí na kredit.' : 'Zaplacenou částku vám vrátíme.') : 'Bez poplatku.',
       feeAmount: 0,
       feePct: 0,
       recommended: true,

@@ -35,7 +35,7 @@ import { addDays, dateOf, diffMinutes, minutesOf } from '../../engine/time';
 import { ToneDot } from '../../components/domain';
 import { QrPaymentDialog, VisitSourceBadge } from '../../components/payments';
 import { GroupsFreeSpotsCard } from '../groups';
-import { PendingPaymentsCard, WithdrawalRefundsCard } from '../payments';
+import { CreditPayoutsCard, PendingPaymentsCard, WithdrawalRefundsCard } from '../payments';
 import { pendingRequestFor, qrReady } from '../../engine/qr';
 import { modulesOf, moduleOn } from '../../engine/modules';
 import { visitPaymentInfo } from '../../engine/visits';
@@ -789,6 +789,7 @@ export function DashboardScreen(): JSX.Element {
         <aside className="split__aside" aria-label="Platby a volná místa">
           <PendingPaymentsCard className="st-card" limit={3} />
           <WithdrawalRefundsCard className="st-card" />
+          <CreditPayoutsCard className="st-card" />
           <GroupsFreeSpotsCard />
         </aside>
       </div>

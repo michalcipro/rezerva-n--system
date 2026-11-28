@@ -32,6 +32,13 @@ Banka provozovny (Fio banka) je samostatný správce, ne zpracovatel.
 | [`texty-v-aplikaci.md`](texty-v-aplikaci.md) | Krátké texty do aplikace: souhlasy při registraci, storno shrnutí před potvrzením rezervace, úpravy servisních zpráv, patička newsletteru, pokyny k QR platbě. Používají slovo „klinika“ jako příklad – v Platformě se má použít názvosloví provozovny (`settings.terms`) | implementace v klientském portálu a administraci | provozovatel platformy (implementace), provozovna, advokát |
 | [`zverejnit/`](zverejnit/README.md) | schválené finální texty pro samostatné nasazení (build z nich vytvoří stránky) | `npm run build:prod` | – |
 
+### Jak se texty dostanou ke klientům (stav k 28. 11. 2026)
+
+- **Provozovna v aplikaci:** Nastavení → Právní texty → **Vytvořit podle nastavení**. Generátor (`src/screens/settings/legalGenerator.ts`) skládá obchodní podmínky a informace o zpracování osobních údajů ze vzorů v této složce a z nastavení provozovny: storno pravidla stejnými větami jako „Jak podmínky uvidí klient“, omluvenky, splatnost QR platby, nabídka permanentek, bonusy za dobití, čekací listina, připomínky, moduly a fakturační údaje. Doplnit se ručně musí jen to, co aplikace neví (druh služeb Z / N / obojí, oprávnění k zdravotním službám, obor živnosti). Chybějící údaje zůstanou jako [DOPLŇTE …] a text nejde uložit. Když provozovna později změní storno pravidla, nabídku permanentek, bonusy, splatnost QR, čekací listinu nebo moduly, aplikace upozorní, že uložené podmínky už neodpovídají.
+- **Klient:** odkaz na podmínky provozovny je u souhlasu v rezervaci, při přihlášení a registraci a v patičce účtu. V účtu → Souhlasy a soukromí jsou shrnutá práva podle GDPR s kontaktem provozovny.
+- **Uchování údajů:** filtr **Bez aktivity 3 roky** v seznamu klientů ukáže klienty, jejichž údaje je podle informace o zpracování čas anonymizovat (karta klienta → Anonymizovat klienta).
+- **Web platformy (bookacek.cz):** vlastní dokumenty Bookáčku jsou v [`zverejnit/`](zverejnit/README.md) (ochrana osobních údajů a podmínky používání), odkazuje na ně patička a přihlášení na úvodní stránce. Hosting webu je dnes GitHub Pages (USA, EU–US Data Privacy Framework); při přechodu na Cloudflare Pages upravte `zverejnit/ochrana-osobnich-udaju.md` a seznam poskytovatelů v generátoru.
+
 Interní podklady pro provozovatele platformy (nejsou právní texty) jsou ve složce [`../business/`](../business/): [`cenik-a-licence.md`](../business/cenik-a-licence.md) (tarify, doživotní licence, průběžné náklady, stav licence v Platformě, fakturace) a [`onboarding-zakaznika.md`](../business/onboarding-zakaznika.md) (kontrolní seznam zavedení nového zákazníka).
 
 ## Pojmy napříč dokumenty
