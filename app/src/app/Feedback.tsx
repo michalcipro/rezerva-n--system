@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { storageKey } from '../api/config';
 import type { ClinicState } from '../domain/types';
 import { formatDateTimeShort } from '../engine/format';
 import { clientName, therapistName } from '../engine/selectors';
@@ -23,8 +24,13 @@ export interface FeedbackNote {
   text: string;
 }
 
-const NOTES_KEY = 'pohyb.feedback.v1';
-const NAME_KEY = 'pohyb.feedback.name';
+const NOTES_KEY = storageKey('feedback.v1');
+const NAME_KEY = storageKey('feedback.name');
+
+/** Hodnota z úložiště; neodeslané připomínky uložené před změnou předpony klíčů (pohyb.…) se neztratí. */
+function stored(key: string, legacy: string): string | null {
+  return localStorage.getItem(key) ?? localStorage.getItem(legacy);
+}
 
 /* ------------------------------------------------------------------ */
 /* Úložiště poznámek (sdílené mezi tlačítkem a dialogem)               */
@@ -35,7 +41,7 @@ const listeners = new Set<() => void>();
 
 function readNotes(): FeedbackNote[] {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(NOTES_KEY) ?? '[]');
+    const parsed: unknown = JSON.parse(stored(NOTES_KEY, 'pohyb.feedback.v1') ?? '[]');
     return Array.isArray(parsed)
       ? parsed.filter((n): n is FeedbackNote => !!n && typeof n.id === 'string' && typeof n.text === 'string')
       : [];
@@ -70,7 +76,7 @@ export function useFeedbackNotes(): FeedbackNote[] {
 
 function readName(): string {
   try {
-    return localStorage.getItem(NAME_KEY) ?? '';
+    return stored(NAME_KEY, 'pohyb.feedback.name') ?? '';
   } catch {
     return '';
   }

@@ -1,4 +1,4 @@
-import { API_URL, DEV_LOGIN, SUPABASE_ANON_KEY, SUPABASE_URL } from './config';
+import { API_URL, DEV_LOGIN, SERVER_MODE, SUPABASE_ANON_KEY, SUPABASE_URL, storageKey } from './config';
 
 /**
  * Přihlášení v prohlížeči. Ostrý provoz: Supabase Auth – jednorázový kód z e-mailu (bez hesel).
@@ -15,7 +15,12 @@ export interface StoredAuth {
   provider: 'supabase' | 'dev';
 }
 
-const KEY = 'pohyb.auth.v1';
+/** Ostrý provoz: „pohyb.auth.v1“ (klíč i tvar StoredAuth beze změny – přihlášení tam zapisuje i úvodní stránka). */
+const KEY = storageKey('auth.v1');
+/** Tento prohlížeč si nechal poslat přihlašovací e-mail (e-mail a čas) – odkaz z něj se převezme bez potvrzení. */
+const PENDING_KEY = storageKey('auth.pending.v1');
+/** Stejně dlouho platí odkaz z e-mailu (docs/PROVOZ.md). */
+const PENDING_MAX_MS = 24 * 3600_000;
 const listeners = new Set<() => void>();
 let current: StoredAuth | null = read();
 let refreshing: Promise<StoredAuth | null> | null = null;
@@ -31,6 +36,8 @@ function read(): StoredAuth | null {
 
 function write(a: StoredAuth | null): void {
   current = a;
+  // nové přihlášení (kód, odkaz, obnova) ruší přihlášení z odkazu, které čekalo na potvrzení
+  if (a) awaiting = null;
   try {
     if (a) localStorage.setItem(KEY, JSON.stringify(a));
     else localStorage.removeItem(KEY);
@@ -40,12 +47,59 @@ function write(a: StoredAuth | null): void {
   listeners.forEach((l) => l());
 }
 
+interface PendingLogin {
+  email: string;
+  at: number;
+}
+
+function rememberPendingLogin(email: string): void {
+  try {
+    localStorage.setItem(PENDING_KEY, JSON.stringify({ email, at: Date.now() } satisfies PendingLogin));
+  } catch {
+    /* bez úložiště se odkaz z e-mailu jen potvrdí na přihlašovací obrazovce */
+  }
+}
+
+function clearPendingLogin(): void {
+  try {
+    localStorage.removeItem(PENDING_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Žádal tento prohlížeč v posledních 24 h o přihlašovací e-mail právě pro tento e-mail? */
+function requestedHere(email: string): boolean {
+  if (!email) return false;
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(PENDING_KEY) : null;
+    const p = raw ? (JSON.parse(raw) as Partial<PendingLogin>) : null;
+    if (!p || typeof p.email !== 'string' || typeof p.at !== 'number') return false;
+    const age = Date.now() - p.at;
+    if (age < 0 || age >= PENDING_MAX_MS) {
+      clearPendingLogin();
+      return false;
+    }
+    return p.email === email;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Návrat z odkazu v e-mailu (Supabase Auth, implicitní tok): tokeny jsou v adrese za #.
  * Bez vlastního SMTP posílá Supabase výchozí e-mail s odkazem místo kódu – přihlášení pak proběhne
- * kliknutím. Tokeny se uloží a adresa se hned vyčistí; chybu (propadlý odkaz) ukáže přihlašovací obrazovka.
+ * kliknutím. Adresa se hned vyčistí; chybu (propadlý odkaz) ukáže přihlašovací obrazovka.
+ *
+ * Tokeny z adresy může podstrčit kdokoli (odkaz s vlastním účtem – „login CSRF“: oběť by pak zadávala
+ * své údaje do cizího účtu). Proto se bez ptaní převezmou jen tehdy, když si tento prohlížeč přihlašovací
+ * e-mail pro stejnou adresu sám vyžádal (requestCode) a nepřepnou jiný přihlášený účet. Jinak (cizí odkaz,
+ * odkaz z konzole platformy, odkaz otevřený na jiném zařízení) zůstanou jen v paměti a přihlašovací
+ * obrazovka se zeptá „Přihlásit se jako …?“.
  */
 let redirectError: string | null = null;
+/** Přihlášení z odkazu, které čeká na potvrzení (jen v paměti, do úložiště až po potvrzení). */
+let awaiting: StoredAuth | null = null;
 
 function emailFromJwt(token: string): string {
   try {
@@ -60,14 +114,21 @@ function emailFromJwt(token: string): string {
 }
 
 function consumeAuthRedirect(): void {
-  if (typeof location === 'undefined' || !location.hash.includes('=')) return;
+  // testovací verze (data v prohlížeči) přihlášení nemá – tokeny v adrese nechá být
+  if (!SERVER_MODE || typeof location === 'undefined' || !location.hash.includes('=')) return;
   const params = new URLSearchParams(location.hash.slice(1));
   const access = params.get('access_token');
   const failed = params.get('error_code') || params.get('error');
   if (!access && !failed) return;
   if (access) {
     const expiresAt = Number(params.get('expires_at')) * 1000 || Date.now() + Number(params.get('expires_in') || 3600) * 1000;
-    write({ accessToken: access, refreshToken: params.get('refresh_token') ?? '', expiresAt, email: emailFromJwt(access), provider: 'supabase' });
+    const incoming: StoredAuth = { accessToken: access, refreshToken: params.get('refresh_token') ?? '', expiresAt, email: emailFromJwt(access), provider: 'supabase' };
+    if (requestedHere(incoming.email) && (!current || current.email === incoming.email)) {
+      clearPendingLogin();
+      write(incoming);
+    } else {
+      awaiting = incoming;
+    }
   } else {
     redirectError =
       failed === 'otp_expired'
@@ -87,6 +148,26 @@ export function takeRedirectError(): string | null {
   const e = redirectError;
   redirectError = null;
   return e;
+}
+
+/** Přihlášení z odkazu čekající na potvrzení: e-mail z odkazu a kdo je přihlášený teď (null = nikdo). */
+export function pendingRedirectLogin(): { email: string; current: string | null } | null {
+  return awaiting ? { email: awaiting.email, current: current?.email ?? null } : null;
+}
+
+/** Uživatel přihlášení z odkazu potvrdil. */
+export function confirmRedirectLogin(): void {
+  const a = awaiting;
+  if (!a) return;
+  clearPendingLogin();
+  write(a);
+}
+
+/** Uživatel přihlášení z odkazu odmítl: tokeny se zahodí, dosavadní přihlášení (je-li) zůstává. */
+export function cancelRedirectLogin(): void {
+  if (!awaiting) return;
+  awaiting = null;
+  listeners.forEach((l) => l());
 }
 
 // přihlášení / odhlášení v jiné záložce
@@ -163,8 +244,11 @@ function fromTokens(t: TokenResponse, email: string): StoredAuth {
 
 /** Pošle na e-mail jednorázový přihlašovací kód (nový e-mail = nový účet). */
 export async function requestCode(email: string): Promise<void> {
+  const normalized = email.trim().toLowerCase();
   const back = returnUrl();
-  await authFetch(back ? `/otp?redirect_to=${encodeURIComponent(back)}` : '/otp', { email: email.trim().toLowerCase(), create_user: true });
+  // odkaz z tohoto e-mailu otevřený v tomto prohlížeči se pak převezme bez potvrzení (consumeAuthRedirect)
+  rememberPendingLogin(normalized);
+  await authFetch(back ? `/otp?redirect_to=${encodeURIComponent(back)}` : '/otp', { email: normalized, create_user: true });
 }
 
 /** Ověří kód z e-mailu a přihlásí. */
@@ -221,6 +305,8 @@ export async function accessToken(): Promise<string | null> {
 /** Odhlásí (a zneplatní obnovovací token na serveru, pokud to jde). */
 export async function signOut(): Promise<void> {
   const a = current;
+  // po odhlášení se odkaz ze starší žádosti už nepřevezme sám
+  clearPendingLogin();
   write(null);
   if (a?.provider === 'supabase') {
     await authFetch('/logout', {}, a.accessToken).catch(() => undefined);

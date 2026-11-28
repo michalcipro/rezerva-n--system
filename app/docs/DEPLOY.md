@@ -160,8 +160,8 @@ Přeplatky se potvrdí na částku výzvy; rozdíl je třeba vyřešit ručně (
 4. Custom domains → adresa platformy (např. `app.vase-platforma.cz`), každá provozovna běží na `/<slug>`.
    Chce-li zákazník vlastní doménu (`rezervace.klinika.cz`): přidejte ji tady (CNAME na `<projekt>.pages.dev`),
    v konzoli platformy u provozovny (Upravit → Vlastní domény) a do `ALLOWED_ORIGINS`.
-5. Bezpečnostní hlavičky jsou v [`public-prod/_headers`](../public-prod/_headers); pro užší pravidlo
-   nahraďte v `connect-src` `https://*.supabase.co` konkrétní adresou projektu.
+5. Bezpečnostní hlavičky jsou v [`public-prod/_headers`](../public-prod/_headers); `connect-src` doplní sestavení
+   adresou API a Supabase z `VITE_API_URL` a `VITE_SUPABASE_URL` (`vite.config.ts`).
 
 Dokud doména a Cloudflare Pages nejsou, může web dočasně běžet na GitHub Pages – viz
 [krok 12](#12-provizorní-hosting-na-github-pages).
@@ -252,7 +252,10 @@ Authentication → URL Configuration → *Site URL*: `https://michalcipro.github
   stránka v prohlížeči funguje normálně, ale monitoring dostupnosti nebo náhledy odkazů v chatu ji mohou brát
   jako chybu. Monitorujte `…/app/` (stav 200) a `/api/health`.
 - **Bez vlastních HTTP hlaviček.** `public-prod/_headers` (CSP, HSTS, `X-Frame-Options`, dlouhá cache assetů)
-  GitHub Pages nepodporuje, skript ho proto nenahrává; stránku lze např. vložit do rámu cizího webu.
+  GitHub Pages nepodporuje, skript ho proto nenahrává. Content-Security-Policy a Referrer-Policy má proto aplikace
+  v `<meta>` (`scripts/csp.ts`, vkládá je `vite.config.ts` do sestavení se serverem), právní stránky také
+  (`scripts/build-legal.mjs`). `frame-ancestors` ani HSTS v `<meta>` nejdou: správa provozovny a konzole platformy
+  se v rámu cizího webu samy neotevřou (`app/App.tsx`), přihlášení a rezervace klientů vložit jde.
 - **Sdílený původ `michalcipro.github.io`.** Testovací verze, ostrá aplikace a všechny ostatní stránky GitHub Pages
   téhož účtu sdílejí úložiště prohlížeče (včetně přihlášení). Na účtu nezveřejňujte cizí ani nedůvěryhodný kód.
 - Jeden `404.html` na celý web projektu: i překlep mimo `app/` ukáže ostrou aplikaci s hláškou „Provozovna nenalezena“.

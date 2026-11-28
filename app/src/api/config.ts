@@ -8,6 +8,14 @@ export const SUPABASE_URL = (env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
 export const SUPABASE_ANON_KEY = env.VITE_SUPABASE_ANON_KEY || '';
 export const DEV_LOGIN = env.VITE_DEV_LOGIN === '1';
 /**
+ * Klíče úložiště prohlížeče (localStorage, sessionStorage). Testovací verze běží i na stejné doméně jako ostrý
+ * provoz (bookacek.cz/demo/), proto má vlastní předponu: přihlášení ani nastavení ostré aplikace nečte
+ * a nepřepisuje. Ostrý provoz má klíče beze změny („pohyb.…“).
+ */
+export const storagePrefix = (serverMode: boolean): string => (serverMode ? 'pohyb.' : 'pohyb-demo.');
+export const STORAGE_PREFIX = storagePrefix(SERVER_MODE);
+export const storageKey = (name: string): string => STORAGE_PREFIX + name;
+/**
  * Podadresář webu z Vite `base` (import.meta.env.BASE_URL, v ostrém provozu z VITE_BASE): „/“ v kořeni domény,
  * na GitHub Pages např. „/rezerva-n--system/app/“. Začíná i končí lomítkem. Relativní base („./“ – testovací
  * verze v jednom souboru) znamená kořen, adresy se tam počítají jako dřív.

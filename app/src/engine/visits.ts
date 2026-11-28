@@ -1,4 +1,5 @@
 import type { Booking, ClinicState, Id, LocalDate, LocalDateTime, MoneyMethod, PaymentRequest } from '../domain/types';
+import { csvText } from './csv';
 import { formatDateTimeShort, formatDayShort, formatMoney, prepZ } from './format';
 import { getMakeup, getPackage, getService, packageUsage } from './selectors';
 import { dateOf } from './time';
@@ -318,7 +319,8 @@ export function visitTitle(s: ClinicState, b: Booking): string {
 /* ------------------------------------------------------------------ */
 
 const csvCell = (v: string | number): string => {
-  const t = String(v);
+  // jméno klienta „=HYPERLINK(…)“ nesmí být v Excelu vzorec (csv.ts)
+  const t = csvText(v);
   return /[";\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
 };
 
