@@ -5,6 +5,7 @@ import { countLabel, formatDateLong, formatDayShort, formatPercent, formatTime, 
 import { getBooking, getRoom, therapistName, therapistShort } from '../../engine/selectors';
 import { daySummary } from '../../engine/stats';
 import { addDays, dateOf } from '../../engine/time';
+import { storageKey } from '../../api/config';
 import { TherapistAvatar } from '../../components/domain';
 import { useActor, useClinic, useNow, useTerms } from '../../store/hooks';
 import { navigate, setSession, useSession } from '../../store/session';
@@ -20,7 +21,7 @@ import './calendar.css';
 
 type Selection = { kind: 'booking' | 'session'; id: Id } | null;
 
-const CANCELLED_KEY = 'pohyb.cal.showCancelled';
+const CANCELLED_KEY = storageKey('cal.showCancelled');
 
 function loadShowCancelled(): boolean {
   try {

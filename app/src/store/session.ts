@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type { Actor, ActorRole, ClinicState, Id, LocalDate } from '../domain/types';
 import { clientName, getClient, getTherapist, therapistName } from '../engine/selectors';
 import { termsOf } from '../engine/terms';
+import { storageKey } from '../api/config';
 
 /**
  * Nastavení konkrétního prohlížeče (role v testovacím režimu, otevřená obrazovka, motiv).
@@ -43,7 +44,7 @@ export interface Session {
   testBarOpen: boolean;
 }
 
-const KEY = 'pohyb.session.v1';
+const KEY = storageKey('session.v1');
 
 const DEFAULT_SESSION: Session = {
   role: 'owner',

@@ -1,5 +1,5 @@
 # Bezpečnostní hlavičky pro Cloudflare Pages (ostrý provoz).
-# connect-src: API a přihlášení běží na Supabase (doplňte adresu projektu, pokud chcete užší pravidlo).
+# connect-src: při sestavení (vite.config.ts) se *.supabase.co nahradí adresou API a Supabase z VITE_API_URL a VITE_SUPABASE_URL.
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

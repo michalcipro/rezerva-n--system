@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
-import { AuthError, devLogin, requestCode, takeRedirectError, verifyCode } from '../api/auth';
+import { AuthError, cancelRedirectLogin, confirmRedirectLogin, devLogin, pendingRedirectLogin, requestCode, takeRedirectError, verifyCode } from '../api/auth';
 import { ApiError } from '../api/client';
 import { BASE_PATH, DEV_LOGIN, PLATFORM_LOGO, PLATFORM_NAME, SUPABASE_URL, SUPPORT_EMAIL } from '../api/config';
 import type { MyTenant } from '../api/protocol';
@@ -258,6 +258,61 @@ export function LoginScreen(): JSX.Element {
         <LegalLink doc="terms">Obchodní podmínky</LegalLink>
       </p>
       <TenantIdentity />
+    </main>
+  );
+}
+
+/**
+ * Nepřihlášený uživatel: přihlašovací obrazovka. Výjimka je přihlašovací odkaz z e-mailu, o který tento
+ * prohlížeč nežádal (api/auth.ts – ochrana proti podstrčenému přihlášení): ten se převezme až po potvrzení.
+ */
+export function SignedOutScreen(): JSX.Element {
+  const [link, setLink] = useState(pendingRedirectLogin);
+  const [busy, setBusy] = useState(false);
+  const titleId = useId();
+  if (!link) return <LoginScreen />;
+  return (
+    <main className="auth">
+      <section className="auth__card" aria-labelledby={titleId}>
+        <Brand />
+        <div className="auth__form">
+          <h1 id={titleId} className="auth__title">
+            {link.email ? `Přihlásit se jako ${link.email}?` : 'Přihlásit se odkazem z e-mailu?'}
+          </h1>
+          <p className="auth__lead">Otevřeli jste přihlašovací odkaz. Pokračujte, jen pokud je e-mail váš a o přihlášení jste žádali vy. Jinak zvolte Zrušit.</p>
+          {link.current && link.current !== link.email && (
+            <Callout tone="warning" icon="info">
+              Teď jste přihlášeni jako <strong>{link.current}</strong>. Pokračováním se přihlášení přepne.
+            </Callout>
+          )}
+          <Button
+            type="button"
+            variant="primary"
+            size="lg"
+            full
+            loading={busy}
+            onClick={() => {
+              setBusy(true);
+              // po přihlášení se aplikace načte sama (změna přihlášení)
+              confirmRedirectLogin();
+            }}
+          >
+            Přihlásit
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            disabled={busy}
+            onClick={() => {
+              cancelRedirectLogin();
+              setLink(null);
+            }}
+          >
+            Zrušit
+          </Button>
+        </div>
+      </section>
     </main>
   );
 }

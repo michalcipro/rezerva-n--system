@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { Id, TemplateKey } from '../../domain/types';
 import { countLabel, formatNumber } from '../../engine/format';
 import { moduleOn, templateInUse } from '../../engine/modules';
+import { storageKey } from '../../api/config';
 import { useClinic } from '../../store/hooks';
 import { Button, PageHeader, TabPanel, Tabs } from '../../ui';
 import { CampaignsTab } from './CampaignsTab';
@@ -11,7 +12,7 @@ import './comms.css';
 
 type CommsTab = 'kampane' | 'automaticke' | 'odeslane';
 
-const TAB_KEY = 'pohyb.comms.tab';
+const TAB_KEY = storageKey('comms.tab');
 const TABS: readonly CommsTab[] = ['kampane', 'automaticke', 'odeslane'];
 
 function readTab(): CommsTab {

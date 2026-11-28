@@ -30,5 +30,5 @@ interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
 
-/** Písmo: v ostrém provozu z vlastního webu, v testovací verzi z odkazu v index.html (viz vite.config.ts). */
+/** Písmo z vlastního webu: v ostrém provozu soubory, v testovací verzi vložené do jednoho souboru (viz vite.config.ts). */
 declare module 'app-fonts';

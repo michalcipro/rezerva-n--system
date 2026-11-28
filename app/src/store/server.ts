@@ -1,7 +1,7 @@
 import { produce } from 'immer';
 import { applyBranding, applyPlatformBranding } from '../app/branding';
 import { PLATFORM_ICON, PLATFORM_NAME } from '../api/config';
-import { forgetAuth, getAuth, signOut, subscribeAuth } from '../api/auth';
+import { forgetAuth, getAuth, pendingRedirectLogin, signOut, subscribeAuth } from '../api/auth';
 import { isLoginRoute, isPlatformRoute, loadPublicTenant, TenantNotFound, tenantUrl } from '../api/tenant';
 import { api, ApiError } from '../api/client';
 import type { ChunkData, CommandResponse, MeResponse, RegisterRequest, SessionInfo, StatePayload } from '../api/protocol';
@@ -227,7 +227,8 @@ export async function initServerStore(): Promise<void> {
   installListeners();
   setStore({ storage: 'server' });
   if (!(await loadTenant())) return;
-  if (!getAuth()) {
+  // přihlášení z odkazu čeká na potvrzení (Auth.tsx) – dosavadní přihlášení se zatím nepoužije
+  if (!getAuth() || pendingRedirectLogin()) {
     signedOutState();
     return;
   }

@@ -25,6 +25,7 @@ import type {
 import { pushAudit } from './auditLog';
 import { SMS_ENABLED } from './channels';
 import { fail, ok } from './commands';
+import { csvText, csvUnescape } from './csv';
 import { countLabel, formatDate, formatMoney } from './format';
 import { isAnonymized } from './gdpr';
 import { newId } from './ids';
@@ -183,10 +184,10 @@ export function parseCsv(input: string, delimiter?: CsvDelimiter): CsvTable {
   return { delimiter: sep, header, headerRow: headerIndex + 1, records, warnings };
 }
 
-/** Sestaví CSV pro Excel (středník, CRLF, uvozovky jen kde je třeba). */
+/** Sestaví CSV pro Excel (středník, CRLF, uvozovky jen kde je třeba, text jako vzorec s apostrofem – csv.ts). */
 export function toCsv(rows: readonly (readonly (string | number)[])[], delimiter: CsvDelimiter = ';'): string {
   const cell = (v: string | number): string => {
-    const s = String(v);
+    const s = csvText(v);
     return s.includes(delimiter) || /["\r\n]/.test(s) || s !== s.trim() ? `"${s.replace(/"/g, '""')}"` : s;
   };
   return rows.map((r) => r.map(cell).join(delimiter)).join('\r\n') + '\r\n';
@@ -578,7 +579,7 @@ export function readImportFile<K extends ImportKind>(kind: K, text: string): Imp
   const rows = table.records.map((rec) => {
     const out: Record<string, string | number> = { row: rec.row };
     for (const [field, index] of Object.entries(cols)) {
-      if (index !== undefined) out[field] = (rec.cells[index] ?? '').trim();
+      if (index !== undefined) out[field] = csvUnescape((rec.cells[index] ?? '').trim());
     }
     return out as unknown as RowOf<K>;
   });

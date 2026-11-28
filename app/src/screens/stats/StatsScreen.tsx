@@ -15,6 +15,7 @@ import {
 } from '../../engine/format';
 import { therapistName, therapistShort } from '../../engine/selectors';
 import { computeStats, type StatsCore, type StatsResult } from '../../engine/stats';
+import { storageKey } from '../../api/config';
 import { addDays, daysBetween, dateOf, isValidLocalDate, weekdayOf } from '../../engine/time';
 import { ToneDot } from '../../components/domain';
 import { useClinic, useCommand, useNow, useTerms } from '../../store/hooks';
@@ -114,7 +115,7 @@ function buildModel(s: ClinicState, p: ResolvedPeriod, f: StatsFilters, compare:
 /* Uložené volby (jen pohodlí v tomto prohlížeči)                       */
 /* ------------------------------------------------------------------ */
 
-const PREFS_KEY = 'pohyb.stats.v1';
+const PREFS_KEY = storageKey('stats.v1');
 
 interface Prefs {
   period: PeriodState;
