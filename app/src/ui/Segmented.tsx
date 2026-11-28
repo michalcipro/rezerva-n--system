@@ -1,4 +1,5 @@
 import { Icon, type IconName } from './Icon';
+import { useScrollEdges } from './useScrollEdges';
 import { cx } from './utils';
 
 export interface SegmentedOption<T extends string = string> {
@@ -33,8 +34,11 @@ export function Segmented<T extends string>({
   'aria-label': ariaLabel,
 }: SegmentedProps<T>) {
   const iconOnly = options.every((o) => o.hideLabel);
+  const edges = useScrollEdges<HTMLDivElement>({ selector: '[aria-pressed="true"]', key: value });
   return (
     <div
+      ref={edges.ref}
+      {...edges.attrs}
       role="group"
       aria-label={ariaLabel}
       className={cx(

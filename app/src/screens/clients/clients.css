@@ -114,6 +114,10 @@
   .cli-fchip { flex: none; }
   .cli-resultline { padding-inline: var(--space-3); }
 }
+/* úzký telefon: štítek a řazení pod sebou, ať je vidět celý text */
+@media (max-width: 420px) {
+  .cli-toolbar__select { flex-basis: 100%; }
+}
 
 .cli-fchip {
   display: inline-flex;
@@ -176,11 +180,45 @@
 .cli-who__name { white-space: nowrap; }
 .cli-who__tags { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-1); min-width: 0; }
 .cli-who__tags .cli-taglabel { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.cli-list .table td:first-child { min-width: 230px; max-width: 300px; }
+.cli-list .table td:first-child { min-width: 200px; max-width: 300px; }
+/* Tabulka klientů na užší obrazovce (notebook, okno vedle jiného): útrata je i v kartě klienta, sloupec ustoupí
+   ostatním; upozornění se zalomí pod sebe. */
+.cli-tablewrap { container-type: inline-size; }
+@container (max-width: 1080px) {
+  .cli-col-spent { display: none; }
+}
+.cli-tablewrap .cli-alerts { flex-direction: column; align-items: flex-start; }
+
+/* Úzký displej (telefon): tabulky v kartě klienta se místo vodorovného posouvání složí do řádků pod sebou –
+   první sloupec (datum, popis) nahoře přes celou šířku, ostatní údaje za ním. Záhlaví zůstává pro čtečky. */
+@container (max-width: 560px) {
+  .cli-tablewrap .table { display: block; min-width: 0 !important; }
+  .cli-tablewrap .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .cli-tablewrap .table tbody { display: block; }
+  .cli-tablewrap .table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px var(--space-3);
+    padding: var(--space-2-5) var(--space-4);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .cli-tablewrap .table tr:last-child { border-bottom: 0; }
+  .cli-tablewrap .table td { display: block; padding: 0; border: 0; white-space: normal; }
+  .cli-tablewrap .table td:first-child { flex: 1 0 100%; }
+  .cli-tablewrap .table td.num { margin-left: auto; }
+}
 
 .cli-contact { display: flex; flex-direction: column; min-width: 0; }
 .cli-contact__email {
-  max-width: 220px;
+  max-width: 180px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -366,7 +404,8 @@ strong.cli-stat__value { font-weight: var(--weight-semibold); }
   gap: var(--space-4);
   align-items: stretch;
 }
-@container (max-width: 700px) {
+/* tři karty vedle sebe až od 780 px (na tabletu by se kredit a omluvenky tlačily) */
+@container (max-width: 780px) {
   .cli-balances { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .cli-balance--pkg { grid-column: 1 / -1; }
 }
@@ -840,4 +879,10 @@ strong.cli-stat__value { font-weight: var(--weight-semibold); }
   font-size: var(--text-md);
   line-height: var(--leading-md);
   color: var(--text-secondary);
+}
+
+/* dotykové displeje: čipy filtrů a přidání štítku větší pro prst (až za základními pravidly) */
+@media (pointer: coarse) {
+  .cli-fchip { height: 36px; }
+  .cli-tagedit { height: 32px; min-width: 32px; }
 }

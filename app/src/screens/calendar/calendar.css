@@ -437,6 +437,11 @@ body.cal-is-dragging * {
   gap: var(--space-1-5);
   min-width: 0;
 }
+/* úzký sloupec dne (týden na tabletu a telefonu): štítek „Dnes“ by se ořízl – dnešek poznáte podle barvy */
+.cal-dh { container-type: inline-size; }
+@container (max-width: 128px) {
+  .cal-dh__top .badge { display: none; }
+}
 .cal-dh__date {
   font-size: var(--text-md);
   line-height: var(--leading-md);

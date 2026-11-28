@@ -454,7 +454,7 @@ export function SlotPicker({
               compact
               icon="calendarX"
               title={date < today ? 'V minulosti se volné časy nenabízejí' : 'Tento den nejsou volné časy'}
-              text={nextDate ? `Nejbližší volný den: ${formatDayShort(nextDate)}.` : `V příštích 60 dnech není volný termín. Zkuste ${words.staff.agree('jiného', 'jinou', 'jiné', 'jiný')} ${words.staff.acc}.`}
+              text={nextDate ? `Nejbližší volný den: ${formatDayShort(nextDate)}` : `V příštích 60 dnech není volný termín. Zkuste ${words.staff.agree('jiného', 'jinou', 'jiné', 'jiný')} ${words.staff.acc}.`}
               action={
                 <div className="cal-row">
                   {nextDate && (

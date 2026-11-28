@@ -293,6 +293,7 @@
 
 .card-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
@@ -303,7 +304,8 @@
 
 .card-header__titles {
   flex: 1 1 auto;
-  min-width: 0;
+  /* na úzké kartě raději odsunout tlačítka pod nadpis, než nadpis rozdělit uprostřed slova */
+  min-width: min(8.5rem, 100%);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -2036,8 +2038,8 @@ button.event:hover { box-shadow: var(--shadow-sm); z-index: 3; }
   gap: var(--space-1);
   min-width: 0;
   overflow: hidden;
-  font-size: var(--text-2xs);
-  line-height: 11px;
+  font-size: var(--text-xs);
+  line-height: 12px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2056,7 +2058,7 @@ button.event:hover { box-shadow: var(--shadow-sm); z-index: 3; }
 .event--xs .event__meta { font-size: 10px; line-height: 11px; }
 .event--sm { gap: 0; padding: 1px var(--space-1-5); }
 .event--sm .event__title { line-height: 13px; }
-.event--sm .event__meta { font-size: var(--text-2xs); line-height: 11px; }
+.event--sm .event__meta { font-size: var(--text-xs); line-height: 12px; }
 .event--lg { gap: 1px; padding: 3px var(--space-1-5); }
 .event--xl { gap: 2px; padding: var(--space-1) var(--space-1-5); }
 .event--lg .event__footer,
@@ -2200,17 +2202,17 @@ button.event:hover { box-shadow: var(--shadow-sm); z-index: 3; }
    ========================================================================= */
 .skip-link {
   position: absolute;
-  top: -48px;
+  /* schovaný daleko nad oknem a bez stínu – jinak stín prosvítá v levém horním rohu */
+  top: -120px;
   left: var(--space-2);
   z-index: calc(var(--z-toast) + 1);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-lg);
   background: var(--surface-raised);
-  box-shadow: var(--shadow-md);
   color: var(--accent-fg);
   font-weight: var(--weight-semibold);
 }
-.skip-link:focus { top: var(--space-2); }
+.skip-link:focus { top: var(--space-2); box-shadow: var(--shadow-md); }
 
 .shell {
   /* umístěný předek: skryté popisky pro čtečky (.visually-hidden, position: absolute) uvnitř rolovacího obsahu
@@ -2525,3 +2527,73 @@ button.event:hover { box-shadow: var(--shadow-sm); z-index: 3; }
 }
 .action-bar__row { display: flex; gap: var(--space-2); }
 .action-bar__row > .btn { flex: 1 1 auto; }
+
+/* =========================================================================
+   Dotykové displeje (telefon, tablet): větší plochy pro prst
+   ========================================================================= */
+@media (pointer: coarse) {
+  /* pole formulářů jako na telefonu: 44 px, malá 40 px; tlačítka −/+ u čísel na celou výšku */
+  .control { --control-h: var(--control-h-lg); }
+  .control--sm { --control-h: 40px; }
+  .control__step { width: 38px; height: 38px; }
+  .control--sm .control__step { width: 34px; height: 34px; }
+
+  /* přepínače (Den/Týden, terapeut, období…) */
+  .segmented__item { height: 36px; }
+  .segmented--sm .segmented__item { height: 34px; }
+  .segmented--lg .segmented__item { height: 40px; }
+
+  /* odkazová tlačítka (jméno klienta v řádku, „Zobrazit vše“, drobečková navigace…): neviditelný okraj
+     zvětší plochu pro prst, rozložení zůstane stejné */
+  :root :is(.link, .cli-rowlink, .vis-link, .set-rowlink, .pqr__client, .cal-th__name, .cal-dr__name, .cal-stack > a, .breadcrumbs__link, a.cli-fact, .cli-sortbtn, .cli-msg__details > summary) {
+    padding-block: 10px;
+    margin-block: -10px;
+  }
+}
+
+/* Číslo v poli s tlačítky −/+ se nesmí zúžit tak, že není vidět (úzká pole v Nastavení na telefonu):
+   pole se raději rozšíří. */
+.control--number { min-width: min-content; }
+.control--number .control__input { min-width: 2.6em; }
+
+/* Záložky na telefonu: menší mezery, ať se tři záložky vejdou bez skrytého posunu */
+@media (max-width: 640px) {
+  .tabs { gap: var(--space-4); }
+}
+
+/* Vodorovně rolovatelný pás (tabulka, záložky, přepínač, čipy): zeslabený okraj ukazuje, že obsah
+   pokračuje (atributy nastavuje useScrollEdges). */
+[data-more-right] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+}
+[data-more-left] {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+}
+[data-more-left][data-more-right] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+}
+
+/* Telefon a tablet: jedna horní lišta – menu, značka provozovny, hledání a hlavní akce (bez druhé lišty) */
+@media (max-width: 959px) {
+  .shell__mobilebar { position: relative; }
+  .shell__mobilebar-actions {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+  .shell--bar-actions .shell__topbar { display: none; }
+  .tbrand--compact {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 45%;
+  }
+  .tbrand--compact .wordmark { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .tbrand--compact .tbrand__logo { display: block; max-height: 28px; width: auto; max-width: 100%; }
+}

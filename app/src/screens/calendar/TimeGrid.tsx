@@ -282,11 +282,20 @@ export function TimeGrid(props: TimeGridProps): JSX.Element {
   /* ---------------- posun na aktuální čas ---------------- */
   useEffect(() => {
     const sc = scrollRef.current;
-    if (!sc || sc.scrollHeight <= sc.clientHeight + 4) return;
+    if (!sc) return;
     const today = live.current.columns.find((c) => c.isToday);
-    let target = live.current.range.startMin;
-    if (today) target = minuteIn(now, today.date) - 60;
-    sc.scrollTop = Math.max(0, (target - live.current.range.startMin) * live.current.ppm);
+    if (sc.scrollHeight > sc.clientHeight + 4) {
+      let target = live.current.range.startMin;
+      if (today) target = minuteIn(now, today.date) - 60;
+      sc.scrollTop = Math.max(0, (target - live.current.range.startMin) * live.current.ppm);
+    }
+    // týden na úzkém displeji: dnešní den vlevo (jinak je vidět jen začátek týdne a dnešek napůl)
+    const todayCol = today ? colRefs.current.get(today.key) : undefined;
+    if (todayCol && sc.scrollWidth > sc.clientWidth + 4) {
+      const gutter = sc.querySelector<HTMLElement>('.cal-gutter')?.offsetWidth ?? 0;
+      const left = todayCol.getBoundingClientRect().left - sc.getBoundingClientRect().left + sc.scrollLeft;
+      sc.scrollLeft = Math.max(0, left - gutter);
+    }
     // Posun jen při změně dne / pohledu, ne každou minutu.
   }, [scrollKey]);
 

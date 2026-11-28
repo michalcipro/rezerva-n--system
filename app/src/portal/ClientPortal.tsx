@@ -3,16 +3,18 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { Client, ClinicState, Id } from '../domain/types';
 import { onlineOpen } from '../engine/launch';
 import { getClient } from '../engine/selectors';
-import { useClinic } from '../store/hooks';
+import { useClinic, useTerms } from '../store/hooks';
 import { navigatePortal, setSession, useSession, type PortalRoute } from '../store/session';
-import { Button, EmptyState } from '../ui';
+import { Button, EmptyState, IconButton } from '../ui';
 import { AccountScreen } from './AccountScreen';
 import { BookingDetailScreen } from './BookingDetailScreen';
 import { BookingWizard } from './BookingWizard';
-import { PortalContext, type AccountAction, type AccountView, type PortalContextValue } from './context';
+import { PortalContext, usePortal, type AccountAction, type AccountView, type PortalContextValue } from './context';
 import { BlockedNotice, ClinicBrand, HomeScreen, PreparingNotice } from './HomeScreen';
 import { MyBookingsScreen } from './MyBookingsScreen';
-import { Screen } from './parts';
+import { clientMessages } from './logic';
+import { Screen, TabBar } from './parts';
+import { inboxSeen } from './storage';
 import './portal.css';
 
 /** Klient pro portál: zvolený v relaci, jinak stejně jako testovací panel (Martin Dvořák / první klient). */
@@ -195,9 +197,35 @@ function PortalApp({ client }: { client: Client }): JSX.Element {
   return (
     <PortalContext.Provider value={ctx}>
       <div ref={scrollRef} className="por-scroll">
+        {SERVER_MODE && <DeskNav />}
         <ScreenHost key={`${navKey}:${route.name}:${route.name === 'termin' ? route.bookingId : ''}`}>{screen}</ScreenHost>
       </div>
     </PortalContext.Provider>
+  );
+}
+
+/**
+ * Počítač (≥ 1024 px): navigace nahoře přes celou šířku – značka provozovny, záložky a zprávy. Na telefonu
+ * a tabletu se nezobrazuje (tam je navigace dole), na počítači zase zmizí spodní lišta a hlavička Domů.
+ */
+function DeskNav(): JSX.Element {
+  const clinic = useClinic();
+  const words = useTerms();
+  const { client, openAccount } = usePortal();
+  const latest = clientMessages(clinic, client.id)[0]?.at ?? null;
+  const unread = !!latest && latest > (inboxSeen(client.id) ?? '');
+  return (
+    <div className="por-desknav">
+      <ClinicBrand />
+      <TabBar placement="top" />
+      <IconButton
+        icon="mail"
+        size="lg"
+        label={unread ? `Zprávy od ${words.business.gen}, máte novou zprávu` : `Zprávy od ${words.business.gen}`}
+        dot={unread}
+        onClick={() => openAccount('zpravy')}
+      />
+    </div>
   );
 }
 

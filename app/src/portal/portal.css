@@ -105,6 +105,71 @@
   }
 }
 
+/* Ostrý provoz, tablet: širší sloupec (na šířku tabletu zbytečně úzký telefon) */
+@media (min-width: 768px) {
+  .por-app--live .por-device { max-width: 680px; }
+}
+
+/* Horní navigace – jen počítač */
+.por-desknav { display: none; }
+
+/* Ostrý provoz, počítač (≥ 1024 px): navigace nahoře přes celou šířku, obsah obrazovky uprostřed v čitelné
+   šířce, spodní lišta se záložkami zmizí. Akční lišta průvodce (Pokračovat, Rezervovat) zůstává dole. */
+@media (min-width: 1024px) {
+  .por-app--live { --por-nav-h: 64px; --por-col: 760px; }
+  .por-app--live .por-device { max-width: none; border-inline: 0; }
+  .por-app--live .por-desknav {
+    position: sticky;
+    top: 0;
+    z-index: calc(var(--z-sticky) + 2);
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: var(--por-nav-h);
+    padding: 0 max(var(--space-6), calc((100% - 1040px) / 2));
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .por-app--live .por-desknav .por-brand { flex: 0 1 auto; padding-left: 0; }
+  .por-app--live .por-tabs--top {
+    display: flex;
+    gap: var(--space-1);
+    margin-left: auto;
+    padding: 0;
+    border-top: 0;
+    background: none;
+  }
+  .por-app--live .por-tabs--top .por-tab {
+    flex-direction: row;
+    gap: var(--space-1-5);
+    min-height: 40px;
+    padding: 0 var(--space-3) 0 var(--space-1);
+    border-radius: var(--radius-full);
+    font-size: var(--text-md);
+    line-height: var(--leading-md);
+  }
+  .por-app--live .por-tabs--top .por-tab__icon { width: 32px; height: 32px; }
+  .por-app--live .por-tabs--top .por-tab__icon .icon { width: 18px; height: 18px; }
+  .por-app--live .por-tabs--top .por-tab.is-active { background: var(--accent-soft); }
+  .por-app--live .por-tabs--top .por-tab.is-active .por-tab__icon { background: none; }
+  .por-app--live .por-tabs--top .por-tab__dot { top: 3px; right: 2px; }
+  .por-app--live .por-dock:has(> .por-tabs) { display: none; }
+  .por-app--live .por-top--brand { display: none; }
+  .por-app--live .por-top { top: var(--por-nav-h); }
+  .por-app--live .por-top::before { display: none; }
+  .por-app--live .por-top__bar,
+  .por-app--live .por-steps,
+  .por-app--live .por-main,
+  .por-app--live .por-dock > * {
+    width: 100%;
+    max-width: var(--por-col);
+    margin-inline: auto;
+  }
+  .por-app--live .por-dock > .action-bar { border-inline: 1px solid var(--border); border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
+  /* kategorie služeb se na šířku vejdou – bez vodorovného posouvání */
+  .por-app--live .por-catchips { flex-wrap: wrap; }
+}
+
 @media (min-width: 1100px) {
   .por-aside {
     grid-column: 1;
@@ -290,8 +355,11 @@
   font-weight: var(--weight-medium);
   transition: color var(--duration-fast) var(--ease-standard);
 }
-.por-tab:hover {
-  color: var(--text);
+/* jen se skutečným kurzorem – na dotykovém displeji by zvýraznění zůstalo viset po klepnutí */
+@media (hover: hover) {
+  .por-tab:hover {
+    color: var(--text);
+  }
 }
 .por-tab:focus-visible {
   outline-offset: -2px;
@@ -602,10 +670,13 @@ body:has(.por-app) .dialog__footer .btn {
     background-color var(--duration-fast) var(--ease-standard),
     transform var(--duration-fast) var(--ease-standard);
 }
-.por-brow:hover,
-.por-svc:hover,
-.por-pick:hover {
-  border-color: var(--border-strong);
+/* jen se skutečným kurzorem – na dotykovém displeji by zvýraznění zůstalo viset po klepnutí */
+@media (hover: hover) {
+  .por-brow:hover,
+  .por-svc:hover,
+  .por-pick:hover {
+    border-color: var(--border-strong);
+  }
 }
 .por-brow:active,
 .por-svc:active,
@@ -725,8 +796,11 @@ body:has(.por-app) .dialog__footer .btn {
   line-height: var(--leading-md);
   text-align: left;
 }
-.por-rebook:hover {
-  border-color: var(--border-strong);
+/* jen se skutečným kurzorem – na dotykovém displeji by zvýraznění zůstalo viset po klepnutí */
+@media (hover: hover) {
+  .por-rebook:hover {
+    border-color: var(--border-strong);
+  }
 }
 .por-rebook > .icon:first-child {
   color: var(--accent-fg);
@@ -882,8 +956,11 @@ body:has(.por-app) .dialog__footer .btn {
   min-height: 112px;
   transition: border-color var(--duration-fast) var(--ease-standard);
 }
-.por-tile--button:hover {
-  border-color: var(--border-strong);
+/* jen se skutečným kurzorem – na dotykovém displeji by zvýraznění zůstalo viset po klepnutí */
+@media (hover: hover) {
+  .por-tile--button:hover {
+    border-color: var(--border-strong);
+  }
 }
 .por-tile--cta {
   border-style: dashed;
@@ -1278,8 +1355,11 @@ body:has(.por-app) .dialog__footer .btn {
     background-color var(--duration-fast) var(--ease-standard),
     border-color var(--duration-fast) var(--ease-standard);
 }
-.por-day:hover:not(:disabled) {
-  border-color: var(--border-strong);
+/* jen se skutečným kurzorem – na dotykovém displeji by zvýraznění zůstalo viset po klepnutí */
+@media (hover: hover) {
+  .por-day:hover:not(:disabled) {
+    border-color: var(--border-strong);
+  }
 }
 .por-day__dow {
   font-size: var(--text-sm);
@@ -1353,8 +1433,11 @@ body:has(.por-app) .dialog__footer .btn {
 .por-nearest strong {
   font-weight: var(--weight-semibold);
 }
-.por-nearest:hover {
-  background: var(--accent-soft);
+/* jen se skutečným kurzorem – na dotykovém displeji by zvýraznění zůstalo viset po klepnutí */
+@media (hover: hover) {
+  .por-nearest:hover {
+    background: var(--accent-soft);
+  }
 }
 
 .por-slots {
@@ -1652,6 +1735,12 @@ body:has(.por-app) .dialog__footer .btn {
   border-radius: var(--radius-xl);
   background: var(--surface);
 }
+/* klepnutí na Rezervovat bez souhlasu: zvýraznit, co chybí */
+.por-agree--ask {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+}
+.por-agree--ask .checkbox__description { color: var(--danger-fg); font-weight: var(--weight-medium); }
 .por-agree .checkbox__input {
   width: 20px;
   height: 20px;
@@ -1931,9 +2020,8 @@ body:has(.por-app) .dialog__footer .btn {
   font-weight: var(--weight-semibold);
 }
 .por-profile__line {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  /* e-mail se raději zalomí, než aby byl uříznutý tlačítkem Upravit */
+  overflow-wrap: anywhere;
   font-size: var(--text-md);
   line-height: var(--leading-md);
   color: var(--text-secondary);
@@ -1962,8 +2050,11 @@ body:has(.por-app) .dialog__footer .btn {
   color: var(--text);
   text-align: left;
 }
-.por-row:hover {
-  background: var(--surface-hover);
+/* jen se skutečným kurzorem – na dotykovém displeji by zvýraznění zůstalo viset po klepnutí */
+@media (hover: hover) {
+  .por-row:hover {
+    background: var(--surface-hover);
+  }
 }
 .por-row:focus-visible {
   outline-offset: -2px;
@@ -2170,8 +2261,11 @@ body:has(.por-app) .dialog__footer .btn {
   font-size: var(--text-md);
   font-weight: var(--weight-medium);
 }
-.por-more:hover {
-  background: var(--surface-hover);
+/* jen se skutečným kurzorem – na dotykovém displeji by zvýraznění zůstalo viset po klepnutí */
+@media (hover: hover) {
+  .por-more:hover {
+    background: var(--surface-hover);
+  }
 }
 
 .por-bonus {
@@ -2222,8 +2316,11 @@ body:has(.por-app) .dialog__footer .btn {
   color: var(--text);
   text-align: left;
 }
-.por-msg:hover {
-  background: var(--surface-hover);
+/* jen se skutečným kurzorem – na dotykovém displeji by zvýraznění zůstalo viset po klepnutí */
+@media (hover: hover) {
+  .por-msg:hover {
+    background: var(--surface-hover);
+  }
 }
 .por-msg:focus-visible {
   outline-offset: -2px;
@@ -2380,11 +2477,14 @@ body:has(.por-app) .dialog__footer .btn {
   color: var(--text);
   text-decoration: none;
 }
-a.por-contact:hover {
-  background: var(--surface-hover);
-}
-a.por-contact:hover .por-contact__text {
-  color: var(--accent-fg);
+/* jen se skutečným kurzorem – na dotykovém displeji by zvýraznění zůstalo viset po klepnutí */
+@media (hover: hover) {
+  a.por-contact:hover {
+    background: var(--surface-hover);
+  }
+  a.por-contact:hover .por-contact__text {
+    color: var(--accent-fg);
+  }
 }
 .por-contact__icon {
   flex: none;

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { ActorRole, ClinicState } from '../domain/types';
 import { MODULE_OFF, moduleOn } from '../engine/modules';
 import { clientName } from '../engine/selectors';
@@ -15,7 +15,7 @@ import { navigate, useSession, type AdminRoute } from '../store/session';
 import { SERVER_MODE } from '../api/config';
 import { useStore } from '../store/hooks';
 import { logout } from '../store/server';
-import { AppShell, Avatar, Button, EmptyState, Icon, IconButton, Kbd, type IconName } from '../ui';
+import { AppShell, Avatar, Button, EmptyState, Icon, IconButton, Kbd, cx, type IconName } from '../ui';
 import { TenantBrand } from '../components/TenantBrand';
 import { LicenseBanner } from './LicenseBanner';
 import { canUsePassword } from '../api/auth';
@@ -70,14 +70,23 @@ function navModuleOn(clinic: ClinicState, id: NavId): boolean {
 
 const roleLabels = (words: Terms): Record<ActorRole, string> => ({ owner: 'majitel', reception: 'recepce', therapist: words.staff.nom, client: 'klient' });
 
-function GlobalSearch(): JSX.Element {
+/**
+ * Hledání klienta. Na počítači pole v horní liště (⌘K). Varianta `bar` je v jedné liště s menu na telefonu
+ * a tabletu: na tabletu pole, na telefonu ikona, která pole rozbalí přes lištu.
+ */
+function GlobalSearch({ bar = false }: { bar?: boolean }): JSX.Element {
   const clinic = useClinic();
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const uid = useId();
+  const inputId = `gs-input${uid}`;
+  const resultsId = `gs-results${uid}`;
 
   useEffect(() => {
+    if (bar) return;
     const onKey = (e: KeyboardEvent): void => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -87,7 +96,11 @@ function GlobalSearch(): JSX.Element {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [bar]);
+
+  useEffect(() => {
+    if (expanded) inputRef.current?.focus();
+  }, [expanded]);
 
   const results = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -99,64 +112,88 @@ function GlobalSearch(): JSX.Element {
       .slice(0, 7);
   }, [q, clinic.clients]);
 
+  const close = (): void => {
+    setOpen(false);
+    setExpanded(false);
+  };
+
   const go = (id: string): void => {
     navigate({ name: 'klient', clientId: id });
     setQ('');
-    setOpen(false);
+    close();
     inputRef.current?.blur();
   };
 
   return (
-    <div className="gs" role="search">
-      <label htmlFor="gs-input" className="visually-hidden">Hledat klienta</label>
-      <span className="gs__icon" aria-hidden="true"><Icon name="search" size={16} /></span>
-      <input
-        ref={inputRef}
-        id="gs-input"
-        className="gs__input"
-        placeholder="Hledat klienta nebo rezervaci"
-        value={q}
-        autoComplete="off"
-        role="combobox"
-        aria-expanded={open && results.length > 0}
-        aria-controls="gs-results"
-        onChange={(e) => {
-          setQ(e.target.value);
-          setOpen(true);
-          setActive(0);
-        }}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 150)}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            setActive((a) => Math.min(a + 1, results.length - 1));
-          } else if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            setActive((a) => Math.max(a - 1, 0));
-          } else if (e.key === 'Enter' && results[active]) {
-            e.preventDefault();
-            go(results[active].id);
-          } else if (e.key === 'Escape') {
+    <div className={cx('gs', bar && 'gs--bar', expanded && 'is-open')} role="search">
+      {bar && <IconButton icon="search" label="Hledat klienta" className="gs__toggle" onClick={() => setExpanded(true)} />}
+      <div className="gs__field">
+        <label htmlFor={inputId} className="visually-hidden">Hledat klienta</label>
+        <span className="gs__icon" aria-hidden="true"><Icon name="search" size={16} /></span>
+        <input
+          ref={inputRef}
+          id={inputId}
+          className="gs__input"
+          placeholder={bar ? 'Hledat klienta' : 'Hledat klienta nebo rezervaci'}
+          value={q}
+          autoComplete="off"
+          role="combobox"
+          aria-expanded={open && results.length > 0}
+          aria-controls={resultsId}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setOpen(true);
+            setActive(0);
+          }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setTimeout(() => {
             setOpen(false);
-          }
-        }}
-      />
-      <span className="gs__kbd" aria-hidden="true"><Kbd>⌘K</Kbd></span>
-      {open && q.trim().length >= 2 && (
-        <ul id="gs-results" className="gs__results" role="listbox">
-          {results.length === 0 && <li className="gs__empty">Žádný klient neodpovídá „{q}".</li>}
-          {results.map((c, i) => (
-            <li key={c.id} role="option" aria-selected={i === active}>
-              <button type="button" className={'gs__result' + (i === active ? ' is-active' : '')} onMouseDown={(e) => e.preventDefault()} onClick={() => go(c.id)}>
-                <Avatar initials={(c.firstName[0] + c.lastName[0]).toUpperCase()} size="sm" tone="slate" />
-                <span className="gs__result-name">{clientName(c)}</span>
-                <span className="gs__result-meta">{c.phone || c.email}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+            if (!inputRef.current?.value) setExpanded(false);
+          }, 150)}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              setActive((a) => Math.min(a + 1, results.length - 1));
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              setActive((a) => Math.max(a - 1, 0));
+            } else if (e.key === 'Enter' && results[active]) {
+              e.preventDefault();
+              go(results[active].id);
+            } else if (e.key === 'Escape') {
+              close();
+            }
+          }}
+        />
+        {!bar && <span className="gs__kbd" aria-hidden="true"><Kbd>⌘K</Kbd></span>}
+        {bar && (
+          <IconButton
+            icon="x"
+            size="sm"
+            label="Zavřít hledání"
+            className="gs__close"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              setQ('');
+              close();
+            }}
+          />
+        )}
+        {open && q.trim().length >= 2 && (
+          <ul id={resultsId} className="gs__results" role="listbox">
+            {results.length === 0 && <li className="gs__empty">Žádný klient neodpovídá „{q}".</li>}
+            {results.map((c, i) => (
+              <li key={c.id} role="option" aria-selected={i === active}>
+                <button type="button" className={'gs__result' + (i === active ? ' is-active' : '')} onMouseDown={(e) => e.preventDefault()} onClick={() => go(c.id)}>
+                  <Avatar initials={(c.firstName[0] + c.lastName[0]).toUpperCase()} size="sm" tone="slate" />
+                  <span className="gs__result-name">{clientName(c)}</span>
+                  <span className="gs__result-meta">{c.phone || c.email}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }
@@ -268,6 +305,16 @@ export function AdminApp(): JSX.Element {
           )
         }
         brand={SERVER_MODE ? <TenantBrand /> : undefined}
+        mobileBrand={SERVER_MODE ? <TenantBrand compact /> : undefined}
+        mobileActions={
+          <>
+            <GlobalSearch bar />
+            <Button variant="primary" icon="plus" className="mbar-new mbar-new--full" onClick={() => setNewBooking(true)}>
+              Nová rezervace
+            </Button>
+            <IconButton variant="primary" icon="plus" label="Nová rezervace" className="mbar-new mbar-new--icon" onClick={() => setNewBooking(true)} />
+          </>
+        }
         nav={nav}
         active={activeNav}
         onNavigate={(id) => navigate({ name: id as NavId } as AdminRoute)}

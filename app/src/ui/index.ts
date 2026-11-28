@@ -8,6 +8,8 @@
 export { Icon, ICON_NAMES } from './Icon';
 export type { IconName, IconProps } from './Icon';
 export { cx, mergeRefs, TONES, isTone, formatNumber, initialsOf, cssVars } from './utils';
+export { useScrollEdges } from './useScrollEdges';
+export type { ScrollEdgeAttrs } from './useScrollEdges';
 
 // Actions
 export { Button } from './Button';

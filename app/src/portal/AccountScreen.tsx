@@ -204,7 +204,7 @@ function AccountRoot(): JSX.Element {
       )}
 
       <p className="por-foot">
-        {clinic.settings.clinicName} · {clinic.settings.clinicTagline}
+        {[clinic.settings.clinicName, clinic.settings.clinicTagline].filter(Boolean).join(' · ')}
         {identity.map((line) => (
           <span key={line} className="por-block">
             {line}

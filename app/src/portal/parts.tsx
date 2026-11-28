@@ -46,7 +46,7 @@ export function Screen({ title, brand, onBack, backLabel = 'Zpět', right, below
 
   return (
     <>
-      <header ref={topRef} className={cx('por-top', below != null && 'por-top--with-below')}>
+      <header ref={topRef} className={cx('por-top', below != null && 'por-top--with-below', brand != null && 'por-top--brand')}>
         <div className="por-top__bar">
           {onBack && <IconButton icon="arrowLeft" label={backLabel} size="lg" className="por-top__back" onClick={onBack} />}
           {brand ?? (
@@ -83,7 +83,7 @@ const TABS: { id: 'domu' | 'rezervace' | 'moje' | 'ucet'; label: string; icon: I
   { id: 'ucet', label: 'Účet', icon: 'user' },
 ];
 
-export function TabBar(): JSX.Element {
+export function TabBar({ placement = 'bottom' }: { placement?: 'bottom' | 'top' }): JSX.Element {
   const session = useSession();
   const clinic = useClinic();
   const now = useNow();
@@ -93,7 +93,7 @@ export function TabBar(): JSX.Element {
   const offers = useMemo(() => clientOffers(clinic, client.id, now).length, [clinic, client.id, now]);
 
   return (
-    <nav className="por-tabs" aria-label="Hlavní navigace">
+    <nav className={cx('por-tabs', placement === 'top' && 'por-tabs--top')} aria-label="Hlavní navigace">
       {TABS.map((tab) => {
         const isActive = tab.id === active;
         const dot = tab.id === 'domu' && offers > 0;

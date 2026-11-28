@@ -50,6 +50,8 @@ import {
   RadioCards,
   Textarea,
   cx,
+  mergeRefs,
+  useScrollEdges,
 } from '../ui';
 import { usePortal } from './context';
 import {
@@ -203,6 +205,9 @@ export function BookingWizard({ route }: { route: RezervaceRoute }): JSX.Element
   const [payKey, setPayKey] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [agree, setAgree] = useState(false);
+  // klient klepl na Rezervovat bez souhlasu s podmínkami (souhlas je pod obsahem – ukážeme ho a vysvětlíme)
+  const [agreeAsked, setAgreeAsked] = useState(false);
+  const agreeRef = useRef<HTMLInputElement>(null);
   const [doneId, setDoneId] = useState<Id | null>(null);
   const [policyOpen, setPolicyOpen] = useState(false);
   const [step, setStepRaw] = useState<Step>(() => (!init.serviceId ? 'sluzba' : init.therapistId === null ? 'terapeut' : 'termin'));
@@ -456,6 +461,13 @@ export function BookingWizard({ route }: { route: RezervaceRoute }): JSX.Element
   const online = payment?.payment.method === 'online';
   const qr = payment?.payment.method === 'qr';
   const canConfirm = check.ok && (original ? true : !!payment && agree);
+  // chybí jen souhlas: tlačítko zůstane aktivní, klepnutí ukáže zaškrtávátko (je pod obsahem, mimo obrazovku)
+  const needsAgree = !original && check.ok && !!payment && !agree;
+  const askAgree = (): void => {
+    setAgreeAsked(true);
+    agreeRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    agreeRef.current?.focus({ preventScroll: true });
+  };
   const ctaLabel = original
     ? flow.useExcuse
       ? 'Přesunout s omluvenkou'
@@ -515,7 +527,7 @@ export function BookingWizard({ route }: { route: RezervaceRoute }): JSX.Element
       below={progressBelow}
       dock={
         <ActionBar summary={<span className="por-sum__total">{totalLine}</span>}>
-          <Button variant="primary" size="lg" disabled={!canConfirm} loading={pay.paying} onClick={confirm}>
+          <Button variant="primary" size="lg" disabled={!canConfirm && !needsAgree} loading={pay.paying} onClick={needsAgree ? askAgree : confirm}>
             {pay.paying ? 'Probíhá platba…' : ctaLabel}
           </Button>
         </ActionBar>
@@ -542,7 +554,8 @@ export function BookingWizard({ route }: { route: RezervaceRoute }): JSX.Element
       <TermsBox terms={terms} onShowPolicy={() => setPolicyOpen(true)} title={original ? 'Podmínky nového termínu' : 'Storno podmínky'} />
       {!original && (
         <Checkbox
-          className="por-agree"
+          ref={agreeRef}
+          className={cx('por-agree', agreeAsked && !agree && 'por-agree--ask')}
           checked={agree}
           onChange={setAgree}
           label={
@@ -554,7 +567,9 @@ export function BookingWizard({ route }: { route: RezervaceRoute }): JSX.Element
             </>
           }
           description={
-            client.email
+            agreeAsked && !agree
+              ? 'Před rezervací prosím potvrďte souhlas s podmínkami.'
+              : client.email
               ? `Potvrzení pošleme na ${client.email}.`
               : SMS_ENABLED && client.phone
                 ? `Potvrzení pošleme SMS na ${client.phone}.`
@@ -668,6 +683,7 @@ function RescheduleNote({ flow }: { flow: Flow }): JSX.Element {
 
 function ServiceStep({ flow, onPick }: { flow: Flow; onPick: (svc: Service) => void }): JSX.Element {
   const clinic = useClinic();
+  const catEdges = useScrollEdges<HTMLDivElement>();
   const now = useNow();
   const words = useTerms();
   const { client, go } = usePortal();
@@ -726,7 +742,7 @@ function ServiceStep({ flow, onPick }: { flow: Flow; onPick: (svc: Service) => v
         </Callout>
       )}
       {groups.length > 1 && (
-        <div className="por-scroller">
+        <div ref={catEdges.ref} {...catEdges.attrs} className="por-scroller">
           <ChoiceChips
             aria-label="Kategorie služeb"
             size="lg"
@@ -1017,6 +1033,9 @@ function TimeStep({
 function DayStrip({ days, value, onChange }: { days: DayInfo[]; value: LocalDate; onChange: (d: LocalDate) => void }): JSX.Element {
   const now = useNow();
   const ref = useRef<HTMLDivElement>(null);
+  const edges = useScrollEdges<HTMLDivElement>();
+  // jedna stálá funkce pro ref (nová při každém vykreslení by stav pásu pořád nulovala)
+  const stripRef = useMemo(() => mergeRefs(ref, edges.ref), [edges.ref]);
   useEffect(() => {
     const strip = ref.current;
     const el = strip?.querySelector<HTMLElement>('[aria-pressed="true"]');
@@ -1028,7 +1047,7 @@ function DayStrip({ days, value, onChange }: { days: DayInfo[]; value: LocalDate
   }, [value, days]);
 
   return (
-    <div ref={ref} className="por-strip" role="group" aria-label="Výběr dne">
+    <div ref={stripRef} {...edges.attrs} className="por-strip" role="group" aria-label="Výběr dne">
       {days.map((d) => {
         const rel = relativeDay(d.date, now);
         const disabled = d.status === 'off' || d.status === 'closed' || d.status === 'none';

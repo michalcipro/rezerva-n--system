@@ -35,6 +35,13 @@ export interface AppShellProps {
   banner?: ReactNode;
   /** Replaces the default „pohyb.“ wordmark + descriptor. */
   brand?: ReactNode;
+  /** Compact brand for the top bar under 960 px (defaults to the small „pohyb.“ wordmark). */
+  mobileBrand?: ReactNode;
+  /**
+   * Actions in the top bar under 960 px (search, primary action). When given, the separate `topbar` row is
+   * hidden on phones and tablets – everything fits one bar.
+   */
+  mobileActions?: ReactNode;
   children: ReactNode;
 }
 
@@ -143,6 +150,8 @@ export function AppShell({
   sidebarFooter,
   banner,
   brand,
+  mobileBrand,
+  mobileActions,
   children,
 }: AppShellProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -178,7 +187,7 @@ export function AppShell({
   };
 
   return (
-    <div className="shell">
+    <div className={cx('shell', mobileActions != null && 'shell--bar-actions')}>
       <a className="skip-link" href={`#${contentId}`} onClick={skipToContent}>
         Přeskočit na obsah
       </a>
@@ -200,8 +209,12 @@ export function AppShell({
             aria-expanded={sheetOpen}
             aria-controls={sheetOpen ? sheetId : undefined}
           />
-          <Wordmark size="sm" />
-          <span className="shell__mobilebar-title">{activeItem?.label}</span>
+          {mobileBrand ?? <Wordmark size="sm" />}
+          {mobileActions != null ? (
+            <div className="shell__mobilebar-actions">{mobileActions}</div>
+          ) : (
+            <span className="shell__mobilebar-title">{activeItem?.label}</span>
+          )}
         </div>
 
         <div ref={mainRef} className="shell__main">

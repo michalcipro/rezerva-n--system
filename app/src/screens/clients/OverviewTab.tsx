@@ -184,7 +184,7 @@ export function BookingTable({
   const year = now.slice(0, 4);
   const vc = useMemo(() => (finance ? visitContextOf(clinic) : null), [clinic, finance]);
   return (
-    <Table caption={caption} hover minWidth={finance ? 760 : 560} wrapperClassName="cli-tablewrap">
+    <Table caption={caption} hover minWidth={finance ? 600 : 500} wrapperClassName="cli-tablewrap">
       <thead>
         <tr>
           <th scope="col">Datum</th>

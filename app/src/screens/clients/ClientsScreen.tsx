@@ -5,7 +5,7 @@ import { modulesOf } from '../../engine/modules';
 import { useClinic, useNow, useTerms } from '../../store/hooks';
 import { navigate } from '../../store/session';
 import { SERVER_MODE } from '../../api/config';
-import { Avatar, Badge, Button, Card, EmptyState, Icon, IconButton, Input, PageHeader, Select, Table, cx, type IconName } from '../../ui';
+import { Avatar, Badge, Button, Card, EmptyState, Icon, IconButton, Input, PageHeader, Select, Table, cx, useScrollEdges, type IconName } from '../../ui';
 import { NewClientDialog } from './ClientForm';
 import {
   allTags,
@@ -21,7 +21,7 @@ import {
   type SortDir,
   zeZ,
 } from './model';
-import { FilterChip, Pagination, useMediaQuery, usePermissions } from './parts';
+import { FilterChip, Pagination, useElementWidth, useMediaQuery, usePermissions } from './parts';
 
 const PAGE_SIZE = 50;
 const FINANCE_FILTERS: ClientFilter[] = ['package', 'credit', 'debt', 'noMarketing', 'new', 'blocked'];
@@ -52,6 +52,10 @@ export function ClientsScreen(): JSX.Element {
   const words = useTerms();
   const perms = usePermissions();
   const compact = useMediaQuery('(max-width: 640px)');
+  const filterEdges = useScrollEdges<HTMLDivElement>();
+  // tabulka potřebuje šířku; v užší kartě (tablet, okno vedle jiného) se klienti ukážou jako kartičky
+  const [listRef, listWidth] = useElementWidth<HTMLElement>();
+  const cards = compact || (listWidth > 0 && listWidth < 860);
   const [state, setState] = useState<ListState>(remembered);
   const [newOpen, setNewOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -132,7 +136,7 @@ export function ClientsScreen(): JSX.Element {
         }
       />
 
-      <Card padding="none" className="cli-listcard">
+      <Card ref={listRef} padding="none" className="cli-listcard">
         <div className="cli-toolbar" role="search">
           <Input
             ref={searchRef}
@@ -183,7 +187,7 @@ export function ClientsScreen(): JSX.Element {
             options={sortOptions}
           />
         </div>
-        <div className="cli-filters" role="group" aria-label="Rychlé filtry">
+        <div ref={filterEdges.ref} {...filterEdges.attrs} className="cli-filters" role="group" aria-label="Rychlé filtry">
           {availableFilters.map((f) => (
             <FilterChip key={f} pressed={activeFilters.includes(f)} onToggle={() => toggleFilter(f)} count={counts[f]} tone={f === 'debt' || f === 'blocked' ? 'danger' : undefined}>
               {FILTER_LABEL[f]}
@@ -230,27 +234,27 @@ export function ClientsScreen(): JSX.Element {
             text={`Zkuste jiné jméno, e-mail nebo telefon${activeFilters.length || state.tag ? ', nebo zrušte filtry' : ''}.`}
             action={<Button onClick={resetAll}>Zrušit hledání a filtry</Button>}
           />
-        ) : compact ? (
+        ) : cards ? (
           <ul className="cli-mlist">
             {pageRows.map((r) => (
               <MobileRow key={r.client.id} row={r} finance={perms.finance} now={now} onOpen={open} mod={mod} />
             ))}
           </ul>
         ) : (
-          <Table caption="Seznam klientů" hover minWidth={perms.finance ? 1060 : 860} wrapperClassName="cli-tablewrap">
+          <Table caption="Seznam klientů" hover minWidth={perms.finance ? 840 : 720} wrapperClassName="cli-tablewrap">
             <thead>
               <tr>
                 <SortTh label="Klient" sortKey="name" sort={sort} dir={state.dir} onSort={setSort} />
                 <th scope="col">Kontakt</th>
-                {mod.packages && <th scope="col">Aktivní permanentka</th>}
+                {mod.packages && <th scope="col">Permanentka</th>}
                 {perms.finance && mod.credit && (
                   <th scope="col" className="num">
                     Kredit
                   </th>
                 )}
-                <SortTh label="Poslední návštěva" sortKey="lastVisit" sort={sort} dir={state.dir} onSort={setSort} />
+                <SortTh label="Naposledy" sortKey="lastVisit" sort={sort} dir={state.dir} onSort={setSort} />
                 <th scope="col">Příští</th>
-                {perms.finance && <SortTh label="Útrata" sortKey="spent" sort={sort} dir={state.dir} onSort={setSort} num />}
+                {perms.finance && <SortTh label="Útrata" sortKey="spent" sort={sort} dir={state.dir} onSort={setSort} num className="cli-col-spent" />}
                 <th scope="col">Upozornění</th>
               </tr>
             </thead>
@@ -287,6 +291,7 @@ function SortTh({
   dir,
   onSort,
   num,
+  className,
 }: {
   label: string;
   sortKey: ClientSort;
@@ -294,11 +299,12 @@ function SortTh({
   dir: SortDir;
   onSort: (s: ClientSort) => void;
   num?: boolean;
+  className?: string;
 }): JSX.Element {
   const activeSort = sort === sortKey;
   const icon: IconName = !activeSort ? 'chevronsUpDown' : dir === 'asc' ? 'arrowUp' : 'arrowDown';
   return (
-    <th scope="col" className={cx(num && 'num')} aria-sort={activeSort ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+    <th scope="col" className={cx(num && 'num', className)} aria-sort={activeSort ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
       <button type="button" className={cx('cli-sortbtn', activeSort && 'is-active')} onClick={() => onSort(sortKey)}>
         {label}
         <Icon name={icon} size={12} />
@@ -418,7 +424,7 @@ function ClientTableRow({ row, finance, now, onOpen, mod }: { row: ClientRow; fi
           <span className="muted">—</span>
         )}
       </td>
-      {finance && <td className="num">{formatMoney(row.spent)}</td>}
+      {finance && <td className="num cli-col-spent">{formatMoney(row.spent)}</td>}
       <td>
         <Alerts row={row} finance={finance} />
       </td>

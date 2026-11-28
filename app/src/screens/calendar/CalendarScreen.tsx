@@ -39,6 +39,9 @@ export function CalendarScreen(): JSX.Element {
   const actor = useActor();
   const words = useTerms();
   const isPhone = useMediaQuery(PHONE_QUERY);
+  // dotykový displej: vyšší řádky (1,75 px na minutu – 15 min = 26 px) – krátké termíny jdou přečíst i trefit prstem
+  const coarse = useMediaQuery('(pointer: coarse)');
+  const ppm = coarse ? 1.75 : 1;
   const today = dateOf(now);
   const date: LocalDate = session.calendarDate ?? today;
   const view: 'day' | 'week' = session.calendarView === 'week' ? 'week' : 'day';
@@ -245,12 +248,12 @@ export function CalendarScreen(): JSX.Element {
             <TimeGrid
               columns={columns}
               now={now}
-              ppm={1}
+              ppm={ppm}
               selectedId={selection?.id ?? null}
               showCancelled={showCancelled}
               colMinWidth={view === 'week' ? 104 : single ? 220 : 124}
               ariaLabel={view === 'week' ? `Týdenní rozvrh – ${focus ? therapistName(focus) : ''}` : `Rozvrh ${words.staffPl.gen} – ${formatDateLong(date)}`}
-              scrollKey={`${view}|${dates[0]}|${columns.length}`}
+              scrollKey={`${view}|${dates[0]}|${columns.length}|${ppm}`}
               footer={legend}
               onOpenBooking={(id) => setSelection({ kind: 'booking', id })}
               onOpenSession={(id) => setSelection({ kind: 'session', id })}

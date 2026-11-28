@@ -719,6 +719,12 @@ textarea.set-legal__text {
 
 /* Fakturační údaje provozovny */
 .set-biz__form { align-self: flex-start; max-width: 100%; }
+/* „Fyzická osoba podnikatel / Právnická osoba“ se na úzkém displeji nevejde do jednoho řádku: dvě stejné
+   poloviny, text se zalomí */
+@media (max-width: 640px) {
+  .set-biz__form { align-self: stretch; width: 100%; }
+  .set-biz__form .segmented__item { flex: 1 1 0; min-width: 0; height: auto; min-height: 36px; padding-block: var(--space-1-5); white-space: normal; line-height: var(--leading-md); text-align: center; }
+}
 .set-biz__ico {
   display: flex;
   align-items: flex-start;

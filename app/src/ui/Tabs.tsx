@@ -1,4 +1,5 @@
 import { useRef, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
+import { useScrollEdges } from './useScrollEdges';
 import { cx } from './utils';
 
 export interface TabItem<T extends string = string> {
@@ -31,6 +32,7 @@ export function Tabs<T extends string>({
   'aria-label': ariaLabel,
 }: TabsProps<T>) {
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  const edges = useScrollEdges<HTMLDivElement>({ selector: '[aria-selected="true"]', key: value });
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const enabled = items.map((item, i) => (item.disabled ? -1 : i)).filter((i) => i >= 0);
@@ -60,6 +62,8 @@ export function Tabs<T extends string>({
 
   return (
     <div
+      ref={edges.ref}
+      {...edges.attrs}
       role="tablist"
       aria-label={ariaLabel}
       className={cx('tabs', bordered && 'tabs--bordered', className)}

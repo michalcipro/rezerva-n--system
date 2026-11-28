@@ -104,13 +104,6 @@ export function BookingsTab({
         divided
         title="Rezervace"
         meta={countLabel(all.length, ['termín', 'termíny', 'termínů']) + ' celkem'}
-        actions={
-          onNew ? (
-            <Button size="sm" variant="secondary" icon="calendarPlus" onClick={onNew}>
-              Nová rezervace
-            </Button>
-          ) : undefined
-        }
       />
       <div className="cli-tabtools">
         {compact ? (
@@ -264,7 +257,7 @@ export function FinanceTab({
           <EmptyState compact icon="wallet" title="Žádné pohyby kreditu" text={`Dobitím kreditu si klient předplatí termíny; bonus podle pravidel ${words.business.gen}.`} />
         ) : (
           <>
-            <Table caption="Pohyby kreditu" minWidth={620} wrapperClassName="cli-tablewrap">
+            <Table caption="Pohyby kreditu" minWidth={600} wrapperClassName="cli-tablewrap">
               <thead>
                 <tr>
                   <th scope="col">Datum</th>
@@ -351,7 +344,7 @@ export function FinanceTab({
       {makeups.length > 0 && (
         <Card padding="none" as="section" aria-label="Náhradní termíny">
           <CardHeader divided title="Náhradní termíny za omluvenky" meta={countLabel(makeups.length, ['náhrada', 'náhrady', 'náhrad'])} />
-          <Table caption="Náhradní termíny" minWidth={640} wrapperClassName="cli-tablewrap">
+          <Table caption="Náhradní termíny" minWidth={600} wrapperClassName="cli-tablewrap">
             <thead>
               <tr>
                 <th scope="col">Za termín</th>
@@ -707,7 +700,7 @@ export function AuditTab({ client, onOpen }: { client: Client; onOpen: (id: Id) 
         <EmptyState compact icon="history" title="Zatím žádné změny" text="Každá změna údajů, rezervací, plateb a souhlasů se zapíše sem i s autorem." />
       ) : (
         <>
-          <Table caption="Historie změn klienta" minWidth={640} wrapperClassName="cli-tablewrap">
+          <Table caption="Historie změn klienta" minWidth={600} wrapperClassName="cli-tablewrap">
             <thead>
               <tr>
                 <th scope="col">Kdy</th>

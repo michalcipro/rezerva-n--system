@@ -228,3 +228,13 @@
 .set-credit-list > li:first-child { border-top: 0; }
 
 .set-kpis .kpi__label { white-space: normal; overflow: visible; }
+
+/* Souhrn permanentek a kreditů: velké částky („1 934 879 Kč“) se ve čtyřech sloupcích na tabletu nevejdou –
+   2 × 2 do šířky notebooku, na telefonu pod sebou */
+.set-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1279px) {
+  .set-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .set-kpis { grid-template-columns: minmax(0, 1fr); }
+}

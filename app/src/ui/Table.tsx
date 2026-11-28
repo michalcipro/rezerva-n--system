@@ -1,4 +1,5 @@
 import type { ReactNode, TableHTMLAttributes } from 'react';
+import { useScrollEdges } from './useScrollEdges';
 import { cx } from './utils';
 
 export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
@@ -32,8 +33,11 @@ export function Table({
   style,
   ...rest
 }: TableProps) {
+  const edges = useScrollEdges<HTMLDivElement>();
   return (
     <div
+      ref={edges.ref}
+      {...edges.attrs}
       className={cx('table-wrap', maxHeight != null && 'table-wrap--scroll', wrapperClassName)}
       style={maxHeight != null ? { maxHeight } : undefined}
     >

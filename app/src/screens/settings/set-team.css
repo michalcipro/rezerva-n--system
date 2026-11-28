@@ -232,7 +232,7 @@
 .set-cap-table tbody tr > th:first-child,
 .set-cap-table tfoot tr > th:first-child { padding-left: var(--space-4); }
 .set-cap-table tfoot th { border-top: 1px solid var(--border); border-bottom: 0; font-weight: var(--weight-semibold); }
-.set-cap-name { max-width: 220px; }
+.set-cap-name { max-width: 150px; }
 .set-cap-cell.is-off {
   background: repeating-linear-gradient(135deg, var(--hatch-a) 0 4px, var(--hatch-b) 4px 8px);
 }
@@ -247,7 +247,10 @@
   font-weight: var(--weight-semibold);
   white-space: nowrap;
 }
-.set-cap-occ { min-width: 150px; }
+.set-cap-occ { min-width: 96px; }
+/* týdenní hodiny se vejdou i na notebook (1280 px): užší buňky */
+.set-cap-table th,
+.set-cap-table td { padding-inline: var(--space-2); }
 .set-cap-legend {
   display: flex;
   flex-wrap: wrap;

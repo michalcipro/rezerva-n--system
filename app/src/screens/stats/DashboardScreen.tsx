@@ -60,7 +60,7 @@ import {
   type IconName,
   type MenuEntry,
 } from '../../ui';
-import { BookingDrawer, NewBookingDialog } from '../calendar';
+import { BookingDrawer } from '../calendar';
 import { HourlyChart, LegendItem } from './charts';
 import { LaunchCard } from './LaunchCard';
 import { hourlyOccupancy, pct } from './model';
@@ -432,7 +432,6 @@ export function DashboardScreen(): JSX.Element {
   const scope = actor.role === 'therapist' ? (actor.therapistId ?? null) : null;
   const finance = actor.role === 'owner' || actor.role === 'reception';
 
-  const [newBooking, setNewBooking] = useState(false);
   const [newClient, setNewClient] = useState(false);
   const [drawerId, setDrawerId] = useState<Id | null>(null);
   const [noShowId, setNoShowId] = useState<Id | null>(null);
@@ -630,11 +629,9 @@ export function DashboardScreen(): JSX.Element {
             <Button icon="calendar" onClick={() => openCalendar(today)}>
               Kalendář
             </Button>
+            {/* „Nová rezervace“ je v horní liště na každé obrazovce – tady by byla podruhé */}
             <Button icon="userPlus" onClick={() => setNewClient(true)}>
               Nový klient
-            </Button>
-            <Button variant="primary" icon="plus" onClick={() => setNewBooking(true)}>
-              Nová rezervace
             </Button>
           </>
         }
@@ -770,12 +767,7 @@ export function DashboardScreen(): JSX.Element {
               </div>
             )}
           </Card>
-        </div>
-
-        <aside className="split__aside" aria-label="Upozornění">
-          <PendingPaymentsCard className="st-card" limit={3} />
-          <WithdrawalRefundsCard className="st-card" />
-          <GroupsFreeSpotsCard />
+          {/* upozornění v hlavním sloupci: boční sloupec s platbami a lekcemi bývá delší a vlevo zůstávala díra */}
           <Card as="section" aria-label="Upozornění" className="st-card">
             <CardHeader
               title="Upozornění"
@@ -792,10 +784,15 @@ export function DashboardScreen(): JSX.Element {
               <div className="st-alerts">{groups}</div>
             )}
           </Card>
+        </div>
+
+        <aside className="split__aside" aria-label="Platby a volná místa">
+          <PendingPaymentsCard className="st-card" limit={3} />
+          <WithdrawalRefundsCard className="st-card" />
+          <GroupsFreeSpotsCard />
         </aside>
       </div>
 
-      <NewBookingDialog open={newBooking} onClose={() => setNewBooking(false)} />
       <NewClientDialog
         open={newClient}
         onClose={() => setNewClient(false)}

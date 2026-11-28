@@ -217,7 +217,7 @@ function ClientDetail({ client }: { client: Client }): JSX.Element {
               <PackagesCard
                 active={active}
                 today={today}
-                onSell={anonymized || !mod.packages ? undefined : () => setDlg({ kind: 'sell' })}
+                onSell={anonymized || !mod.packages || !compact ? undefined : () => setDlg({ kind: 'sell' })}
                 onExtend={(pkg) => setDlg({ kind: 'extend', pkg })}
                 onCancel={(pkg) => setDlg({ kind: 'cancelPkg', pkg })}
                 onShowAll={() => goTab('finance')}
@@ -227,7 +227,7 @@ function ClientDetail({ client }: { client: Client }): JSX.Element {
               <CreditCard
                 client={client}
                 credit={summary.credit}
-                onTopUp={anonymized || !mod.credit ? undefined : () => setDlg({ kind: 'topup' })}
+                onTopUp={anonymized || !mod.credit || !compact ? undefined : () => setDlg({ kind: 'topup' })}
                 onAdjust={mod.credit ? () => setDlg({ kind: 'adjust' }) : undefined}
                 onShowAll={() => goTab('finance')}
               />
@@ -258,10 +258,10 @@ function ClientDetail({ client }: { client: Client }): JSX.Element {
           now={now}
           credit={summary.credit}
           spent={summary.spent}
-          onSell={anonymized || !mod.packages ? undefined : () => setDlg({ kind: 'sell' })}
+          onSell={anonymized || !mod.packages || !compact ? undefined : () => setDlg({ kind: 'sell' })}
           onExtend={(pkg) => setDlg({ kind: 'extend', pkg })}
           onCancelPkg={(pkg) => setDlg({ kind: 'cancelPkg', pkg })}
-          onTopUp={anonymized || !mod.credit ? undefined : () => setDlg({ kind: 'topup' })}
+          onTopUp={anonymized || !mod.credit || !compact ? undefined : () => setDlg({ kind: 'topup' })}
           onAdjust={mod.credit ? () => setDlg({ kind: 'adjust' }) : undefined}
           onSettle={(item) => setDlg({ kind: 'settle', item })}
           onWaive={(item) => setDlg({ kind: 'waive', item })}

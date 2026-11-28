@@ -614,3 +614,32 @@ a.btn--primary:hover {
   flex-direction: column;
   background: var(--bg);
 }
+
+/* ---------------- Hledání v jedné liště s menu (telefon, tablet) ---------------- */
+.gs__field { position: relative; }
+.gs--bar { flex: 1 1 auto; max-width: 360px; }
+.gs--bar .gs__input { padding-right: 12px; }
+.gs--bar .gs__toggle,
+.gs--bar .gs__close,
+.mbar-new--icon { display: none; }
+@media (max-width: 640px) {
+  /* telefon: ikona lupy; po klepnutí se pole rozbalí přes celou lištu */
+  .gs--bar { position: static; flex: none; max-width: none; }
+  .gs--bar .gs__toggle { display: inline-flex; }
+  .gs--bar .gs__field { display: none; }
+  .gs--bar.is-open .gs__field {
+    display: flex;
+    align-items: center;
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    padding: 0 var(--space-2);
+    background: var(--surface);
+  }
+  .gs--bar.is-open .gs__icon { left: 18px; }
+  .gs--bar.is-open .gs__input { height: 40px; padding-right: 44px; }
+  .gs--bar.is-open .gs__close { display: inline-flex; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
+  .gs--bar .gs__results { left: var(--space-2); right: var(--space-2); }
+  .mbar-new--full { display: none; }
+  .mbar-new--icon { display: inline-flex; }
+}

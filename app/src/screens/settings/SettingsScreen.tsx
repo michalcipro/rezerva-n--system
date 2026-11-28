@@ -45,6 +45,7 @@ import {
   Select,
   Switch,
   toast,
+  useScrollEdges,
   type IconName,
 } from '../../ui';
 import {
@@ -150,6 +151,8 @@ export function SettingsScreen(): JSX.Element {
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [dirty]);
   const [active, setActive] = useState<AnchorId>('booking');
+  // pás sekcí na užším displeji: aktuální sekce vždy vidět, okraj ukazuje, že jde posunout
+  const anchorEdges = useScrollEdges<HTMLUListElement>({ selector: '.is-active', key: active });
   const [showErrors, setShowErrors] = useState(false);
 
   const errors = validateSettings(draft);
@@ -264,7 +267,7 @@ export function SettingsScreen(): JSX.Element {
 
       <div className="set-settings">
         <nav className="set-anchors" aria-label="Sekce nastavení">
-          <ul className="set-anchors__list">
+          <ul ref={anchorEdges.ref} {...anchorEdges.attrs} className="set-anchors__list">
             {SECTIONS.filter((s) => !OWNER_SECTIONS.includes(s.id) || role === 'owner').map((s) => (
               <li key={s.id}>
                 <a

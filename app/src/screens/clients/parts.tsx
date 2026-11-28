@@ -13,6 +13,22 @@ import './clients.css';
 /* Hooks                                                               */
 /* ------------------------------------------------------------------ */
 
+/** Šířka prvku v px (0, dokud není vykreslený) – seznam se podle ní přepne na kartičky. */
+export function useElementWidth<T extends HTMLElement>(): [(el: T | null) => void, number] {
+  const [el, setEl] = useState<T | null>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    if (!el) return;
+    const measure = (): void => setWidth(Math.round(el.getBoundingClientRect().width));
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [el]);
+  return [setEl, width];
+}
+
 /** Odpovídá mediální dotaz (např. telefon)? */
 export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(

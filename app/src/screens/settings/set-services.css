@@ -34,10 +34,13 @@
 }
 .set-svc-sub:empty { display: none; }
 .set-svc-desc {
-  max-width: 44ch;
+  max-width: 60ch;
+  /* popis na dva řádky, teprve potom „…“ (jeden řádek uřezával i krátké popisy) */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   color: var(--text-muted);

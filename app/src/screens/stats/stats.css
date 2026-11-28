@@ -82,6 +82,14 @@
     display: flex;
     flex: 1 1 100%;
   }
+  /* telefon: všechny filtry pod sebou ve stejné šířce (jinak každý jinak široký) */
+  .st-filters__row > .control,
+  .st-filters__row > .period-nav,
+  .st-filters__row > .st-custom {
+    flex: 1 1 100%;
+  }
+  .st-filters .period-nav { justify-content: space-between; }
+  .st-custom .control { flex: 1 1 0; width: auto; min-width: 0; }
 }
 
 .st-filters .period-nav__label {

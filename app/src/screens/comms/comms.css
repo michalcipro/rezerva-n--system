@@ -93,6 +93,8 @@
   .com-camp:not(.is-detail) .com-camp__aside {
     display: none;
   }
+  /* jen seznam (telefon, tablet): žádná kampaň není otevřená, nic se nezvýrazňuje */
+  .com-camp:not(.is-detail) .com-clist__item[aria-current='true'] { background: none; }
   .com-camp.is-detail .com-camp__list {
     display: none;
   }
@@ -114,7 +116,7 @@
 
 @container com-camp (min-width: 1080px) {
   .com-camp {
-    grid-template-columns: 272px minmax(0, 1fr) 320px;
+    grid-template-columns: 260px minmax(0, 1fr) 340px;
     grid-template-rows: auto 1fr;
     grid-template-areas:
       'list head head'
@@ -124,7 +126,8 @@
 
 @container com-camp (min-width: 1220px) {
   .com-camp {
-    grid-template-columns: 290px minmax(0, 1fr) 340px;
+    /* nastavení kampaně a odeslání: širší sloupec (předmět, e-maily a filtry se netlačí) */
+    grid-template-columns: 280px minmax(0, 1fr) 380px;
   }
 }
 
