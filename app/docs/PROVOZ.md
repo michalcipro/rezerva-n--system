@@ -35,7 +35,7 @@ Adresa je **provizorní** (GitHub Pages v podadresáři `app/`). Přechod na vla
   (Supabase admin `generate_link`, bez odesílání e-mailu). Platnost odkazů a kódů je 24 hodin.
 - **Přihlašování:**
   - E-mail s jednorázovým přihlášením. Site URL a povolené návratové adresy jsou `…/rezerva-n--system/app/**`,
-    kód má 6 číslic a platí 1 hodinu.
+    kód má 6 číslic; kód i odkaz platí 24 hodin.
   - **Do nastavení vlastního SMTP:** Supabase posílá výchozí anglický e-mail s odkazem a jen členům
     organizace v Supabase, nejvýš 2 e-maily za hodinu. Aplikace umí přihlášení odkazem i kódem.
   - České šablony s kódem jdou nastavit až s vlastním SMTP (Brevo), na tarifu Free bez SMTP je Supabase
