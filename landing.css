@@ -217,3 +217,14 @@ html:not(.js) .panel + .panel { margin-top: 48px; }
 .foot__grid { display: grid; gap: 14px; justify-items: start; }
 .foot__logo { height: 32px; width: auto; }
 .foot__legal { max-width: 70em; line-height: 1.6; }
+
+/* Dotykové displeje: textové odkazy (kód e-mailem, ukázka) s větší plochou pro prst – rozložení zůstává */
+@media (pointer: coarse) {
+  .link, .demo-link a { padding-block: 10px; margin-block: -10px; }
+}
+
+.foot__nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.foot__nav a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.foot__nav a:hover { color: var(--text); }
+.login__legal { margin: 14px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.login__legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
