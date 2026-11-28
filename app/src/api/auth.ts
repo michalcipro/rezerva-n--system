@@ -40,6 +40,55 @@ function write(a: StoredAuth | null): void {
   listeners.forEach((l) => l());
 }
 
+/**
+ * Návrat z odkazu v e-mailu (Supabase Auth, implicitní tok): tokeny jsou v adrese za #.
+ * Bez vlastního SMTP posílá Supabase výchozí e-mail s odkazem místo kódu – přihlášení pak proběhne
+ * kliknutím. Tokeny se uloží a adresa se hned vyčistí; chybu (propadlý odkaz) ukáže přihlašovací obrazovka.
+ */
+let redirectError: string | null = null;
+
+function emailFromJwt(token: string): string {
+  try {
+    const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = part + '='.repeat((4 - (part.length % 4)) % 4);
+    const bytes = Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
+    const claims = JSON.parse(new TextDecoder().decode(bytes)) as { email?: unknown };
+    return typeof claims.email === 'string' ? claims.email.toLowerCase() : '';
+  } catch {
+    return '';
+  }
+}
+
+function consumeAuthRedirect(): void {
+  if (typeof location === 'undefined' || !location.hash.includes('=')) return;
+  const params = new URLSearchParams(location.hash.slice(1));
+  const access = params.get('access_token');
+  const failed = params.get('error_code') || params.get('error');
+  if (!access && !failed) return;
+  if (access) {
+    const expiresAt = Number(params.get('expires_at')) * 1000 || Date.now() + Number(params.get('expires_in') || 3600) * 1000;
+    write({ accessToken: access, refreshToken: params.get('refresh_token') ?? '', expiresAt, email: emailFromJwt(access), provider: 'supabase' });
+  } else {
+    redirectError =
+      failed === 'otp_expired'
+        ? 'Odkaz z e-mailu už vypršel nebo byl použitý. Nechte si poslat nový.'
+        : 'Přihlášení přes odkaz z e-mailu se nepodařilo. Zkuste to prosím znovu.';
+  }
+  try {
+    history.replaceState(history.state, '', location.pathname + location.search);
+  } catch {
+    location.hash = '';
+  }
+}
+consumeAuthRedirect();
+
+/** Chyba z návratu přes odkaz v e-mailu (jen jednou). */
+export function takeRedirectError(): string | null {
+  const e = redirectError;
+  redirectError = null;
+  return e;
+}
+
 // přihlášení / odhlášení v jiné záložce
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
@@ -60,6 +109,12 @@ export function subscribeAuth(l: () => void): () => void {
 }
 
 export class AuthError extends Error {}
+
+/** Kam se vrátit z odkazu v e-mailu: stejná stránka (provozovna nebo konzole), bez části za # a ?. */
+function returnUrl(): string | null {
+  if (typeof location === 'undefined' || !/^https?:$/.test(location.protocol)) return null;
+  return location.origin + location.pathname;
+}
 
 async function authFetch<T>(path: string, body: unknown, bearer?: string): Promise<T> {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) throw new AuthError('Přihlášení není nastavené (chybí adresa Supabase).');
@@ -108,7 +163,8 @@ function fromTokens(t: TokenResponse, email: string): StoredAuth {
 
 /** Pošle na e-mail jednorázový přihlašovací kód (nový e-mail = nový účet). */
 export async function requestCode(email: string): Promise<void> {
-  await authFetch('/otp', { email: email.trim().toLowerCase(), create_user: true });
+  const back = returnUrl();
+  await authFetch(back ? `/otp?redirect_to=${encodeURIComponent(back)}` : '/otp', { email: email.trim().toLowerCase(), create_user: true });
 }
 
 /** Ověří kód z e-mailu a přihlásí. */

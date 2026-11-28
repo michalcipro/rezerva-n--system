@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
-import { AuthError, devLogin, requestCode, verifyCode } from '../api/auth';
+import { AuthError, devLogin, requestCode, takeRedirectError, verifyCode } from '../api/auth';
 import { ApiError } from '../api/client';
 import { DEV_LOGIN, PLATFORM_NAME, SUPABASE_URL } from '../api/config';
 import { SMS_ENABLED } from '../engine/channels';
@@ -48,7 +48,7 @@ export function LoginScreen(): JSX.Element {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => takeRedirectError());
   const [cooldown, setCooldown] = useState(0);
   const titleId = useId();
 
@@ -155,10 +155,11 @@ export function LoginScreen(): JSX.Element {
         ) : (
           <form className="auth__form" onSubmit={(e) => void verify(e)} noValidate>
             <h1 id={titleId} className="auth__title">
-              Zadejte kód z e-mailu
+              Zkontrolujte e-mail
             </h1>
             <p className="auth__lead">
-              Kód jsme poslali na <strong>{email}</strong>. Pokud e-mail nevidíte, podívejte se i do složky s nevyžádanou poštou.
+              E-mail jsme poslali na <strong>{email}</strong>. Klikněte v něm na odkaz pro přihlášení, nebo sem opište kód, pokud ho
+              e-mail obsahuje. Pokud e-mail nevidíte, podívejte se i do složky s nevyžádanou poštou.
             </p>
             <Field label="Přihlašovací kód" error={error ?? undefined}>
               <Input
