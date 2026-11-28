@@ -64,8 +64,12 @@ GitHub přesměruje na doménu a aplikace je obslouží.
     Authentication → Emails → SMTP Settings). Limit 30 e-mailů za hodinu, stejné adrese nejdřív po 60 s.
   - **E-maily aplikace** (pozvánky, potvrzení, připomínky): API Breva, klíč `BREVO_API_KEY` jen s právem
     „Transactional email“. Že server odesílání vidí, pozná se na odpovědi automatiky: `licenseDigest` není „vypnuto“.
-  - **Oba klíče platí do 28. 11. 2027** (API klíč navíc vyprší po 90 dnech bez použití). **V listopadu 2027
-    vygenerovat nové** a vložit na stejná místa: jinak přestanou chodit přihlašovací kódy i zprávy klientům.
+  - **Klíče jsou bez data vypršení:** SMTP i API klíč byly 28. 11. 2026 nahrazeny novými (původní roční klíče
+    v Brevu smazat, pokud tam ještě jsou).
+    API klíč Brevo ruší po 90 dnech bez použití, proto ho **automatika jednou denně ověří** (`mail` ve zprávě
+    automatiky: „v pořádku“ / „chyba: …“) a správa platformy ukáže červený pruh, když e-maily neodcházejí
+    (vypršelý nebo smazaný klíč, blokované IP adresy, neaktivní účet). SMTP klíč takto hlídaný není – používá
+    ho přímo Supabase Auth; při jeho výpadku nechodí přihlašovací kódy, přihlášení heslem funguje dál.
   - V Brevu **nezapínat** „Activate for API keys“ (blokování neznámých IP adres): server volá z proměnlivých adres.
   - Tarif zdarma: 300 e-mailů denně dohromady. Stav účtu: Brevo → Deliverability Center.
 
