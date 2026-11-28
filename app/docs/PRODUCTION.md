@@ -99,6 +99,9 @@ Proměnné serveru (Supabase → Edge Functions → Secrets): `PLATFORM_ADMIN_EM
   ani k funkcím nemají práva (ověřeno testem). Data čte a zapisuje jen server se služebním klíčem.
 - Klient může volat jen vyjmenované příkazy s přesně popsaným vstupem (`server/core/validate.ts`);
   engine navíc hlídá, že jedná jen za sebe. Platba kartou online bez platební brány neprojde.
-- Personál vidí celý stav kliniky (včetně terapeutů) – omezení podle role je jen v rozhraní.
+- Personál vidí celý stav kliniky (včetně terapeutů) – omezení zobrazení podle role je jen v rozhraní. Peníze
+  (platby, kredit, permanentky, QR výzvy) server terapeutovi nedovolí – jen majiteli a recepci (`registry.ts`).
+- Klient si e-mail karty nezmění (zprávy chodí jen na adresu, kterou zapsal personál nebo ověřil přihlášením);
+  QR výzvy z portálu jen po spuštění online rezervací, nejvýš 3 čekající a 10 za den.
 - Žádné vstupy příkazů se neukládají do logu; log obsahuje jen název akce, roli a výsledek.
 - Přihlašovací tokeny ověřuje Supabase Auth; zakládání účtů personálu bez pozvánek (`ensureUser`).

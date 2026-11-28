@@ -46,7 +46,7 @@ import { channelEnabled, SMS_ENABLED, SMS_OFF_REASON } from './channels';
 import { formatDateTimeShort, formatDayShort, formatMoney, formatPercent, formatTime, countLabel } from './format';
 import { newId } from './ids';
 import { launchMissing, onlineClosedMessage, onlineOpen } from './launch';
-import { addManualMessage, bookingVars, outgoingStatus, queueTemplateMessage, type TemplateVars } from './messages';
+import { addManualMessage, bookingVars, noAutoLink, outgoingStatus, queueTemplateMessage, type TemplateVars } from './messages';
 import { MODULE_OFF, moduleOn } from './modules';
 import { bookingPolicy, evaluateCancellation, isGroupBooking, type CancelOptionKind } from './policy';
 import { formatIban, isVsFree, nextVs, parseAccount, qrReady } from './qr';
@@ -234,6 +234,10 @@ export const updateClient: Command<UpdateClientInput> = (d, input, ctx) => {
   // klient smí měnit jen své kontaktní údaje – ne štítky, interní poznámku ani blokaci
   if (ctx.actor.role === 'client' && (input.patch.blocked !== undefined || input.patch.internalNote !== undefined || input.patch.tags !== undefined))
     return fail('Nemáte oprávnění.');
+  // e-mail karty (kam chodí zprávy, podle něj se propojuje přihlášení) mění jen personál – klient by jinak
+  // mohl nechat posílat e-maily z adresy platformy na cizí adresu
+  if (ctx.actor.role === 'client' && input.patch.email !== undefined && input.patch.email.trim().toLowerCase() !== c.email.toLowerCase())
+    return fail(`E-mail změníme na požádání – napište nebo zavolejte prosím ${termsOf(d).business.dat}.`);
   const p = input.patch;
   if (p.email !== undefined) {
     const email = p.email.trim().toLowerCase();
@@ -331,7 +335,8 @@ export const createBooking: Command<CreateBookingInput, Id> = (d, input, ctx) =>
   let end: LocalDateTime;
   if (service.kind === 'group') {
     const ses = input.sessionId ? getSession(d, input.sessionId) : undefined;
-    if (!ses) return fail('Vyberte termín lekce.');
+    // termín musí patřit téže službě (jinak by šlo zaplatit levnou lekci a přijít na drahou)
+    if (!ses || ses.serviceId !== service.id) return fail('Vyberte termín lekce.');
     start = ses.start;
     end = ses.end;
     therapistId = ses.therapistId;
@@ -705,8 +710,13 @@ export const rescheduleBooking: Command<RescheduleInput, Id> = (d, input, ctx) =
   const service = getService(d, b.serviceId);
   if (!service) return fail('Služba neexistuje.');
   if (service.kind === 'group' && !moduleOn(d, 'groups')) return fail(MODULE_OFF.groups);
+  // skupinová lekce se přesouvá jen na jiný termín téže lekce: čas, lektor i místnost jsou z termínu
+  // (dřív šlo přesunout jen čas a místo na lekci si nechat – termín pak „neproběhl“ a šel zrušit zdarma)
+  const ses = service.kind === 'group' && input.sessionId ? getSession(d, input.sessionId) : undefined;
+  if (service.kind === 'group' && (!ses || ses.serviceId !== service.id)) return fail('Vyberte termín lekce.');
+  const start = ses ? ses.start : input.start;
   const role = isStaff(ctx) ? 'staff' : 'client';
-  const therapistId = input.therapistId ?? b.therapistId;
+  const therapistId = ses ? ses.therapistId : (input.therapistId ?? b.therapistId);
   if (role === 'client' && !onlineOpen(d)) return fail(onlineClosedMessage(d));
 
   if (role === 'client') {
@@ -723,8 +733,8 @@ export const rescheduleBooking: Command<RescheduleInput, Id> = (d, input, ctx) =
           clientId: b.clientId,
           serviceId: b.serviceId,
           therapistId,
-          start: input.start,
-          sessionId: input.sessionId,
+          start,
+          sessionId: ses?.id,
           payment: right ? { method: 'makeup', makeupId: right.id } : { method: b.payment.method === 'package' ? 'package' : 'onsite', packageId: b.payment.packageId },
         },
         ctx,
@@ -737,19 +747,17 @@ export const rescheduleBooking: Command<RescheduleInput, Id> = (d, input, ctx) =
   const check = checkBookingSlot(d, {
     serviceId: b.serviceId,
     therapistId,
-    start: input.start,
+    start,
     clientId: b.clientId,
     now: ctx.now,
     mode: role,
-    sessionId: input.sessionId ?? b.sessionId,
+    sessionId: ses?.id,
     ignoreBookingId: b.id,
   });
   if (!check.ok) return fail(check.errors[0]);
   if (check.warnings.length && !(input.override && isStaff(ctx))) return fail(check.warnings[0] + ' Potvrďte prosím přesun i přesto.');
   const old = { start: b.start, end: b.end, therapistId: b.therapistId, sessionId: b.sessionId };
-  if (service.kind === 'group' && input.sessionId) {
-    const ses = getSession(d, input.sessionId);
-    if (!ses) return fail('Termín lekce neexistuje.');
+  if (ses) {
     b.sessionId = ses.id;
     b.start = ses.start;
     b.end = ses.end;
@@ -800,6 +808,8 @@ function settle(d: ClinicState, ctx: Ctx, b: Booking, method: MoneyMethod | 'cre
 
 export const markCompleted: Command<{ bookingId: Id; settleWith?: MoneyMethod | 'credit' | null }> = (d, input, ctx) => {
   if (!isStaff(ctx)) return fail('Docházku zapisuje personál.');
+  // platby přijímá recepce nebo majitel (finanční akce jsou v registry.ts jen pro ně); terapeut zapíše jen docházku
+  if (input.settleWith && ctx.actor.role === 'therapist') return fail('Platbu zapisuje recepce nebo majitel – zapište jen, že termín proběhl.');
   const b = findBooking(d, input.bookingId);
   if (!b) return fail('Rezervace neexistuje.');
   if (b.status !== 'confirmed' && b.status !== 'no_show') return fail('Termín nelze označit jako proběhlý.');
@@ -936,8 +946,33 @@ export interface PaymentRequestInput {
   vs?: string;
 }
 
+/** Klient smí mít najednou nejvýš tolik nezaplacených QR výzev k nákupu permanentky a dobití kreditu… */
+export const MAX_CLIENT_PENDING_REQUESTS = 3;
+/** …a za 24 hodin jich založit nejvýš tolik (i když je mezitím zruší). */
+export const MAX_CLIENT_REQUESTS_PER_DAY = 10;
+
+/**
+ * Výzva k nákupu permanentky nebo dobití kreditu z portálu: stejná čekající výzva (účel, částka, permanentka)
+ * se použije znovu, jinak nejvýš 3 čekající a 10 za den. Bez limitu šlo zakládat výzvy dokola – každá
+ * s vlastním VS a e-mailem (zahlcení fronty e-mailů, vyčerpání VS v měsíci).
+ */
+function limitClientRequest(d: ClinicState, ctx: Ctx, req: NewRequest): CommandResult<NewRequest | PaymentRequest> {
+  if (isStaff(ctx)) return ok(req);
+  const own = d.paymentRequests.filter((r) => r.clientId === req.clientId && r.createdBy === 'client' && (r.purpose === 'package' || r.purpose === 'credit_topup'));
+  const pending = own.filter((r) => r.status === 'pending');
+  const same = pending.find((r) => r.purpose === req.purpose && r.amount === Math.round(req.amount) && (r.packageTemplateId ?? null) === (req.packageTemplateId ?? null));
+  if (same) return ok(same);
+  if (pending.length >= MAX_CLIENT_PENDING_REQUESTS)
+    return fail(`Máte ${countLabel(pending.length, ['nezaplacenou QR platbu', 'nezaplacené QR platby', 'nezaplacených QR plateb'])}. Zaplaťte nebo zrušte některou z nich a pak založte novou.`);
+  const dayAgo = addHours(ctx.now, -24);
+  if (own.filter((r) => r.at > dayAgo).length >= MAX_CLIENT_REQUESTS_PER_DAY) return fail('Za poslední den jste založili příliš mnoho QR plateb. Zkuste to prosím zítra.');
+  return ok(req);
+}
+
 /** Ověří vstup výzvy; vrátí existující čekající výzvu ke stejnému termínu/poplatku, pokud je. */
 function prepareRequest(d: ClinicState, input: PaymentRequestInput, ctx: Ctx): CommandResult<NewRequest | PaymentRequest> {
+  // klient v portálu platí QR až po spuštění online rezervací (do té doby platby zakládá jen personál)
+  if (ctx.actor.role === 'client' && !onlineOpen(d)) return fail(onlineClosedMessage(d));
   if (input.purpose === 'package' && !moduleOn(d, 'packages')) return fail(MODULE_OFF.packages);
   if (input.purpose === 'credit_topup' && !moduleOn(d, 'credit')) return fail(MODULE_OFF.credit);
   if (!qrReady(d.settings.payments)) return fail('QR platba není nastavená – doplňte číslo účtu v Nastavení → Platby.');
@@ -968,13 +1003,13 @@ function prepareRequest(d: ClinicState, input: PaymentRequestInput, ctx: Ctx): C
     case 'package': {
       const tpl = input.packageTemplateId ? getPackageTemplate(d, input.packageTemplateId) : undefined;
       if (!tpl || !tpl.active) return fail('Permanentka není v nabídce.');
-      return ok({ clientId: client.id, purpose: 'package', amount: tpl.priceCzk, label: `Permanentka ${tpl.name}`, packageTemplateId: tpl.id, dueAt: due, vs: input.vs });
+      return limitClientRequest(d, ctx, { clientId: client.id, purpose: 'package', amount: tpl.priceCzk, label: `Permanentka ${tpl.name}`, packageTemplateId: tpl.id, dueAt: due, vs: input.vs });
     }
     case 'credit_topup': {
       const amount = Math.round(input.amount ?? 0);
       if (!Number.isFinite(amount) || amount < 100) return fail('Minimální dobití je 100 Kč.');
       if (amount > 100000) return fail('Maximální jednorázové dobití je 100 000 Kč.');
-      return ok({ clientId: client.id, purpose: 'credit_topup', amount, label: 'Dobití kreditu', dueAt: due, vs: input.vs });
+      return limitClientRequest(d, ctx, { clientId: client.id, purpose: 'credit_topup', amount, label: 'Dobití kreditu', dueAt: due, vs: input.vs });
     }
     default:
       return fail('Neznámý účel platby.');
@@ -1011,7 +1046,7 @@ export const createPaymentRequest: Command<PaymentRequestInput, { requestId: Id;
       clientId: client.id,
       channel: 'email',
       subject: `Platební údaje – ${req.label}`,
-      body: `Dobrý den, ${client.firstName},\n\nposíláme platební údaje k platbě „${req.label}“. Nejrychleji zaplatíte naskenováním QR kódu v bankovní aplikaci.\n\n${paymentDetailsText(d, req)}\n\n${d.settings.senderName}`,
+      body: `Dobrý den, ${noAutoLink(client.firstName)},\n\nposíláme platební údaje k platbě „${req.label}“. Nejrychleji zaplatíte naskenováním QR kódu v bankovní aplikaci.\n\n${paymentDetailsText(d, req)}\n\n${d.settings.senderName}`,
       now: ctx.now,
     });
     if (isStaff(ctx)) notices.push(outgoingStatus(d) === 'queued' ? 'Platební údaje odcházejí klientovi e-mailem.' : 'Platební údaje odeslány e-mailem (simulace).');
@@ -1359,6 +1394,9 @@ export const adjustCredit: Command<{ clientId: Id; amount: number; note: string 
 /* Čekací listina                                                      */
 /* ------------------------------------------------------------------ */
 
+/** Kolik aktivních přihlášek na čekací listinu smí mít klient z portálu najednou. */
+export const MAX_CLIENT_WAITLIST = 10;
+
 export const joinWaitlist: Command<
   { clientId: Id; serviceId: Id; therapistId: Id | null; dateFrom: LocalDate; dateTo?: LocalDate; sessionId?: Id; note?: string },
   Id
@@ -1372,6 +1410,14 @@ export const joinWaitlist: Command<
   const dateTo = input.dateTo ?? input.dateFrom;
   if (dateTo < input.dateFrom) return fail('Konec období je před začátkem.');
   if (dateTo < dateOf(ctx.now)) return fail('Období už proběhlo.');
+  if (ctx.actor.role === 'client') {
+    // z portálu jen v horizontu online rezervací a s rozumným počtem přihlášek (dřív bez omezení – i na roky dopředu)
+    const horizon = d.settings.bookingRules.horizonDays;
+    if (input.dateFrom > addDays(dateOf(ctx.now), horizon)) return fail(`Hlídat uvolnění lze nejvýše ${countLabel(horizon, ['den', 'dny', 'dní'])} dopředu.`);
+    const active = d.waitlist.filter((w) => w.clientId === input.clientId && (w.status === 'waiting' || w.status === 'offered')).length;
+    if (active >= MAX_CLIENT_WAITLIST)
+      return fail(`Na čekací listině můžete mít najednou nejvýše ${MAX_CLIENT_WAITLIST} přihlášek. Některou nejdřív zrušte.`);
+  }
   const dup = d.waitlist.find(
     (w) =>
       w.clientId === input.clientId &&
@@ -1710,11 +1756,32 @@ export const updateSettings: Command<SettingsPatch> = (d, patch, ctx) => {
   return ok(undefined);
 };
 
+/** Textová pole šablony a jejich nejvyšší délka. */
+const TEMPLATE_TEXT_FIELDS: Readonly<Record<string, number>> = { name: 120, description: 500, subject: 300, body: 20_000, smsBody: 2_000 };
+const TEMPLATE_CHANNELS: readonly Channel[] = ['email', 'sms'];
+
+/** Chyba ve změně šablony, nebo null. Ze sítě může přijít cokoli – špatný tvar by rozbil odesílání všech zpráv. */
+function templatePatchProblem(patch: unknown): string | null {
+  if (!patch || typeof patch !== 'object' || Array.isArray(patch)) return 'Neplatná změna šablony.';
+  for (const [k, v] of Object.entries(patch)) {
+    if (k === 'enabled') {
+      if (typeof v !== 'boolean') return 'Neplatná změna šablony.';
+    } else if (k === 'channels') {
+      if (!Array.isArray(v) || v.some((c) => !TEMPLATE_CHANNELS.includes(c as Channel)) || new Set(v).size !== v.length) return 'Neplatné kanály šablony.';
+    } else if (Object.prototype.hasOwnProperty.call(TEMPLATE_TEXT_FIELDS, k)) {
+      if (typeof v !== 'string' || v.length > TEMPLATE_TEXT_FIELDS[k]) return 'Text šablony je příliš dlouhý nebo nemá platný tvar.';
+    } else return 'Neplatná změna šablony.';
+  }
+  return null;
+}
+
 export const updateTemplate: Command<{ key: TemplateKey; patch: Partial<Omit<MessageTemplate, 'key'>> }> = (d, input, ctx) => {
   const denied = requireStaff(ctx);
   if (denied) return fail(denied);
   const t = d.templates.find((x) => x.key === input.key);
   if (!t) return fail('Šablona neexistuje.');
+  const problem = templatePatchProblem(input.patch);
+  if (problem) return fail(problem);
   Object.assign(t, input.patch);
   return ok(undefined);
 };
@@ -1761,8 +1828,8 @@ export function deliverCampaign(d: ClinicState, ctx: Ctx, campaign: Campaign): n
       clientId,
       channel: 'email',
       kind: 'campaign',
-      subject: campaign.subject.replace(/\[jméno\]/g, c.firstName),
-      body: campaignPlainText(campaign, { jméno: c.firstName, klinika: d.settings.clinicName }, termsOf(d)),
+      subject: campaign.subject.replace(/\[jméno\]/g, noAutoLink(c.firstName)),
+      body: campaignPlainText(campaign, { jméno: noAutoLink(c.firstName), klinika: d.settings.clinicName }, termsOf(d)),
       at: ctx.now,
       status: outgoingStatus(d),
       campaignId: campaign.id,
@@ -1847,8 +1914,10 @@ export const recordDeliveries: Command<{ results: DeliveryResult[] }, { sent: nu
   let failed = 0;
   let skipped = 0;
   for (const r of input.results) {
-    const m = d.messages.find((x) => x.id === r.messageId);
-    if (!m || (m.status !== 'queued' && m.status !== 'failed')) continue;
+    // jen zpráva, která na výsledek čeká: při shodě ID (např. obnovená data) se výsledek nesmí zapsat k už
+    // odeslané zprávě – čekající by pak zůstala ve frontě a odcházela by při každém běhu automatiky znovu
+    const m = d.messages.find((x) => x.id === r.messageId && x.status === 'queued') ?? d.messages.find((x) => x.id === r.messageId && x.status === 'failed');
+    if (!m) continue;
     if (r.skipReason) {
       m.status = 'skipped';
       m.skipReason = r.skipReason;

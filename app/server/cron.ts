@@ -6,7 +6,7 @@ import { clientName, getClient } from '../src/engine/selectors';
 import { addDays, dateOf } from '../src/engine/time';
 import type { CronContext } from './api';
 import { unsubscribeUrl } from './core/unsubscribe';
-import { FioError, fetchFioTransactions, matchBankPayments, renderEmailHtml, type Messenger, type SendResult } from './providers';
+import { FioError, ambiguousVs, fetchFioTransactions, matchBankPayments, renderEmailHtml, type Messenger, type SendResult } from './providers';
 
 /**
  * Úlohy automatiky po spuštění procesů enginu (POST /api/cron každých 5 minut):
@@ -142,6 +142,9 @@ export function bankJob(cfg: BankConfig): (ctx: CronContext) => Promise<Record<s
       return { bank: { error: code } };
     }
     const matches = matchBankPayments(pending, txs);
+    // stejný VS u víc čekajících výzev se automaticky nepáruje (platba by mohla připadnout jinému klientovi)
+    const ambiguous = ambiguousVs(pending);
+    if (ambiguous.length) log('Víc čekajících QR plateb se stejným VS – potvrďte je ručně', { vs: ambiguous });
     let confirmed = 0;
     const overpaid: string[] = [];
     for (const m of matches) {
@@ -151,6 +154,6 @@ export function bankJob(cfg: BankConfig): (ctx: CronContext) => Promise<Record<s
       if (req && m.amount > req.amount + 0.5) overpaid.push(req.vs);
     }
     if (overpaid.length) log('Přeplatky u QR plateb – vyřešte ručně', { vs: overpaid });
-    return { bank: { pending: pending.length, transactions: txs.length, confirmed, overpaid: overpaid.length } };
+    return { bank: { pending: pending.length, transactions: txs.length, confirmed, overpaid: overpaid.length, ambiguous: ambiguous.length } };
   };
 }

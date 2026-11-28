@@ -6,6 +6,9 @@ export function clinicRow<T extends ClinicInfo | null>(r: T): T {
   return { ...r, version: Number(r.version), domains: r.domains ?? [] } as T;
 }
 
+/** Kód chyby Postgresu: porušení jedinečnosti (např. karta klienta už propojená s jiným přihlášením). */
+export const UNIQUE_VIOLATION = '23505';
+
 /** Minimální rozhraní dotazu – splňuje ho PGlite (`db.query`) i node-postgres. */
 export type QueryFn = (sql: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>;
 
@@ -73,7 +76,14 @@ export function createSqlStore(query: QueryFn): StateStore {
       return v ? String(v) : null;
     },
     async linkClient(clinicId, userId, clientId) {
-      await query('select public.app_link_client($1::uuid, $2::uuid, $3)', [clinicId, userId, clientId]);
+      try {
+        await query('select public.app_link_client($1::uuid, $2::uuid, $3)', [clinicId, userId, clientId]);
+        return true;
+      } catch (e) {
+        // unique (clinic_id, client_id): kartu už má jiné přihlášení
+        if (e && typeof e === 'object' && (e as { code?: unknown }).code === UNIQUE_VIOLATION) return false;
+        throw e;
+      }
     },
     async unlinkClient(clinicId, clientId) {
       await query('select public.app_unlink_client($1::uuid, $2)', [clinicId, clientId]);

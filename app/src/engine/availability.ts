@@ -391,7 +391,8 @@ export function checkBookingSlot(
 
   if (service.kind === 'group') {
     const ses: GroupSession | undefined = q.sessionId ? getSession(s, q.sessionId) : undefined;
-    if (!ses) push('Termín lekce neexistuje.', true);
+    // termín jiné služby (jiná cena, jen pro personál…) se za tuto službu rezervovat nesmí
+    if (!ses || ses.serviceId !== service.id) push('Termín lekce neexistuje.', true);
     else {
       if (ses.cancelled) push('Lekce je zrušená.', true);
       if (sessionParticipants(s, ses.id).some((b) => b.clientId === client.id && b.id !== q.ignoreBookingId))

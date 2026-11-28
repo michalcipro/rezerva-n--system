@@ -222,6 +222,15 @@ export const MARKETING_TEMPLATES: readonly TemplateKey[] = ['reactivation', 'bir
 
 export type TemplateVars = Record<string, string>;
 
+/**
+ * Text od klienta (jméno, příjmení) do e-mailu: před „:“, „/“, „.“ a „@“ vloží neviditelnou mezeru (U+200B),
+ * takže se z něj v e-mailu nestane klikací odkaz ani adresa. Odkazy smí být jen v textu šablony od provozovny –
+ * jinak by klient se jménem „https://…“ rozesílal z ověřené adresy platformy klikací odkazy.
+ */
+export function noAutoLink(text: string): string {
+  return text.replace(/[:/.@]/g, '\u200b$&');
+}
+
 export function renderTemplate(text: string, vars: TemplateVars): string {
   return text.replace(/\[([a-zA-Zá-žÁ-Ž_]+)\]/g, (m, key: string) => (key in vars ? vars[key] : m));
 }
@@ -284,10 +293,13 @@ export function queueTemplateMessage(draft: ClinicState, input: QueueInput): Mes
   if (!tpl || !tpl.enabled) return [];
   const client = getClient(draft, input.clientId);
   if (!client) return [];
-  const vars: TemplateVars = { klinika: draft.settings.clinicName, jméno: client.firstName, příjmení: client.lastName, ...input.vars };
+  const plainVars: TemplateVars = { klinika: draft.settings.clinicName, jméno: client.firstName, příjmení: client.lastName, ...input.vars };
+  // v e-mailu se jméno od klienta nesmí stát odkazem (noAutoLink)
+  const emailVars: TemplateVars = { ...plainVars, jméno: noAutoLink(client.firstName), příjmení: noAutoLink(client.lastName) };
   const created: Message[] = [];
   const marketing = MARKETING_TEMPLATES.includes(input.key);
   for (const channel of activeChannels(tpl.channels)) {
+    const vars = channel === 'email' ? emailVars : plainVars;
     const body = channel === 'sms' ? tpl.smsBody : tpl.body;
     if (!body) continue;
     let skipReason: string | undefined;
