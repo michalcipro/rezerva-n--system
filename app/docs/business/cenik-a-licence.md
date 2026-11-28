@@ -1,6 +1,6 @@
 # Ceník a licenční model – doporučení pro majitele
 
-> **Interní podklad Nexum Care s.r.o. – nejde o právní text, daňovou radu ani závaznou nabídku.** Ceny jsou návrh k ověření na trhu (prvních 5–10 zákazníků); daňové a účetní otázky ověří daňový poradce, smluvní texty advokát. Stav k 15. 11. 2026.
+> **Interní podklad provozovatele platformy – nejde o právní text, daňovou radu ani závaznou nabídku.** Ceny jsou návrh k ověření na trhu (prvních 5–10 zákazníků); daňové a účetní otázky ověří daňový poradce, smluvní texty advokát. Stav k 15. 11. 2026.
 > Smluvní stránka je v [`../legal/licencni-smlouva.md`](../legal/licencni-smlouva.md) (varianta A = předplatné, varianta B = doživotní licence); postup zavedení nového zákazníka v [`onboarding-zakaznika.md`](onboarding-zakaznika.md).
 
 ## 1. Doporučení v kostce
@@ -102,9 +102,9 @@ Proč takto:
 | 10 let | 166 800 Kč | 139 000 Kč | 91 740 Kč | 91 740 Kč |
 
 - Oproti měsíční platbě se doživotní licence zákazníkovi vyplatí po **3 letech a 3 měsících**, oproti roční platbě po **4 letech a 4 měsících** (stejně u všech tarifů, protože vzorec je násobkem měsíční ceny).
-- Pro Nexum Care platí obráceně: doživotní licence převede zhruba 2,5 roku příjmů do jedné platby předem. Zůstal-li by zákazník na předplatném kratší dobu než zhruba 3 roky, vydělá Nexum Care na doživotní licenci víc; zůstane-li déle, méně.
+- Pro provozovatele platformy platí obráceně: doživotní licence převede zhruba 2,5 roku příjmů do jedné platby předem. Zůstal-li by zákazník na předplatném kratší dobu než zhruba 3 roky, vydělá provozovatel platformy na doživotní licenci víc; zůstane-li déle, méně.
 
-### 4.4 Pojistky pro Nexum Care
+### 4.4 Pojistky pro provozovatele platformy
 
 - **Omezte počet doživotních licencí** – např. jen pro prvních [10] „zakládajících“ zákazníků nebo nejvýše [20 %] zákazníků. Opakované příjmy z předplatného jsou to, co platí provoz a vývoj.
 - **Doživotní licenci nabízejte jen pro Start a Standard**; rozšíření (další Pracovníci, provozovna) účtujte podle aktuálního ceníku.
@@ -132,7 +132,7 @@ Proč takto:
 |---|---|---|
 | E-maily nad objem tarifu | 50 Kč za každých započatých 1 000 e-mailů | týká se hlavně kampaní |
 | Vlastní doména | nastavení v onboardingu | doménu si zákazník platí sám u svého registrátora |
-| Párování plateb Fio | v tarifu Standard a Profi zdarma; nastavení 990 Kč v tarifu Start | token platí nejdéle 180 dní – obnovu hlídá zákazník, Nexum Care připomíná |
+| Párování plateb Fio | v tarifu Standard a Profi zdarma; nastavení 990 Kč v tarifu Start | token platí nejdéle 180 dní – obnovu hlídá zákazník, provozovatel platformy připomíná |
 
 E-maily nad objem tarifu účtujte **měsíčně zpětně podle skutečného počtu** (Platforma zná stav doručení každé zprávy). SMS se nepřeúčtovávají – Platforma je neposílá, s klienty se komunikuje jen e-mailem.
 
@@ -158,7 +158,7 @@ Slevy vždy **časově omezené a uvedené v Příloze 1 smlouvy** s datem konce
 
 Platforma vynucuje licenci technicky: plán (zkušební / měsíční / roční / doživotní), Platnost licence („platnost do“), 14denní ochranná lhůta s upozorněním, poté režim jen pro čtení (data vidět a exportovat, nové rezervace ne) a pozastavení provozovatelem. Smluvně to upravuje článek 11 licenční smlouvy.
 
-| Situace | Plán | Platnost do | Co se v Platformě děje | Co dělá Nexum Care |
+| Situace | Plán | Platnost do | Co se v Platformě děje | Co dělá provozovatel platformy |
 |---|---|---|---|---|
 | Zkouška | `trial` | konec zkoušky (30 dní) | plný provoz s omezeními zkoušky; majitel vidí upozornění 14 dní před koncem | připomene konec 7 dní předem (podklad: denní e-mail s přehledem licencí) |
 | Předplatné měsíční | `monthly` | konec zaplaceného měsíce | plný provoz | po připsání platby prodlouží o měsíc |
@@ -175,12 +175,12 @@ Platforma vynucuje licenci technicky: plán (zkušební / měsíční / roční 
 
 ## 10. Fakturace a DPH
 
-- **Nexum Care je plátce DPH.** Ve smlouvě a v Příloze 1 uvádějte ceny bez DPH; v nabídce pro neplátce uvádějte i cenu s DPH. Sazbu (dnes 21 % – základní) ověří daňový poradce.
+- **Plátcovství DPH doplní majitel platformy.** Je-li provozovatel platformy plátcem, uvádějte ve smlouvě a v Příloze 1 ceny bez DPH; v nabídce pro neplátce uvádějte i cenu s DPH. Sazbu (dnes 21 % – základní) ověří daňový poradce.
 - **Pro řadu zákazníků je DPH skutečný náklad:** zdravotní služby jsou od DPH osvobozené (§ 58 zákona o DPH), takže fyzioterapeutická pracoviště si daň zpravidla neodečtou; totéž malí podnikatelé, kteří nejsou plátci (maséři, trenéři, kosmetičky).
 - **Splatnost 14 dní.** Předplatné fakturujte nejpozději 14 dní před začátkem období (splatnost pak vychází na konec předchozí Platnosti licence); roční poplatek za provoz 30 dní předem. Variabilní symbol = číslo faktury.
 - **Okamžik uskutečnění plnění** u předplatného (dílčí plnění za období), u jednorázového licenčního poplatku a u předplaceného provozu (varianta B2) – ověří daňový poradce. Daňová povinnost vzniká dnem uskutečnění plnění nebo přijetí úplaty, podle toho, co nastane dříve.
 - **Účetnictví:** u varianty B2 se část jednorázového poplatku týká provozu v dalších letech – časové rozlišení výnosů ověří účetní.
-- **Zákazníci z jiných států EU** (např. Slovensko): služba podnikateli se zdaňuje v zemi zákazníka (přenesení daňové povinnosti), Nexum Care podává souhrnné hlášení – ověří daňový poradce.
+- **Zákazníci z jiných států EU** (např. Slovensko): služba podnikateli se zdaňuje v zemi zákazníka (přenesení daňové povinnosti), provozovatel platformy podává souhrnné hlášení – ověří daňový poradce.
 - **Veřejní zákazníci** (např. obecní sportoviště) mohou podléhat registru smluv (zákon č. 340/2015 Sb.) – smlouva je účinná až uveřejněním.
 - **Upomínky sladěné se smlouvou:**
 
@@ -207,10 +207,10 @@ Platforma vynucuje licenci technicky: plán (zkušební / měsíční / roční 
 | Aktualizace a nové funkce | v ceně | v ceně, dokud se platí roční poplatek za provoz |
 | Podpora | podle tarifu | v rozsahu ročního poplatku, nad něj hodinovou sazbou |
 | Cenová jistota | inflační doložka, jiné změny s právem vypovědět | licence se už nemění; roční poplatek jen o inflaci + strop |
-| Když Nexum Care Platformu ukončí | oznámení 6 měsíců předem, export zdarma | oznámení 12 měsíců předem, export zdarma, [vrácení poměrné části do 5 let], [úschova kódu] |
+| Když provozovatel platformy Platformu ukončí | oznámení 6 měsíců předem, export zdarma | oznámení 12 měsíců předem, export zdarma, [vrácení poměrné části do 5 let], [úschova kódu] |
 | Pro koho | většina provozoven, zvlášť nové a malé | stabilní provozovny, které počítají s Platformou na roky a chtějí jednorázový výdaj |
 
-## 12. Riziko pro Nexum Care
+## 12. Riziko pro provozovatele platformy
 
 | | Předplatné | Doživotní licence |
 |---|---|---|

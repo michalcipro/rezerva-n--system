@@ -3,7 +3,7 @@
 Jedna instalace (jeden kód, jedna databáze, jeden server) obsluhuje libovolný počet **provozoven**
 (zákazníků): fyzioterapeutické kliniky, masážní a wellness studia, fitness a osobní trenéry,
 kosmetické salony… Každá provozovna má vlastní data, tým, klienty, vzhled, názvosloví, moduly
-a právní texty. **Platformu vlastní a licencuje Nexum Care s.r.o.**; zákazník platí měsíční,
+a právní texty. **Platformu vlastní a licencuje provozovatel platformy**; zákazník platí měsíční,
 roční nebo doživotní licenci (viz [business/cenik-a-licence.md](business/cenik-a-licence.md)).
 
 Nic se pro zákazníka neprogramuje – přizpůsobení je nastavení v konzoli platformy a v nastavení provozovny.

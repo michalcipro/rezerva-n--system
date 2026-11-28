@@ -24,11 +24,15 @@ Adresa je **provizorní** (GitHub Pages v podadresáři `app/`). Přechod na vla
   schématu `app`, které API nevystavuje.
 - **Server:** Edge Function `api` (bez kontroly JWT na bráně, ověřuje sám server).
 - **Tajné hodnoty (nastavené):** `PLATFORM_ADMIN_EMAILS`, `SECRETS_KEY`, `CRON_SECRET`, `UNSUBSCRIBE_SECRET`,
-  `ALLOWED_ORIGINS`, `PUBLIC_API_URL`, `PUBLIC_APP_URL`, `PLATFORM_NAME` (Nexum Care).
+  `ALLOWED_ORIGINS`, `PUBLIC_API_URL`, `PUBLIC_APP_URL`. Název platformy (`PLATFORM_NAME`, `VITE_PLATFORM_NAME`)
+  zatím není nastavený – aplikace i pozvánky používají neutrální „Rezervační platforma“; doplní se podle
+  rozhodnutí vlastníka (Michal Cipro).
   - `SECRETS_KEY` se nesmí měnit: šifruje tokeny bank provozoven.
   - **Chybí:** `BREVO_API_KEY`, `MAIL_FROM`, `MAIL_FROM_NAME`, volitelně `SUPPORT_EMAIL`.
 - **Automatika:** `pg_cron` úloha `rezervace-automatika` každých 5 minut volá `/api/cron`. Tajemství a adresa
   jsou ve Vault (`rezervace_cron_secret`, `rezervace_cron_url`).
+- **Přihlašovací odkaz pro majitele:** konzole → Upravit → Přístup pro majitele → Vytvořit přihlašovací odkaz
+  (Supabase admin `generate_link`, bez odesílání e-mailu). Platnost odkazů a kódů je 24 hodin.
 - **Přihlašování:**
   - E-mail s jednorázovým přihlášením. Site URL a povolené návratové adresy jsou `…/rezerva-n--system/app/**`,
     kód má 6 číslic a platí 1 hodinu.
@@ -39,6 +43,8 @@ Adresa je **provizorní** (GitHub Pages v podadresáři `app/`). Přechod na vla
 
 ## Co zbývá před prvním zákazníkem
 
+0. **Údaje provozovatele:** název systému a firma vlastníka (Michal Cipro) – do konzole, pozvánek, smluv a faktur
+   (zástupné údaje `[OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY]` apod. v `docs/legal/`).
 1. **Brevo:**
    - Účet a ověřená odesílací adresa nebo doména (DKIM).
    - SMTP klíč do Supabase → Authentication → Emails → SMTP Settings
@@ -47,7 +53,10 @@ Adresa je **provizorní** (GitHub Pages v podadresáři `app/`). Přechod na vla
    - Pak nastavit `MAIL_FROM` a `MAIL_FROM_NAME`, české šablony s kódem a vyšší limit e-mailů.
    - Bez toho zákazníkům nepřijde pozvánka ani přihlašovací e-mail.
 2. **Tarif Supabase Pro** (zálohy, bez uspání po týdnu nečinnosti) – před ostrým provozem s klienty.
-3. **Vlastní doména** pro aplikaci (volitelně) a právní texty (obchodní podmínky platformy, zásady).
+3. **Vlastní doména:** po koupi v DNS záznamy `A @` → 185.199.108.153, 185.199.109.153, 185.199.110.153,
+   185.199.111.153 a `CNAME www` → `michalcipro.github.io`. Pak `node scripts/deploy-pages.mjs --domain <doména> --push`
+   (aplikace v kořeni, testovací verze v `/demo/`), na serveru doplnit doménu do `ALLOWED_ORIGINS`,
+   `PUBLIC_APP_URL` a do Site URL / povolených adres přihlašování, v GitHub → Settings → Pages zapnout Enforce HTTPS.
 
 ## Nasazení změn
 

@@ -1,6 +1,6 @@
 # Náležitosti faktur a dokladů v ČR pro rezervační platformu
 
-**Stav k 15. 11. 2026** · Pro: Nexum Care s.r.o. (provozovatel a poskytovatel licence platformy) · Povaha: rešerše pro produktová a smluvní rozhodnutí, nikoli závazné daňové poradenství.
+**Stav k 15. 11. 2026** · Pro: provozovatel a poskytovatel licence platformy (obchodní firmu, IČO, sídlo a plátcovství DPH doplní majitel platformy) · Povaha: rešerše pro produktová a smluvní rozhodnutí, nikoli závazné daňové poradenství.
 
 > **Jak číst tento dokument**
 > - Úplná znění zákonů nebylo možné otevřít přímo v e-Sbírce ani na Zákonech pro lidi, protože pracovní prostředí tyto domény blokovalo. Pravidla jsem proto ověřoval vyhledáváním v oficiálních zdrojích (Finanční správa, MF, eet.gov.cz, Poslanecká sněmovna, MV ČR, ČBA, ČNB) a v odborných zdrojích (BusinessInfo, Podnikatel.cz, epravo.cz, DAUČ, Kurzy.cz, Portál POHODA). Fakturační služby (Fakturoid, iDoklad) jsem použil jen doplňkově.
@@ -16,7 +16,7 @@
 ## 1. Shrnutí pro majitele platformy
 
 1. Každá faktura, ať ji vystavuje plátce, nebo neplátce, musí obsahovat název nebo jméno, sídlo, IČO a údaj o zápisu: u s.r.o. obchodní rejstřík včetně oddílu a vložky, u OSVČ živnostenský rejstřík (§ 435 OZ). Podpis ani razítko nejsou potřeba.
-2. Neplátce vystavuje fakturu bez DPH. Věta „Nejsem plátce DPH“ je dobrovolná, ale doporučuji ji uvádět. Nexum se stane plátcem po obratu 2 000 000 Kč za kalendářní rok (od 1. 1. následujícího roku), nebo hned po překročení 2 536 500 Kč.
+2. Neplátce vystavuje fakturu bez DPH. Věta „Nejsem plátce DPH“ je dobrovolná, ale doporučuji ji uvádět. Není-li provozovatel platformy plátcem (doplní majitel platformy), stane se jím po obratu 2 000 000 Kč za kalendářní rok (od 1. 1. následujícího roku), nebo hned po překročení 2 536 500 Kč.
 3. Plátce musí vystavit daňový doklad s 12 údaji (§ 29 ZDPH) do 15 dnů od plnění nebo od přijetí platby. Licence a onboarding podléhají sazbě 21 %.
 4. U předplatného placeného předem pošlete nejdřív výzvu k platbě, která není daňovým dokladem. Po spárování platby podle VS systém automaticky vystaví daňový doklad k přijaté platbě s datem připsání. DPH se tak odvádí jen z peněz, které skutečně přišly. Stejně postupujte u doživotní licence, ročního poplatku i onboardingu.
 5. PDF poslané e-mailem stačí, pokud s tím odběratel souhlasí (§ 26 ZDPH). Souhlas patří do licenční smlouvy. ISDOC i QR kódy jsou dobrovolné.
@@ -61,7 +61,7 @@
 
 | Služba | Režim DPH, pokud ji poskytuje plátce | Podmínky a poznámky | Zdroj |
 |---|---|---|---|
-| Licence, SaaS, roční poplatek za provoz, onboarding (Nexum) | 21 % | Služby v tuzemsku, odběratelem je podnikatel. | ZDPH, základní sazba |
+| Licence, SaaS, roční poplatek za provoz, onboarding (provozovatel platformy) | 21 % | Služby v tuzemsku, odběratelem je podnikatel. | ZDPH, základní sazba |
 | Fyzioterapie jako zdravotní služba | Osvobozeno bez nároku na odpočet | Musí platit všechny tři podmínky: (1) jde o zdravotní službu podle zákona č. 372/2011 Sb.; (2) poskytuje ji poskytovatel zdravotních služeb s oprávněním (zápis v NRPZS) a v rozsahu tohoto oprávnění; (3) má léčebný nebo preventivní účel, tedy ochranu, zachování, obnovu či zlepšení zdravotního stavu konkrétní osoby. Nezáleží na tom, zda platí klient, nebo pojišťovna. | § 58 ZDPH; Informace GFŘ ke zdravotnictví (2012); judikatura SDEU (podle GFŘ) |
 | Masáže bez zdravotního účelu (relaxační, wellness, sportovní, rekondiční) a služby fyzioterapeuta, který má jen živnostenské oprávnění | 21 % | Osvobození se váže na oprávněného poskytovatele zdravotních služeb a na léčebný účel. Masáž „na doporučení lékaře“ od osoby bez zdravotního oprávnění osvobozená není. | § 58 ZDPH (výklad) |
 | Kosmetika, estetické zákroky bez léčebného účelu, kadeřnictví | 21 % | Kadeřnictví je v sazbě 21 % od roku 2024 [OVĚŘIT]. | ZDPH |
@@ -79,7 +79,7 @@
 
 | Změna | Stav | Účinnost | Dopad na platformu |
 |---|---|---|---|
-| Novela ZDPH č. 461/2024 Sb. (vyhlášena 23. 12. 2024): obrat pro registraci se sleduje za kalendářní rok; limity 2 000 000 Kč (plátcem od 1. 1. následujícího roku) a 2 536 500 Kč (plátcem ode dne následujícího po překročení); přihláška do 10 pracovních dnů [OVĚŘIT] | Schváleno, platí | 1. 1. 2025 | Hlídat obrat Nexum i provozoven; připravit přepnutí fakturace na DPH k určitému datu. |
+| Novela ZDPH č. 461/2024 Sb. (vyhlášena 23. 12. 2024): obrat pro registraci se sleduje za kalendářní rok; limity 2 000 000 Kč (plátcem od 1. 1. následujícího roku) a 2 536 500 Kč (plátcem ode dne následujícího po překročení); přihláška do 10 pracovních dnů [OVĚŘIT] | Schváleno, platí | 1. 1. 2025 | Hlídat obrat provozovatele platformy i provozoven; připravit přepnutí fakturace na DPH k určitému datu. |
 | Táž novela: § 28 odst. 10, vystavení dokladu jinou osobou na základě ujednání (nemusí být písemné) | Platí | 1. 1. 2025 | Právní opora pro to, aby platforma vystavovala doklady za provozovny; ujednání dát do smlouvy (kap. 4.5). |
 | Táž novela: oprava základu daně do 7 let (u plnění od 1. 1. 2025), u přijatých plateb 3 roky; zjednodušená oprava u malých nedobytných pohledávek (zhruba do 10 000 Kč, 6 měsíců po splatnosti, s výzvami dlužníkovi [OVĚŘIT]); odběratel musí vrátit odpočet u faktury nezaplacené 6 měsíců po splatnosti (§ 74b); nové znění § 45 o náležitostech dokladu při opravě | Platí | 1. 1. 2025 | Opravné doklady; nezaplacené faktury. Další argument pro výzvy k platbě. |
 | Táž novela: části s odloženou účinností, např. zúžené osvobození finančních činností | Platí | 1. 1. 2026 | Bez přímého dopadu. |
@@ -95,14 +95,14 @@
 
 ---
 
-### A) Daňový doklad plátce (Nexum Care → provozovna)
+### A) Daňový doklad plátce (provozovatel platformy → provozovna)
 
-Vystavte ho do 15 dnů (§ 28). Elektronicky jen se souhlasem odběratele (§ 26 odst. 3).
+Vystavte ho do 15 dnů (§ 28). Elektronicky jen se souhlasem odběratele (§ 26 odst. 3). Údaje dodavatele (A2–A5) jsou údaje provozovatele platformy a doplní je majitel platformy (u OSVČ je v A5 zápis v živnostenském rejstříku).
 
 | # | Pole | Povinné? | Zdroj | Poznámka k implementaci |
 |---|---|---|---|---|
 | A1 | Nadpis „Faktura – daňový doklad“ | [DOPORUČENÍ] | — | Odliší doklad od výzvy k platbě. |
-| A2 | Dodavatel: obchodní firma a sídlo | Ano | § 29 odst. 1 písm. a), odst. 4 ZDPH; § 435 OZ | „Nexum Care s.r.o., [adresa sídla]“ |
+| A2 | Dodavatel: obchodní firma a sídlo | Ano | § 29 odst. 1 písm. a), odst. 4 ZDPH; § 435 OZ | „[obchodní firma], [adresa sídla]“ |
 | A3 | DIČ dodavatele | Ano | § 29 odst. 1 písm. b) | CZ + IČO |
 | A4 | IČO dodavatele | Ano | § 435 odst. 1 OZ | |
 | A5 | Zápis v obchodním rejstříku včetně oddílu a vložky | Ano | § 435 odst. 1 OZ | „zapsaná v OR vedeném [Městským] soudem v …, oddíl C, vložka …“ |
@@ -122,10 +122,10 @@ Vystavte ho do 15 dnů (§ 28). Elektronicky jen se souhlasem odběratele (§ 26
 | A19 | Splatnost, IBAN, VS, QR Platba | Není daňová povinnost | Standard QR Platba (ČBA) | [DOPORUČENÍ] Uvádět účet zveřejněný v registru plátců (ručení odběratele podle § 109 ZDPH) |
 | A20 | Číslo smlouvy nebo objednávky, ID provozovny | [DOPORUČENÍ] | — | Pomáhá při párování a sporech |
 | A21 | Podpis, razítko | Ne | — | |
-| A22 | Interní podpisový záznam (kdo nebo jaký schválený proces doklad vytvořil) | Ano, pro účetnictví Nexum | § 11 odst. 1 písm. f), § 33a ZÚ | Záznam v auditním logu |
+| A22 | Interní podpisový záznam (kdo nebo jaký schválený proces doklad vytvořil) | Ano, pro účetnictví provozovatele platformy | § 11 odst. 1 písm. f), § 33a ZÚ | Záznam v auditním logu |
 | A23 | Údaje pro KH (datum povinnosti přiznat daň, DIČ, evidenční číslo) | Ano, v datech | § 101c a násl. ZDPH | Nemusí být v PDF, musí být v databázi |
 
-### B) Faktura neplátce (Nexum jako neplátce nebo provozovna-neplátce → firma)
+### B) Faktura neplátce (provozovatel platformy jako neplátce nebo provozovna-neplátce → firma)
 
 Faktura neplátce není daňový doklad, je to účetní doklad. U OSVČ v daňové evidenci nebo v paušálním režimu slouží jako doklad o příjmu.
 
@@ -180,7 +180,7 @@ Pro OSVČ: ZDP (§ 7b, daňová evidence) neurčuje náležitosti faktury, pří
 
 ### D) Zjednodušený daňový doklad (jen plátce, nejvýše 10 000 Kč včetně DPH)
 
-Používají ho hlavně provozovny-plátci vůči klientům. Pro faktury Nexum firmám doporučuji úplný daňový doklad.
+Používají ho hlavně provozovny-plátci vůči klientům. Pro faktury provozovatele platformy firmám doporučuji úplný daňový doklad.
 
 | Pole | Povinné? | Zdroj |
 |---|---|---|
@@ -277,7 +277,7 @@ Pokud přijde platba předem, vzniká povinnost přiznat daň dnem připsání p
 
 Tento postup je v ČR běžnou praxí u SaaS s platbou převodem; fakturační služby (např. Fakturoid) ho podporují automaticky: výzva, platba a pak doklad k platbě. Při platbě kartou přes platební bránu se daňový doklad vystavuje rovnou po zaplacení s datem přijetí platby.
 
-### 3.2 Nexum Care jako neplátce DPH
+### 3.2 Provozovatel platformy jako neplátce DPH
 
 Bez DPH lze zákonně fakturovat i rovnou. Postup přes výzvu ale nevytváří pohledávky za nezaplacená předplatná a odpovídá postupu plátce, takže usnadní pozdější přechod.
 
@@ -291,7 +291,7 @@ Bez DPH lze zákonně fakturovat i rovnou. Postup přes výzvu ale nevytváří 
 
 Neplátce nemá zákonnou lhůtu pro vystavení faktury. Účetní případ však musí být zachycen v období, se kterým souvisí, proto doporučuji fakturu vystavit automaticky v den spárování platby.
 
-### 3.3 Nexum Care jako plátce DPH
+### 3.3 Provozovatel platformy jako plátce DPH
 
 | Produkt | Doporučený postup | Rozhodné datum | Lhůta | DPH |
 |---|---|---|---|---|
@@ -317,7 +317,7 @@ Neplátce nemá zákonnou lhůtu pro vystavení faktury. Účetní případ vša
 - **Změna tarifu během období:** upgrade řešte novou výzvou na poměrný rozdíl. Downgrade nebo vrácení peněz se u plátce řeší opravným dokladem k dokladu k přijaté platbě (§ 42, lhůta 3 roky u plateb), u neplátce dobropisem. Některé systémy vyžadují nejdřív vyúčtování [OVĚŘIT postup s účetní].
 - **Přechod z neplátce na plátce:** od data registrace se všechny nové výzvy vystavují s DPH. Kritické je předplatné zaplacené před registrací za období po ní [OVĚŘIT s poradcem]. Do smlouvy dejte ujednání, že ceny jsou bez DPH a DPH bude připočtena, pokud se poskytovatel stane plátcem. U odběratelů, kteří jsou většinou neplátci, se tím cena zvýší o 21 %; je to obchodní rozhodnutí.
 - **Prodlení s platbou (B2B):** zákonný úrok z prodlení a paušální náhrada 1 200 Kč podle nařízení vlády č. 351/2013 Sb. [OVĚŘIT]. U odběratele-plátce platí, že pokud fakturu nezaplatí do 6 měsíců po splatnosti, musí vrátit odpočet (§ 74b).
-- **Identifikovaná osoba:** pokud Nexum jako neplátce nakupuje služby od zahraničních firem (cloud, reklama, SaaS), stává se IO (§ 6h ZDPH). Musí se registrovat do 15 dnů a odvádět z těchto služeb daň. Vlastní tuzemské faktury tím nezatíží DPH, mohou ale nést DIČ.
+- **Identifikovaná osoba:** pokud provozovatel platformy jako neplátce nakupuje služby od zahraničních firem (cloud, reklama, SaaS), stává se IO (§ 6h ZDPH). Musí se registrovat do 15 dnů a odvádět z těchto služeb daň. Vlastní tuzemské faktury tím nezatíží DPH, mohou ale nést DIČ.
 
 ### 3.5 Navazující postup: doklady provozoven klientům
 
@@ -339,7 +339,7 @@ Dodavatelem je vždy provozovna. Platforma doklad vystavuje jejím jménem; u pl
 ### 4.1 Číslování
 
 - **Zákon:** ZDPH vyžaduje evidenční číslo daňového dokladu (§ 29 odst. 1 písm. e)). Směrnice 2006/112/ES (čl. 226 bod 2) požaduje pořadové číslo v jedné nebo více řadách, které doklad jednoznačně identifikuje. Výslovný zákaz mezer v řadě český zákon neobsahuje. ZÚ ale požaduje úplné a průkazné účetnictví (§ 8 ZÚ), a nevysvětlené mezery proto zvyšují důkazní riziko při kontrole. [DOPORUČENÍ] Řady bez mezer.
-- **Schéma** [DOPORUČENÍ]: samostatné řady pro každého vystavitele (Nexum i každou provozovnu), pro každý typ dokladu a pro každý rok. Například:
+- **Schéma** [DOPORUČENÍ]: samostatné řady pro každého vystavitele (provozovatele platformy i každou provozovnu), pro každý typ dokladu a pro každý rok. Například:
   - výzvy: VP-2026-000123
   - faktury a daňové doklady: FV-2026-000123
   - doklady k přijaté platbě: DP-2026-000045
@@ -361,14 +361,14 @@ Dodavatelem je vždy provozovna. Platforma doklad vystavuje jejím jménem; u pl
 
 | Kdo | Lhůta | Zdroj |
 |---|---|---|
-| Plátce (Nexum nebo provozovna): daňové doklady | 10 let od konce zdaňovacího období plnění | § 35 ZDPH |
+| Plátce (provozovatel platformy nebo provozovna): daňové doklady | 10 let od konce zdaňovacího období plnění | § 35 ZDPH |
 | s.r.o.: účetní doklady a knihy | 5 let od konce účetního období; účetní závěrka 10 let | § 31 ZÚ |
 | Všichni: doklady pro daň z příjmů | Do uplynutí lhůty pro stanovení daně (3 roky, prodlužuje se až na 10 let) | § 148 DŘ |
 | **Doporučení** | Jednotně 10 let od konce roku pro všechny doklady na platformě | — |
 
 - **Podoba:** originál v elektronické podobě (PDF/A a strukturovaná data JSON nebo ISDOC), v neměnném úložišti (WORM, kontrolní součty) s auditní stopou o původu a neporušenosti (§ 34, § 35a ZDPH; § 33 ZÚ). Úložiště zálohujte a správci daně zajistěte přístup.
 - **Místo uložení:** doklady uchovávané mimo ČR vyžadují nepřetržitý dálkový přístup a předchozí oznámení správci daně (§ 35 ZDPH) [OVĚŘIT]. [DOPORUČENÍ] Region EU/ČR a dokumentace, kterou mohou provozovny-plátci použít pro oznámení.
-- **GDPR:** uchovávání dokladů je zákonnou povinností (čl. 6 odst. 1 písm. c)). Nexum je vůči provozovnám zpracovatelem a potřebuje s nimi smlouvu o zpracování (čl. 28). Na dokladech minimalizujte zdravotní údaje.
+- **GDPR:** uchovávání dokladů je zákonnou povinností (čl. 6 odst. 1 písm. c)). Provozovatel platformy je vůči provozovnám zpracovatelem a potřebuje s nimi smlouvu o zpracování (čl. 28). Na dokladech minimalizujte zdravotní údaje.
 - **Ukončení licence:** provozovna dostane export všech dokladů (PDF i data), případně si archivaci objedná na zbytek lhůty.
 
 ### 4.4 Elektronické doručení, podpis a formáty
@@ -398,7 +398,7 @@ Text je [DOPORUČENÍ] a měl by ho zkontrolovat právník.
 3. **Doživotní licence:** jde o jednorázové poskytnutí práva, nebo o předplacenou službu na neurčito? Na tom závisí DUZP, uznání výnosu v účetnictví (najednou, nebo časové rozlišení) a daň z příjmů. Totéž platí pro roční poplatek za provoz.
 4. **Účetní zachycení** výzev (přijaté zálohy) a ročních předplatných přes konec roku (výnosy příštích období).
 5. **Přechod na plátcovství:** sledování limitů 2 000 000 / 2 536 500 Kč a předplatné zaplacené před registrací za období po ní. Zda dává smysl dobrovolná registrace, když jsou odběratelé převážně neplátci.
-6. **Identifikovaná osoba:** zda je Nexum IO kvůli nákupům ze zahraničí (cloud, reklama), včetně registrace a přiznávání daně.
+6. **Identifikovaná osoba:** zda je provozovatel platformy IO kvůli nákupům ze zahraničí (cloud, reklama), včetně registrace a přiznávání daně.
 7. **Fyzioterapie v každé provozovně:** oprávnění (NRPZS), kdo službu poskytuje a s jakým účelem; oddělení zdravotních a wellness služeb; krácení odpočtu u plátců (§ 76); zda se zdravotní služby po roce 2025 započítávají do obratu ([SPORNÉ]).
 8. **Sazby ve fitness:** vstup, lekce, kurz a trenér (12 %, nebo 21 %), případně závazné posouzení GFŘ.
 9. **Permanentky a kredit:** jednoúčelový, nebo víceúčelový poukaz; kdy přiznat DPH; co s nevyčerpaným kreditem (propadnutí, vrácení).
@@ -408,7 +408,7 @@ Text je [DOPORUČENÍ] a měl by ho zkontrolovat právník.
 13. **Spotřebitelské právo:** odstoupení od smlouvy u online prodaných permanentek a kreditu (§ 1829 a § 1837 OZ, výjimka pro služby volného času v určeném termínu) a navazující refundace a opravné doklady.
 14. **Podpisový záznam** u vydaných faktur (§ 11 odst. 1 písm. f) ZÚ): zda postačí auditní log.
 15. **Plátce:** účet zveřejněný v registru plátců, data pro KH a kontrola DIČ odběratelů.
-16. **Platby přes platformu:** pokud by Nexum někdy vybírala peníze za provozovny, je třeba posoudit zákon o platebním styku.
+16. **Platby přes platformu:** pokud by provozovatel platformy někdy vybíral peníze za provozovny, je třeba posoudit zákon o platebním styku.
 17. **Legislativa ke sledování:** tisk 218 (ViDA, 2027), nový zákon o účetnictví (tisk 63, plánovaná účinnost 2028), záměr tuzemské e-fakturace a aktualizace metodiky EET 2.0.
 
 ---

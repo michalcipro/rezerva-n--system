@@ -92,6 +92,19 @@ describe('kontrola konceptu právních textů', () => {
     expect(draft).toHaveLength(2);
     expect(draft[1]).toContain('[NÁZEV PROVOZOVNY]');
   });
+
+  it('pozná poznámku pro provozovatele platformy v novém i dřívějším znění a jeho nevyplněné údaje', () => {
+    for (const note of ['Pro provozovatele platformy:', 'Pro Nexum Care:']) {
+      const problems = legalDraftProblems(`# Informace o zpracování\n\n> **${note}** Ověřit přihlašování.`);
+      expect(problems).toHaveLength(1);
+      expect(problems[0]).toContain(note);
+    }
+    const provider = legalDraftProblems(
+      'Platformu provozuje **[OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY]**, IČO [IČO PROVOZOVATELE PLATFORMY], se sídlem [SÍDLO PROVOZOVATELE PLATFORMY].',
+    );
+    expect(provider).toHaveLength(1);
+    expect(provider[0]).toContain('[OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY]');
+  });
 });
 
 /* ------------------------------------------------------------------ */
