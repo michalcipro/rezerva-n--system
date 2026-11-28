@@ -27,10 +27,10 @@ uzavřená podle § 1746 odst. 2 a § 2358 a násl. zákona č. 89/2012 Sb., ob�
 
 ## Smluvní strany
 
-**[OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY]**\
-IČO [IČO PROVOZOVATELE PLATFORMY], DIČ [DIČ – je-li Poskytovatel plátcem DPH], se sídlem [SÍDLO PROVOZOVATELE PLATFORMY],\
-zapsaná [v obchodním rejstříku vedeném … / v živnostenském rejstříku],\
-zastoupená [JMÉNO, FUNKCE],\
+**Open tennis group s.r.o.**\
+IČO 04153235, není plátcem DPH, se sídlem Majerského 2047/1, Chodov, 149 00 Praha 4,\
+zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 243336,\
+zastoupená Michalem Ciprem, jednatelem,\
 bankovní spojení [ČÍSLO ÚČTU PROVOZOVATELE PLATFORMY],\
 e-mail [E-MAIL PROVOZOVATELE PLATFORMY], telefon [TELEFON PROVOZOVATELE PLATFORMY]\
 (dále jen „**Poskytovatel**“)
@@ -250,7 +250,7 @@ i) používá Platformu v prohlížeči a na zařízení podle Přílohy 3 a zaj
 
 ## Článek 9 – Cena a platební podmínky
 
-9.1 Ceny jsou uvedeny v Příloze 1 bez daně z přidané hodnoty. K cenám se připočte DPH v sazbě podle právních předpisů účinných ke dni uskutečnění zdanitelného plnění.
+9.1 Ceny jsou uvedeny v Příloze 1. Poskytovatel ke dni uzavření Smlouvy není plátcem daně z přidané hodnoty a DPH neúčtuje. Stane-li se Poskytovatel plátcem DPH, připočte k cenám DPH v zákonné výši ode dne, kdy se plátcem stal, a Zákazníkovi to předem oznámí.
 
 9.2 **[VARIANTA A – předplatné]**
 
@@ -550,8 +550,8 @@ e) [ALTERNATIVA bez úschovy: Při ukončení provozu Platformy podle článku 1
 V [MÍSTO] dne [DATUM]
 
 Za Poskytovatele: ……………………………\
-[JMÉNO, FUNKCE]\
-[OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY]
+Michal Cipro, jednatel\
+Open tennis group s.r.o.
 
 &nbsp;
 

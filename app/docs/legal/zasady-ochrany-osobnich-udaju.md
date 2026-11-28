@@ -25,7 +25,7 @@ Dotazy a žádosti týkající se osobních údajů posílejte na [E-MAIL] nebo 
 
 ## 2. Kdo pro nás údaje zpracovává (zpracovatel)
 
-Rezervační systém (webovou aplikaci a klientský portál, dále „Platforma“, v textu též „systém“ nebo „aplikace“) pro nás provozuje **[OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY]**, IČO [IČO PROVOZOVATELE PLATFORMY], se sídlem [SÍDLO PROVOZOVATELE PLATFORMY] (provozovatel Platformy). Provozovatel Platformy zpracovává osobní údaje jen podle našich pokynů na základě smlouvy o zpracování osobních údajů (čl. 28 GDPR) a nepoužívá je pro své vlastní účely. Platformu poskytuje i dalším provozovnám; vaše údaje jsou od jejich údajů odděleny a jiné provozovny k nim nemají přístup. Poskytovatele, které provozovatel Platformy k jejímu provozu využívá, uvádíme v části 7.
+Rezervační systém (webovou aplikaci a klientský portál, dále „Platforma“, v textu též „systém“ nebo „aplikace“) pro nás provozuje **Open tennis group s.r.o.**, IČO 04153235, se sídlem Majerského 2047/1, Chodov, 149 00 Praha 4 (provozovatel Platformy). Provozovatel Platformy zpracovává osobní údaje jen podle našich pokynů na základě smlouvy o zpracování osobních údajů (čl. 28 GDPR) a nepoužívá je pro své vlastní účely. Platformu poskytuje i dalším provozovnám; vaše údaje jsou od jejich údajů odděleny a jiné provozovny k nim nemají přístup. Poskytovatele, které provozovatel Platformy k jejímu provozu využívá, uvádíme v části 7.
 
 [Pokud jste klientem i jiné provozovny, která používá stejnou Platformu, má tato provozovna vaše údaje jen tehdy, když jste se zaregistrovali i u ní. Údaje si provozovny navzájem nepředávají.]
 
@@ -103,7 +103,7 @@ Do rezervačního systému neukládáme rodné číslo, údaje o zdravotní poji
 
 | Kdo | Co pro nás dělá | Kde jsou údaje uloženy | Přístup mimo EU a záruky |
 |---|---|---|---|
-| [OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY] – provozovatel Platformy (viz část 2) | provoz, správa a podpora rezervačního systému | v EU (viz níže) | – |
+| Open tennis group s.r.o. – provozovatel Platformy (viz část 2) | provoz, správa a podpora rezervačního systému | v EU (viz níže) | – |
 | Supabase (Supabase Pte. Ltd., Singapur; technická podpora Supabase, Inc., USA) – další zpracovatel provozovatele Platformy | databáze, přihlašování do účtu, zálohy | EU – datové centrum ve Frankfurtu nad Mohanem (Německo) | vzdálený přístup podpory a provozu, technická a provozní data; standardní smluvní doložky |
 | Cloudflare, Inc., USA – další zpracovatel provozovatele Platformy | hosting webové aplikace a doručování obsahu; zpracovává IP adresu a technické údaje o požadavku (aplikace sama osobní údaje neobsahuje) | globální síť datových center, včetně USA | EU–US Data Privacy Framework a standardní smluvní doložky |
 | Brevo SAS, Francie – další zpracovatel provozovatele Platformy | odesílání e-mailů | EU | případně u dalších zpracovatelů Brevo; standardní smluvní doložky, popř. EU–US Data Privacy Framework |

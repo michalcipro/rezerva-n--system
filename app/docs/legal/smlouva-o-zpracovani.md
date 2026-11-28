@@ -20,10 +20,10 @@ e-mail [E-MAIL], telefon [TELEFON]\
 
 a
 
-**[OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY]**\
-IČO [IČO PROVOZOVATELE PLATFORMY], DIČ [DIČ – je-li Zpracovatel plátcem DPH], se sídlem [SÍDLO PROVOZOVATELE PLATFORMY],\
-zapsaná [v obchodním rejstříku vedeném … / v živnostenském rejstříku],\
-zastoupená [JMÉNO, FUNKCE],\
+**Open tennis group s.r.o.**\
+IČO 04153235, není plátcem DPH, se sídlem Majerského 2047/1, Chodov, 149 00 Praha 4,\
+zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 243336,\
+zastoupená Michalem Ciprem, jednatelem,\
 e-mail [E-MAIL PROVOZOVATELE PLATFORMY], telefon [TELEFON PROVOZOVATELE PLATFORMY]\
 (dále jen „**Zpracovatel**“; v Hlavní smlouvě „Poskytovatel“)
 
@@ -308,8 +308,8 @@ Za Správce: ……………………………\
 V [MÍSTO] dne [DATUM]
 
 Za Zpracovatele: ……………………………\
-[JMÉNO, FUNKCE]\
-[OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY]
+Michal Cipro, jednatel\
+Open tennis group s.r.o.
 
 ---
 

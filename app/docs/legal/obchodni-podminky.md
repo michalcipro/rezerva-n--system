@@ -39,7 +39,7 @@ Verze [VERZE] · účinné od [DATUM ÚČINNOSTI]
 
 1.3 **Klientem** je osoba, která si u nás rezervuje službu, kupuje permanentku nebo dobíjí kredit (dále „Klient“ nebo „vy“). Za Klienta mladšího [18] let rezervuje a jedná jeho zákonný zástupce.
 
-1.4 Rezervační systém – webovou aplikaci a klientský portál (dále „Platforma“, v textu též „systém“ nebo „aplikace“) – pro nás technicky zajišťuje a provozuje **[OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY]**, IČO [IČO PROVOZOVATELE PLATFORMY], se sídlem [SÍDLO PROVOZOVATELE PLATFORMY] (provozovatel Platformy). Smlouvu o službách uzavíráte s námi, ne s provozovatelem Platformy. Provozovatel Platformy zpracovává osobní údaje jen podle našich pokynů, jako náš zpracovatel.
+1.4 Rezervační systém – webovou aplikaci a klientský portál (dále „Platforma“, v textu též „systém“ nebo „aplikace“) – pro nás technicky zajišťuje a provozuje **Open tennis group s.r.o.**, IČO 04153235, se sídlem Majerského 2047/1, Chodov, 149 00 Praha 4 (provozovatel Platformy). Smlouvu o službách uzavíráte s námi, ne s provozovatelem Platformy. Provozovatel Platformy zpracovává osobní údaje jen podle našich pokynů, jako náš zpracovatel.
 
 1.5 Tyto obchodní podmínky (dále „podmínky“) upravují rezervace a poskytování služeb, nákup permanentek a dobíjení kreditu, a to online i na recepci. Aktuální nabídku a ceny najdete v ceníku na [WEB] a v aplikaci. Zpracování osobních údajů popisuje samostatný dokument [Informace o zpracování osobních údajů].
 

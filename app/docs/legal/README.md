@@ -38,7 +38,7 @@ Interní podklady pro provozovatele platformy (nejsou právní texty) jsou ve sl
 
 | Pojem | Význam | Poznámka |
 |---|---|---|
-| **Poskytovatel** | provozovatel platformy ([OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY]) | jen v licenční smlouvě; ve smlouvě o zpracování „Zpracovatel“; v textech pro klienty „provozovatel Platformy“ (aby si ho klient nepletl s provozovnou) |
+| **Poskytovatel** | provozovatel platformy (Open tennis group s.r.o.) | jen v licenční smlouvě; ve smlouvě o zpracování „Zpracovatel“; v textech pro klienty „provozovatel Platformy“ (aby si ho klient nepletl s provozovnou) |
 | **Zákazník** | podnikatel, který s provozovatelem platformy uzavírá licenční smlouvu | ve smlouvě o zpracování „Správce“ |
 | **Provozovna** | v licenční smlouvě podnik nebo místo Zákazníka, pro které je v Platformě zřízeno samostatné prostředí; v obchodních podmínkách a v informaci o zpracování označuje Zákazníka jako stranu smlouvy s Klientem | placeholder [NÁZEV PROVOZOVNY] |
 | **Klient** | osoba, která u provozovny rezervuje nebo využívá služby (zpravidla spotřebitel) | |
@@ -94,8 +94,8 @@ Interní podklady pro provozovatele platformy (nejsou právní texty) jsou ve sl
 | Zástupný text | Co doplnit |
 |---|---|
 | [NÁZEV PLATFORMY], [DOMÉNA PLATFORMY] | obchodní název platformy a doména pro adresy `/<označení>` |
-| [OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY], [IČO PROVOZOVATELE PLATFORMY], [SÍDLO PROVOZOVATELE PLATFORMY] | kdo platformu vlastní a provozuje – smluvní strana licenční smlouvy a smlouvy o zpracování, zpracovatel ve vzorech pro provozovny (obchodní podmínky čl. 1.4, informace o zpracování část 2); zatím nejsou známé, doplní je vlastník platformy |
-| DIČ (je-li plátcem DPH), údaj o zápisu v rejstříku, [JMÉNO, FUNKCE] podepisující osoby, [E-MAIL PROVOZOVATELE PLATFORMY], [TELEFON PROVOZOVATELE PLATFORMY], [ČÍSLO ÚČTU PROVOZOVATELE PLATFORMY] | údaje provozovatele platformy do smluv |
+| Provozovatel platformy – **doplněno** | Open tennis group s.r.o., IČO 04153235, sídlo Majerského 2047/1, Chodov, 149 00 Praha 4, zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 243336, jednatel Michal Cipro; **není plátcem DPH** (ARES, 28. 11. 2026). Smluvní strana licenční smlouvy a smlouvy o zpracování, zpracovatel ve vzorech pro provozovny (obchodní podmínky čl. 1.4, informace o zpracování část 2 a 7). |
+| [E-MAIL PROVOZOVATELE PLATFORMY], [TELEFON PROVOZOVATELE PLATFORMY], [ČÍSLO ÚČTU PROVOZOVATELE PLATFORMY], [WEB PROVOZOVATELE PLATFORMY] | kontakty a účet provozovatele platformy do smluv (zbývá doplnit) |
 | [WEB PROVOZOVATELE PLATFORMY] | kde je informace o zpracování údajů kontaktních osob zákazníků (provozovatel platformy jako správce) |
 | [ADRESA DOKUMENTACE] | veřejný popis exportovaných dat, formátů a postupu přechodu (Data Act; licenční smlouva čl. 18.1) |
 | [E-MAIL PODPORY], [TELEFON PODPORY] | kanály podpory (Příloha 3) |

@@ -43,8 +43,8 @@ Adresa je **provizorní** (GitHub Pages v podadresáři `app/`). Přechod na vla
 
 ## Co zbývá před prvním zákazníkem
 
-0. **Údaje provozovatele:** název systému a firma vlastníka (Michal Cipro) – do konzole, pozvánek, smluv a faktur
-   (zástupné údaje `[OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY]` apod. v `docs/legal/`).
+0. **Údaje provozovatele:** Open tennis group s.r.o. (IČO 04153235, neplátce DPH) je doplněná ve smlouvách a vzorech. Zbývá název
+   systému (konzole, pozvánky) a kontakty a číslo účtu provozovatele (`[E-MAIL PROVOZOVATELE PLATFORMY]` apod.).
 1. **Brevo:**
    - Účet a ověřená odesílací adresa nebo doména (DKIM).
    - SMTP klíč do Supabase → Authentication → Emails → SMTP Settings
