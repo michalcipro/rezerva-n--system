@@ -9,7 +9,7 @@ slouží vlastníkovi platformy jen k dohledu, výjimkám a podpoře.
 | Otázka | Rozhodnutí |
 |---|---|
 | Veřejná registrace nových zákazníků | **Ne.** Provozovnu zakládá vlastník platformy v konzoli (po uzavření smlouvy). Majitel pak nastaví vše ostatní sám. |
-| Fakturace licencí | **Faktury vznikají přímo v aplikaci.** Vystavuje je provozovatel platformy **Open tennis group s.r.o.** (IČO 04153235), který **není plátcem DPH** – faktury jsou bez DPH s větou „Nejsem plátce DPH“ (stane-li se plátcem, připočte se DPH). Splatnost 14 dní. Doporučený postup (čeká na potvrzení): výzva k platbě → po připsání platby daňový doklad k přijaté platbě, viz [rešerše](business/faktury-nalezitosti.md), kap. 3. |
+| Fakturace licencí | **Faktury vznikají přímo v aplikaci.** Vystavuje je provozovatel platformy **Open tennis group s.r.o.** (IČO 04153235), který **není plátcem DPH** – faktury jsou bez DPH s větou „Nejsem plátce DPH“ (stane-li se plátcem, připočte se DPH). Splatnost 14 dní. Doporučený postup (čeká na potvrzení): výzva k platbě → po připsání platby faktura označená „Uhrazeno“ (u plátce DPH by to byl daňový doklad k přijaté platbě), viz [rešerše](business/faktury-nalezitosti.md), kap. 3.2. |
 | Platební brána (platby kartou online) | Zatím ne. |
 | SMS | Zatím ne – s klienty se komunikuje **jen e-mailem**. SMS jsou v rozhraní skryté, kód zůstává vypnutý pro případné pozdější použití. |
 
