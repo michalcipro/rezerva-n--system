@@ -10,7 +10,7 @@ engine (`src/engine/*`) jako aplikace.
 
 | Oblast | Volba |
 |---|---|
-| Provozovatel | Nexum Care s.r.o. – dodavatel a zpracovatel osobních údajů pro kliniku (správce) |
+| Provozovatel | provozovatel platformy – dodavatel a zpracovatel osobních údajů pro kliniku (správce) |
 | Databáze a přihlášení | Supabase, region EU (Frankfurt) |
 | Server | jedna Supabase Edge Function `api` (stejný kód běží lokálně v Node pro vývoj a testy) |
 | Web | statický build (Cloudflare Pages) |

@@ -1,13 +1,13 @@
 # Právní dokumenty platformy [NÁZEV PLATFORMY] – pracovní návrhy
 
-> **PRACOVNÍ NÁVRHY K PRÁVNÍ KONTROLE.** Všechny dokumenty v této složce jsou podklady, které připravil Nexum Care s.r.o. jako vlastník a provozovatel platformy. Nejde o právní radu. Před podpisem nebo zveřejněním je musí posoudit a upravit advokát – smlouvy Nexum Care se zákazníky advokát Nexum Care, texty provozoven pro jejich klienty advokát provozovny. Stav právních předpisů a podmínek poskytovatelů byl ověřován k 13. 11. 2026 a pro platformní model (licenční smlouva, Data Act) k 15. 11. 2026, a to z výňatků konsolidovaných znění, komentářů a oficiálních stránek. Plné znění zákonů na zakonyprolidi.cz a e-sbirka.cz ani EUR-Lex nebylo možné v tomto prostředí otevřít, proto je potřeba citovaná ustanovení zkontrolovat v aktuálním znění.
+> **PRACOVNÍ NÁVRHY K PRÁVNÍ KONTROLE.** Všechny dokumenty v této složce jsou podklady, které připravil provozovatel platformy jako její vlastník. Nejde o právní radu. Před podpisem nebo zveřejněním je musí posoudit a upravit advokát – smlouvy provozovatele platformy se zákazníky jeho advokát, texty provozoven pro jejich klienty advokát provozovny. Stav právních předpisů a podmínek poskytovatelů byl ověřován k 13. 11. 2026 a pro platformní model (licenční smlouva, Data Act) k 15. 11. 2026, a to z výňatků konsolidovaných znění, komentářů a oficiálních stránek. Plné znění zákonů na zakonyprolidi.cz a e-sbirka.cz ani EUR-Lex nebylo možné v tomto prostředí otevřít, proto je potřeba citovaná ustanovení zkontrolovat v aktuálním znění.
 
 ## Model: kdo s kým uzavírá smlouvu
 
-Rezervační systém vznikl pro jednu fyzioterapeutickou kliniku. Nexum Care z něj dělá univerzální platformu, kterou vlastní a licencuje podnikatelům z různých oborů (fyzioterapie, masáže a wellness, fitness, kosmetika…). Každý zákazník dostane stejnou platformu nastavenou pro sebe (vzhled, služby, moduly, texty) a platí měsíční předplatné, nebo doživotní licenci.
+Rezervační systém vznikl pro jednu fyzioterapeutickou kliniku. Provozovatel platformy z něj dělá univerzální platformu, kterou vlastní a licencuje podnikatelům z různých oborů (fyzioterapie, masáže a wellness, fitness, kosmetika…). Každý zákazník dostane stejnou platformu nastavenou pro sebe (vzhled, služby, moduly, texty) a platí měsíční předplatné, nebo doživotní licenci.
 
 ```
-Nexum Care s.r.o. – Poskytovatel (vlastník a provozovatel Platformy, zpracovatel osobních údajů)
+Provozovatel platformy – Poskytovatel (vlastník a provozovatel Platformy, zpracovatel osobních údajů)
    │   licenční smlouva (varianta A předplatné / B doživotní) + SLA
    │   smlouva o zpracování osobních údajů (čl. 28 GDPR)
    ▼
@@ -17,7 +17,7 @@ Zákazník – Provozovna (podnikatel, B2B; správce osobních údajů svých kl
    ▼
 Klient (zpravidla spotřebitel)
 
-Další zpracovatelé Nexum Care: Supabase (databáze a přihlášení, EU – Frankfurt), Cloudflare (web), Brevo (e-maily).
+Další zpracovatelé provozovatele platformy: Supabase (databáze a přihlášení, EU – Frankfurt), Cloudflare (web), Brevo (e-maily).
 Banka provozovny (Fio banka) je samostatný správce, ne zpracovatel.
 ```
 
@@ -25,21 +25,21 @@ Banka provozovny (Fio banka) je samostatný správce, ne zpracovatel.
 
 | Soubor | K čemu slouží | Kde se použije | Kdo ho schvaluje |
 |---|---|---|---|
-| [`licencni-smlouva.md`](licencni-smlouva.md) | **Licenční smlouva a smlouva o poskytování služeb (SaaS)** mezi Nexum Care a zákazníkem: varianta A (předplatné) a B (doživotní licence, B1/B2), rozsah licence, duševní vlastnictví, služby, onboarding a úpravy na zakázku, zkušební období, ceny a jejich změny, platnost licence a omezení při neplacení, SLA, zálohy, odpovědnost, vyšší moc, ukončení, export a přechod (Data Act), ukončení provozu Platformy a úschova kódu; přílohy: ceník a parametry, smlouva o zpracování, SLA a podpora, specifikace úprav | podpis s každým zákazníkem | Nexum Care a jeho advokát (vzor jednou), zákazník |
-| [`smlouva-o-zpracovani.md`](smlouva-o-zpracovani.md) | Smlouva o zpracování osobních údajů podle čl. 28 GDPR – Příloha 2 licenční smlouvy; Nexum Care jako zpracovatel pro všechny provozovny, varianta Z / N u údajů o zdraví, technická opatření, další zpracovatelé, poznámka k Fio bance | podpis spolu s licenční smlouvou | Nexum Care, zákazník, advokáti obou stran |
+| [`licencni-smlouva.md`](licencni-smlouva.md) | **Licenční smlouva a smlouva o poskytování služeb (SaaS)** mezi provozovatelem platformy a zákazníkem: varianta A (předplatné) a B (doživotní licence, B1/B2), rozsah licence, duševní vlastnictví, služby, onboarding a úpravy na zakázku, zkušební období, ceny a jejich změny, platnost licence a omezení při neplacení, SLA, zálohy, odpovědnost, vyšší moc, ukončení, export a přechod (Data Act), ukončení provozu Platformy a úschova kódu; přílohy: ceník a parametry, smlouva o zpracování, SLA a podpora, specifikace úprav | podpis s každým zákazníkem | provozovatel platformy a jeho advokát (vzor jednou), zákazník |
+| [`smlouva-o-zpracovani.md`](smlouva-o-zpracovani.md) | Smlouva o zpracování osobních údajů podle čl. 28 GDPR – Příloha 2 licenční smlouvy; provozovatel platformy jako zpracovatel pro všechny provozovny, varianta Z / N u údajů o zdraví, technická opatření, další zpracovatelé, poznámka k Fio bance | podpis spolu s licenční smlouvou | provozovatel platformy, zákazník, advokáti obou stran |
 | [`obchodni-podminky.md`](obchodni-podminky.md) | **Vzor** obchodních podmínek provozovny vůči klientům: rezervace, platby (na místě, QR, kredit, permanentky), storno a poplatky, omluvenky a náhrady, skupinové lekce, čekací listina, zrušení provozovnou, komunikace, odstoupení (varianta Z / N), reklamace, ADR, vzorový formulář | web provozovny, klientský portál (odkaz u registrace a u každé rezervace), recepce | provozovna a její advokát |
 | [`zasady-ochrany-osobnich-udaju.md`](zasady-ochrany-osobnich-udaju.md) | **Vzor** informace provozovny o zpracování osobních údajů klientů podle čl. 13 GDPR: správce, zpracovatel, účely, právní základy, doby uchování, údaje o zdraví (varianta Z / N), příjemci, předávání mimo EU, práva, ÚOOÚ, cookies | web provozovny, klientský portál, recepce | provozovna (správce) a její advokát |
-| [`texty-v-aplikaci.md`](texty-v-aplikaci.md) | Krátké texty do aplikace: souhlasy při registraci, storno shrnutí před potvrzením rezervace, úpravy servisních zpráv, patička newsletteru, pokyny k QR platbě. Používají slovo „klinika“ jako příklad – v Platformě se má použít názvosloví provozovny (`settings.terms`) | implementace v klientském portálu a administraci | Nexum Care (implementace), provozovna, advokát |
+| [`texty-v-aplikaci.md`](texty-v-aplikaci.md) | Krátké texty do aplikace: souhlasy při registraci, storno shrnutí před potvrzením rezervace, úpravy servisních zpráv, patička newsletteru, pokyny k QR platbě. Používají slovo „klinika“ jako příklad – v Platformě se má použít názvosloví provozovny (`settings.terms`) | implementace v klientském portálu a administraci | provozovatel platformy (implementace), provozovna, advokát |
 | [`zverejnit/`](zverejnit/README.md) | schválené finální texty pro samostatné nasazení (build z nich vytvoří stránky) | `npm run build:prod` | – |
 
-Interní podklady pro majitele Nexum Care (nejsou právní texty) jsou ve složce [`../business/`](../business/): [`cenik-a-licence.md`](../business/cenik-a-licence.md) (tarify, doživotní licence, průběžné náklady, stav licence v Platformě, fakturace) a [`onboarding-zakaznika.md`](../business/onboarding-zakaznika.md) (kontrolní seznam zavedení nového zákazníka).
+Interní podklady pro provozovatele platformy (nejsou právní texty) jsou ve složce [`../business/`](../business/): [`cenik-a-licence.md`](../business/cenik-a-licence.md) (tarify, doživotní licence, průběžné náklady, stav licence v Platformě, fakturace) a [`onboarding-zakaznika.md`](../business/onboarding-zakaznika.md) (kontrolní seznam zavedení nového zákazníka).
 
 ## Pojmy napříč dokumenty
 
 | Pojem | Význam | Poznámka |
 |---|---|---|
-| **Poskytovatel** | Nexum Care s.r.o. | jen v licenční smlouvě; ve smlouvě o zpracování „Zpracovatel“; v textech pro klienty „provozovatel Platformy“ (aby si ho klient nepletl s provozovnou) |
-| **Zákazník** | podnikatel, který s Nexum Care uzavírá licenční smlouvu | ve smlouvě o zpracování „Správce“ |
+| **Poskytovatel** | provozovatel platformy ([OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY]) | jen v licenční smlouvě; ve smlouvě o zpracování „Zpracovatel“; v textech pro klienty „provozovatel Platformy“ (aby si ho klient nepletl s provozovnou) |
+| **Zákazník** | podnikatel, který s provozovatelem platformy uzavírá licenční smlouvu | ve smlouvě o zpracování „Správce“ |
 | **Provozovna** | v licenční smlouvě podnik nebo místo Zákazníka, pro které je v Platformě zřízeno samostatné prostředí; v obchodních podmínkách a v informaci o zpracování označuje Zákazníka jako stranu smlouvy s Klientem | placeholder [NÁZEV PROVOZOVNY] |
 | **Klient** | osoba, která u provozovny rezervuje nebo využívá služby (zpravidla spotřebitel) | |
 | **Platforma** | rezervační systém – administrace, klientský portál, server a automatika | dřívější „Systém“ |
@@ -58,10 +58,10 @@ Interní podklady pro majitele Nexum Care (nejsou právní texty) jsou ve složc
 
 ## Jak dokumenty dokončit
 
-**Nexum Care (jednou, jako vzor pro všechny zákazníky)**
+**Provozovatel platformy (jednou, jako vzor pro všechny zákazníky)**
 
-1. Advokát Nexum Care projde licenční smlouvu a smlouvu o zpracování (kontrolní seznam níže a bloky „K ověření právníkem“) a Nexum Care udělá rozhodnutí v tabulce „Rozhodnutí Nexum Care“.
-2. Nexum Care sladí lhůty v licenční smlouvě (článek 11 a 18) s technickým chováním Platformy (tabulka „Licence – smlouva a technika“).
+1. Advokát provozovatele platformy projde licenční smlouvu a smlouvu o zpracování (kontrolní seznam níže a bloky „K ověření právníkem“) a provozovatel platformy udělá rozhodnutí v tabulce „Rozhodnutí provozovatele platformy“.
+2. Provozovatel platformy sladí lhůty v licenční smlouvě (článek 11 a 18) s technickým chováním Platformy (tabulka „Licence – smlouva a technika“).
 3. Pro každého zákazníka se vyplní Příloha 1 licenční smlouvy (tarif, ceny) a Příloha 2 smlouvy o zpracování (kontakty) – postup v [`../business/onboarding-zakaznika.md`](../business/onboarding-zakaznika.md).
 
 **Každá provozovna (pro své klienty)**
@@ -69,8 +69,8 @@ Interní podklady pro majitele Nexum Care (nejsou právní texty) jsou ve složc
 1. **Provozovna doplní údaje** (seznam níže) a vybere varianty – Z / N podle druhu služeb, A / B v jednotlivých bodech, vypustí nepoužívané moduly.
 2. **Provozovna porovná čísla s nastavením aplikace** (tabulka „Nastavitelné hodnoty“). Každé číslo v hranatých závorkách musí odpovídat skutečnému nastavení. Když provozovna později nastavení změní, musí změnit i podmínky (nová verze s datem účinnosti).
 3. **Advokát provozovny projde kontrolní seznam** a bloky „K ověření právníkem“.
-4. **Nexum Care upraví systém** podle části „Úpravy systému“. Co se nestihne před spuštěním, se musí z dokumentů vypustit nebo popsat tak, jak systém skutečně funguje.
-5. Před zveřejněním **odstranit** všechny bloky „K ověření právníkem“, „Pro Provozovnu“ a „Pro Nexum Care“, smazat nevybrané varianty, doplnit verzi a datum účinnosti a **archivovat** každou zveřejněnou verzi.
+4. **Provozovatel platformy upraví systém** podle části „Úpravy systému“. Co se nestihne před spuštěním, se musí z dokumentů vypustit nebo popsat tak, jak systém skutečně funguje.
+5. Před zveřejněním **odstranit** všechny bloky „K ověření právníkem“, „Pro Provozovnu“ a „Pro provozovatele platformy“, smazat nevybrané varianty, doplnit verzi a datum účinnosti a **archivovat** každou zveřejněnou verzi.
 
 ## Údaje, které doplní provozovna
 
@@ -89,19 +89,20 @@ Interní podklady pro majitele Nexum Care (nejsou právní texty) jsou ve složc
 | doby uchování v [ ] | zvolit a odůvodnit (zasady-ochrany-osobnich-udaju.md, část 4) |
 | [ADRESA PODLE AKTUÁLNÍHO WEBU ČOI] | aktuální poštovní adresu oddělení ADR (zdroje se rozcházejí) |
 
-## Údaje, které doplní Nexum Care
+## Údaje, které doplní provozovatel platformy
 
 | Zástupný text | Co doplnit |
 |---|---|
 | [NÁZEV PLATFORMY], [DOMÉNA PLATFORMY] | obchodní název platformy a doména pro adresy `/<označení>` |
-| vložka v OR, [JMÉNO] jednatele, [E-MAIL NEXUM CARE], [TELEFON NEXUM CARE], [ČÍSLO ÚČTU NEXUM CARE] | údaje Nexum Care do smluv |
-| [WEB NEXUM CARE] | kde je informace o zpracování údajů kontaktních osob zákazníků (Nexum Care jako správce) |
+| [OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY], [IČO PROVOZOVATELE PLATFORMY], [SÍDLO PROVOZOVATELE PLATFORMY] | kdo platformu vlastní a provozuje – smluvní strana licenční smlouvy a smlouvy o zpracování, zpracovatel ve vzorech pro provozovny (obchodní podmínky čl. 1.4, informace o zpracování část 2); zatím nejsou známé, doplní je vlastník platformy |
+| DIČ (je-li plátcem DPH), údaj o zápisu v rejstříku, [JMÉNO, FUNKCE] podepisující osoby, [E-MAIL PROVOZOVATELE PLATFORMY], [TELEFON PROVOZOVATELE PLATFORMY], [ČÍSLO ÚČTU PROVOZOVATELE PLATFORMY] | údaje provozovatele platformy do smluv |
+| [WEB PROVOZOVATELE PLATFORMY] | kde je informace o zpracování údajů kontaktních osob zákazníků (provozovatel platformy jako správce) |
 | [ADRESA DOKUMENTACE] | veřejný popis exportovaných dat, formátů a postupu přechodu (Data Act; licenční smlouva čl. 18.1) |
 | [E-MAIL PODPORY], [TELEFON PODPORY] | kanály podpory (Příloha 3) |
 | ceny v Příloze 1 | podle [`../business/cenik-a-licence.md`](../business/cenik-a-licence.md) |
 | [NOTÁŘ / ADVOKÁT / SPECIALIZOVANÝ SCHOVATEL] | jen při úschově zdrojového kódu (čl. 19.5) |
 
-## Rozhodnutí Nexum Care – licenční model
+## Rozhodnutí provozovatele platformy – licenční model
 
 | Rozhodnutí | Kde | Doporučení návrhu |
 |---|---|---|
@@ -110,8 +111,8 @@ Interní podklady pro majitele Nexum Care (nejsou právní texty) jsou ve složc
 | Vrácení poměrné části licenčního poplatku při ukončení Platformy do 5 let | čl. 19.4 | ano – bez něj je doživotní nabídka málo důvěryhodná |
 | Úschova zdrojového kódu / licence k samostatnému provozu | čl. 19.5 | jako placená volba; levnější alternativa písm. e) |
 | Limit odpovědnosti | čl. 15.3–15.4 | poplatky za 12 měsíců; vyšší limit pro porušení ochrany osobních údajů – rozhodne advokát |
-| Cílová dostupnost a doby reakce | čl. 12, Příloha 3 | 99,5 % měsíčně, reakce do 2 hodin v pracovní době u kritických chyb – jen pokud to Nexum Care zvládne bez pohotovosti 24/7 |
-| Výpovědní doby | čl. 17 | zákazník 1 měsíc (Data Act: nejvýše 2 měsíce), Nexum Care 3 měsíce; ukončení Platformy 6 (A) / 12 (B) měsíců předem |
+| Cílová dostupnost a doby reakce | čl. 12, Příloha 3 | 99,5 % měsíčně, reakce do 2 hodin v pracovní době u kritických chyb – jen pokud to provozovatel platformy zvládne bez pohotovosti 24/7 |
+| Výpovědní doby | čl. 17 | zákazník 1 měsíc (Data Act: nejvýše 2 měsíce), provozovatel platformy 3 měsíce; ukončení Platformy 6 (A) / 12 (B) měsíců předem |
 | Zkušební období ve smlouvě s automatickým přechodem | čl. 7 | jen pro zájemce, kteří zkoušejí na skutečných datech; jinak zkouška bez smlouvy na ukázkových datech |
 | Co smějí klienti v režimu jen pro čtení | čl. 11.4 písm. c) | zrušit existující rezervaci; připomínky a potvrzení dál odcházejí |
 | Exportní lhůta a výmaz | čl. 18.5–18.6 | 60 dní, výmaz do 30 dní, zálohy do 30 dní |
@@ -227,7 +228,7 @@ Zjištěno při porovnání návrhů s kódem (commit 6d3d6d6). Seřazeno podle 
 18. **Licence a omezení služby** podle článku 11 licenční smlouvy: upozornění majiteli v ochranné lhůtě; přesně definovat, co blokuje režim jen pro čtení (doporučení: klienti mohou zrušit existující rezervaci a připomínky i potvrzení dál odcházejí – jinak provozovna poruší své VOP); co vidí klient při pozastavení (neutrální text s kontaktem na provozovnu, bez důvodu); Platnost licence s datem i u plánu `lifetime`; export v režimu jen pro čtení i při pozastavení.
 19. **Úplný export provozovny** pro přechod k jinému poskytovateli (Data Act; licenční smlouva čl. 18): JSON a CSV všech dat provozovny s popisem struktury, dostupný i v režimu jen pro čtení a v exportní lhůtě po skončení smlouvy. Dnes existuje export po klientech (karta klienta) a přehledy (např. CSV vstupů).
 20. **Více provozoven na jednom nasazení:** `POST /api/admin/bootstrap` zakládá jen první provozovnu (další volání vrátí 409), registrace klienta se váže k výchozí provozovně, `FIO_TOKEN` a `MAIL_FROM` jsou společné proměnné serveru. Do vyřešení potřebuje každý zákazník samostatné nasazení (dopad na náklady – `../business/cenik-a-licence.md`).
-21. **Právní texty provozovny** (`settings.legal`) zobrazit klientům na adrese provozovny se stejnou kontrolou konceptu jako `app/scripts/build-legal.mjs`. Kontrola dnes hledá „PRACOVNÍ NÁVRH“, „K ověření právníkem“, „Pro kliniku:“ a zástupné texty psané velkými písmeny – doplnit „Pro Provozovnu:“, „Pro Nexum Care:“ a značky variant s malými písmeny. Značky [VARIANTA Z], [VARIANTA N] a [MODUL …] kontrola zachytí už dnes.
+21. **Právní texty provozovny** (`settings.legal`) zobrazit klientům na adrese provozovny se stejnou kontrolou konceptu jako `app/scripts/build-legal.mjs`. Kontrola dnes hledá „PRACOVNÍ NÁVRH“, „K ověření právníkem“, „Pro kliniku:“ a zástupné texty psané velkými písmeny – doplnit „Pro Provozovnu:“, „Pro provozovatele platformy:“ a značky variant s malými písmeny. Značky [VARIANTA Z], [VARIANTA N] a [MODUL …] kontrola zachytí už dnes.
 22. **Šablony oborů** (`presets.ts`) mají zatím stejný katalog jako fyzioterapie (kromě prázdné provozovny) a `bootstrap` šablonu nepoužívá. Po doplnění šablon nastavit `withdrawalAllowed = false` jen u permanentek na zdravotní služby.
 23. **Odstoupení u permanentek:** `withdrawalInfo` počítá jako vyčerpané i propadlé vstupy (pozdní zrušení, nedostavení) – podle posouzení advokáta (VOP čl. 14, § 1834 OZ) případně změnit.
 24. **Přihlašovací účet klienta u více provozoven** – ověřit, jak se jeden e-mail propojuje s kartami u různých provozoven (`client_accounts`), a popsat to v informaci o zpracování (část 2).
@@ -239,14 +240,14 @@ Zjištěno při porovnání návrhů s kódem (commit 6d3d6d6). Seřazeno podle 
 | 18. Licence a omezení | **Hotovo:** upozornění majiteli 14 dní před koncem a v 14denní ochranné lhůtě; potom jen čtení – nové rezervace a změny ne, klient ale smí zrušit rezervaci, odvolat souhlas a odstoupit od smlouvy a automatické zprávy (potvrzení zrušení, připomínky) dál odcházejí. Při pozastavení vidí klient neutrální text „Online rezervace jsou dočasně nedostupné. Kontaktujte prosím provozovnu.“, tým se nepřihlásí, **majitel data dál prohlíží a exportuje**. U plánu `lifetime` se zadává datum konce zaplaceného provozu a podpory (konzole: „Provoz a podpora zaplaceny do“, výchozí +1 rok); bez data je provoz neomezený (např. vlastní hosting). |
 | 19. Úplný export | **Hotovo:** Nastavení → Export dat (jen majitel) – všechna data provozovny v JSON s popisem struktury a CSV klientů, rezervací, plateb, permanentek a kreditu. Funguje i v režimu jen pro čtení a při pozastavení / ukončení (do výmazu). Veřejný popis formátu pro čl. 18.1 lze převzít z pole `popis` v exportu. |
 | 20. Více provozoven | **Hotovo:** jedna instalace, provozovny zakládá vlastník platformy v konzoli `/platforma`; data, přístupy a klienti oddělené; token Fio každé provozovny šifrovaně v databázi; e-maily z jedné adresy platformy se jménem provozovny jako odesílatele a odpovědí na e-mail provozovny. SMS se nepoužívají (s klienty jen e-mailem), odesílatel SMS (`SMS_SENDER`) se nenastavuje. Viz `../PLATFORM.md`. |
-| 21. Právní texty provozovny | **Hotovo:** Nastavení → Právní texty; klienti je vidí při registraci, přihlášení a v účtu. Uložit nejde text s poznámkami konceptu („PRACOVNÍ NÁVRH“, „K ověření právníkem“, „Pro kliniku:“, „Pro Provozovnu:“, „Pro Nexum Care:“) ani s nevyplněnými údaji ([VARIANTA …], [MODUL …], [NÁZEV …]); odkazy jako [ÚOOÚ](https://uoou.gov.cz) nevadí. Dokud provozovna text nemá, zobrazí se obecná stránka platformy. |
+| 21. Právní texty provozovny | **Hotovo:** Nastavení → Právní texty; klienti je vidí při registraci, přihlášení a v účtu. Uložit nejde text s poznámkami konceptu („PRACOVNÍ NÁVRH“, „K ověření právníkem“, „Pro kliniku:“, „Pro Provozovnu:“, „Pro provozovatele platformy:“ i dřívější „Pro Nexum Care:“) ani s nevyplněnými údaji ([VARIANTA …], [MODUL …], [NÁZEV …]); odkazy jako [ÚOOÚ](https://uoou.gov.cz) nevadí. Dokud provozovna text nemá, zobrazí se obecná stránka platformy. |
 | 22. Šablony oborů | **Hotovo:** fyzio, masáže, fitness, kosmetika a prázdná provozovna – služby, ceník, permanentky, skupinové lekce, storno podmínky, názvosloví a moduly; konzole je používá při zakládání provozovny. Odstoupení je vypnuté jen u permanentek na fyzioterapii (zdravotní služby, § 1840 OZ); u masáží a kosmetiky ho posoudit s advokátem. |
 | 23. Odstoupení u permanentek | Otevřené – rozhodnutí advokáta. |
-| 24. Účet klienta u více provozoven | **Technický stav:** přihlašovací účet (e-mail) je jeden pro celou platformu, ale karta klienta, souhlasy a historie jsou u každé provozovny zvlášť; u další provozovny se klient registruje znovu (nová karta) a provozovny o sobě navzájem nic nevidí. Účet se s kartou propojí jen tehdy, když provozovna klienta s tímto ověřeným e-mailem už vede. K posouzení: kdo je správcem samotného přihlašovacího účtu (pravděpodobně Nexum Care jako provozovatel platformy) a jak to uvést v informaci o zpracování (část 2). |
+| 24. Účet klienta u více provozoven | **Technický stav:** přihlašovací účet (e-mail) je jeden pro celou platformu, ale karta klienta, souhlasy a historie jsou u každé provozovny zvlášť; u další provozovny se klient registruje znovu (nová karta) a provozovny o sobě navzájem nic nevidí. Účet se s kartou propojí jen tehdy, když provozovna klienta s tímto ověřeným e-mailem už vede. K posouzení: kdo je správcem samotného přihlašovacího účtu (pravděpodobně provozovatel platformy) a jak to uvést v informaci o zpracování (část 2). |
 
 ## Kontrolní seznam pro advokáta
 
-**Licenční smlouva (B2B, Nexum Care ↔ zákazník)**
+**Licenční smlouva (B2B, provozovatel platformy ↔ zákazník)**
 
 - [ ] Kvalifikace smíšené smlouvy (§ 2358 a násl. OZ – licence; § 1746 odst. 2 OZ – služby; § 2586 a násl. OZ – úpravy na zakázku) a rozsah licence k webové aplikaci (§ 65 a 66 autorského zákona).
 - [ ] Doživotní licence: doba trvání a vyloučení výpovědi licence podle § 2370 OZ (licence na dobu neurčitou vypověditelná s roční výpovědní dobou; dispozitivní), označení „doživotní“, vazba na placený provoz (§ 1753 OZ – překvapivá ujednání), převod při prodeji závodu a při smrti podnikatele.
@@ -306,9 +307,9 @@ Zjištěno při porovnání návrhů s kódem (commit 6d3d6d6). Seřazeno podle 
 
 ## Mimo rozsah těchto návrhů
 
-- **DPH a doklady:** osvobození zdravotních služeb (§ 58 zákona o DPH), sazby u masáží, tréninků a kosmetiky, DPH ze storno poplatků; u Nexum Care okamžik uskutečnění plnění u předplatného a doživotní licence a přeshraniční zákazníci – pro daňového poradce (orientační poznámky v `../business/cenik-a-licence.md`, část 10).
+- **DPH a doklady:** osvobození zdravotních služeb (§ 58 zákona o DPH), sazby u masáží, tréninků a kosmetiky, DPH ze storno poplatků; u provozovatele platformy okamžik uskutečnění plnění u předplatného a doživotní licence a přeshraniční zákazníci – pro daňového poradce (orientační poznámky v `../business/cenik-a-licence.md`, část 10).
 - **Evidence tržeb:** zákon č. 180/2026 Sb. (EET 2.0) od 1. 1. 2027 se týká plateb na recepci provozoven včetně karty a QR kódu; online platby předem a převody mimo něj. Řeší pokladna a daňový poradce.
-- Informace o zpracování osobních údajů kontaktních osob zákazníků, kterou vydává Nexum Care jako správce (licenční smlouva čl. 13.5), a obchodní podmínky webu Nexum Care.
+- Informace o zpracování osobních údajů kontaktních osob zákazníků, kterou vydává provozovatel platformy jako správce (licenční smlouva čl. 13.5), a obchodní podmínky webu provozovatele platformy.
 - Smlouva o úschově zdrojového kódu se schovatelem (licenční smlouva čl. 19.5 písm. d)).
 - Vnitřní řád provozoven, pracovněprávní dokumenty.
 

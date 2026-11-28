@@ -1,13 +1,13 @@
 # Informace o zpracování osobních údajů
 
 > **PRACOVNÍ NÁVRH K PRÁVNÍ KONTROLE – NEZVEŘEJŇOVAT BEZ POSOUZENÍ ADVOKÁTEM.**
-> Vzor připravil provozovatel platformy [NÁZEV PLATFORMY] (Nexum Care s.r.o.) jako podklad pro provozovny, které platformu používají. Nejde o právní radu. Správcem osobních údajů Klientů je provozovna; informace vydává svým jménem a odpovídá za ně.
+> Vzor připravil provozovatel platformy [NÁZEV PLATFORMY] jako podklad pro provozovny, které platformu používají. Nejde o právní radu. Správcem osobních údajů Klientů je provozovna; informace vydává svým jménem a odpovídá za ně.
 > Stav právních předpisů a podmínek poskytovatelů ověřován k 13. 11. 2026; úpravy pro platformní model 15. 11. 2026.
 >
 > - Údaje v [hranatých závorkách] doplní nebo potvrdí provozovna – zejména doby uchování.
 > - **[VARIANTA Z]** – text pro provozovnu, která poskytuje **zdravotní služby** (např. fyzioterapii jako poskytovatel zdravotních služeb). **[VARIANTA N]** – text pro **nezdravotní služby** (masáže, wellness, fitness, kosmetika). Provozovna s oběma druhy služeb ponechá oba texty.
 > - [VARIANTA …] bez písmene znamená, že provozovna vybere jednu možnost podle toho, jak skutečně funguje.
-> - Bloky „K ověření právníkem“, „Pro Provozovnu“ a „Pro Nexum Care“ jsou poznámky k návrhu. Před zveřejněním je odstraňte.
+> - Bloky „K ověření právníkem“, „Pro Provozovnu“ a „Pro provozovatele platformy“ jsou poznámky k návrhu. Před zveřejněním je odstraňte.
 
 Verze [VERZE] · platné od [DATUM ÚČINNOSTI]
 
@@ -25,11 +25,11 @@ Dotazy a žádosti týkající se osobních údajů posílejte na [E-MAIL] nebo 
 
 ## 2. Kdo pro nás údaje zpracovává (zpracovatel)
 
-Rezervační systém (webovou aplikaci a klientský portál, dále „Platforma“, v textu též „systém“ nebo „aplikace“) pro nás provozuje **Nexum Care s.r.o.**, IČO 29616484, DIČ CZ29616484, se sídlem Plzeňská 3352/156, Smíchov, 150 00 Praha. Nexum Care zpracovává osobní údaje jen podle našich pokynů na základě smlouvy o zpracování osobních údajů (čl. 28 GDPR) a nepoužívá je pro své vlastní účely. Platformu poskytuje i dalším provozovnám; vaše údaje jsou od jejich údajů odděleny a jiné provozovny k nim nemají přístup. Poskytovatele, které Nexum Care pro provoz Platformy využívá, uvádíme v části 7.
+Rezervační systém (webovou aplikaci a klientský portál, dále „Platforma“, v textu též „systém“ nebo „aplikace“) pro nás provozuje **[OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY]**, IČO [IČO PROVOZOVATELE PLATFORMY], se sídlem [SÍDLO PROVOZOVATELE PLATFORMY] (provozovatel Platformy). Provozovatel Platformy zpracovává osobní údaje jen podle našich pokynů na základě smlouvy o zpracování osobních údajů (čl. 28 GDPR) a nepoužívá je pro své vlastní účely. Platformu poskytuje i dalším provozovnám; vaše údaje jsou od jejich údajů odděleny a jiné provozovny k nim nemají přístup. Poskytovatele, které provozovatel Platformy k jejímu provozu využívá, uvádíme v části 7.
 
 [Pokud jste klientem i jiné provozovny, která používá stejnou Platformu, má tato provozovna vaše údaje jen tehdy, když jste se zaregistrovali i u ní. Údaje si provozovny navzájem nepředávají.]
 
-> **Pro Nexum Care:** Ověřit technické řešení přihlašování: jeden přihlašovací účet (e-mail) může být v Supabase Auth propojen s kartami klienta u více provozoven (`client_accounts` po provozovnách). Větu v hranaté závorce ponechat jen tehdy, pokud to tak skutečně funguje a provozovny nevidí, že je Klient registrován i jinde.
+> **Pro provozovatele platformy:** Ověřit technické řešení přihlašování: jeden přihlašovací účet (e-mail) může být v Supabase Auth propojen s kartami klienta u více provozoven (`client_accounts` po provozovnách). Větu v hranaté závorce ponechat jen tehdy, pokud to tak skutečně funguje a provozovny nevidí, že je Klient registrován i jinde.
 
 ## 3. Jaké údaje zpracováváme
 
@@ -103,10 +103,10 @@ Do rezervačního systému neukládáme rodné číslo, údaje o zdravotní poji
 
 | Kdo | Co pro nás dělá | Kde jsou údaje uloženy | Přístup mimo EU a záruky |
 |---|---|---|---|
-| Nexum Care s.r.o., Česká republika – provozovatel Platformy | provoz, správa a podpora rezervačního systému | v EU (viz níže) | – |
-| Supabase (Supabase Pte. Ltd., Singapur; technická podpora Supabase, Inc., USA) – další zpracovatel Nexum Care | databáze, přihlašování do účtu, zálohy | EU – datové centrum ve Frankfurtu nad Mohanem (Německo) | vzdálený přístup podpory a provozu, technická a provozní data; standardní smluvní doložky |
-| Cloudflare, Inc., USA – další zpracovatel Nexum Care | hosting webové aplikace a doručování obsahu; zpracovává IP adresu a technické údaje o požadavku (aplikace sama osobní údaje neobsahuje) | globální síť datových center, včetně USA | EU–US Data Privacy Framework a standardní smluvní doložky |
-| Brevo SAS, Francie – další zpracovatel Nexum Care | odesílání e-mailů | EU | případně u dalších zpracovatelů Brevo; standardní smluvní doložky, popř. EU–US Data Privacy Framework |
+| [OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY] – provozovatel Platformy (viz část 2) | provoz, správa a podpora rezervačního systému | v EU (viz níže) | – |
+| Supabase (Supabase Pte. Ltd., Singapur; technická podpora Supabase, Inc., USA) – další zpracovatel provozovatele Platformy | databáze, přihlašování do účtu, zálohy | EU – datové centrum ve Frankfurtu nad Mohanem (Německo) | vzdálený přístup podpory a provozu, technická a provozní data; standardní smluvní doložky |
+| Cloudflare, Inc., USA – další zpracovatel provozovatele Platformy | hosting webové aplikace a doručování obsahu; zpracovává IP adresu a technické údaje o požadavku (aplikace sama osobní údaje neobsahuje) | globální síť datových center, včetně USA | EU–US Data Privacy Framework a standardní smluvní doložky |
+| Brevo SAS, Francie – další zpracovatel provozovatele Platformy | odesílání e-mailů | EU | případně u dalších zpracovatelů Brevo; standardní smluvní doložky, popř. EU–US Data Privacy Framework |
 
 **Samostatní správci**, kterým údaje předáváme nebo od kterých je získáváme:
 
@@ -168,7 +168,7 @@ Aplikace **nepoužívá analytické, reklamní ani jiné sledovací cookies** a 
 
 K takovému ukládání podle § 89 odst. 3 zákona č. 127/2005 Sb., o elektronických komunikacích, není potřeba souhlas, proto aplikace nezobrazuje lištu se souhlasem s cookies. Ukládání můžete omezit v nastavení prohlížeče; bez údajů o přihlášení ale aplikace nebude fungovat. Kdybychom v budoucnu chtěli použít analytické nebo marketingové nástroje, nejprve vás požádáme o souhlas a tuto informaci upravíme.
 
-> **K ověření právníkem a Nexum Care:** Před zveřejněním ověřit v ostrém nasazení skutečný seznam cookies a položek místního úložiště (přihlášení Supabase, případné bezpečnostní cookies Cloudflare, předvolby aplikace) a že web nenačítá žádné skripty třetích stran (písma, analytika, mapy, vložená videa). Platí to i pro webové stránky provozovny, na kterých je rezervace vložena nebo odkázána – ty tento dokument nepokrývá.
+> **K ověření právníkem a provozovatelem platformy:** Před zveřejněním ověřit v ostrém nasazení skutečný seznam cookies a položek místního úložiště (přihlášení Supabase, případné bezpečnostní cookies Cloudflare, předvolby aplikace) a že web nenačítá žádné skripty třetích stran (písma, analytika, mapy, vložená videa). Platí to i pro webové stránky provozovny, na kterých je rezervace vložena nebo odkázána – ty tento dokument nepokrývá.
 
 ## 13. Děti
 

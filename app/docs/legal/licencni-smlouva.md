@@ -3,14 +3,14 @@
 uzavřená podle § 1746 odst. 2 a § 2358 a násl. zákona č. 89/2012 Sb., občanský zákoník, ve znění pozdějších předpisů („OZ“)
 
 > **PRACOVNÍ NÁVRH K PRÁVNÍ KONTROLE – NEPODEPISOVAT BEZ POSOUZENÍ ADVOKÁTEM.**
-> Návrh připravil Nexum Care s.r.o. jako vzor smlouvy se zákazníky platformy – provozovnami služeb z různých oborů (fyzioterapie, masáže a wellness, fitness, kosmetika…). Nejde o právní radu.
+> Návrh připravil provozovatel platformy jako vzor smlouvy se zákazníky platformy – provozovnami služeb z různých oborů (fyzioterapie, masáže a wellness, fitness, kosmetika…). Nejde o právní radu.
 > Stav právních předpisů ověřován k 15. 11. 2026, a to jen z výňatků konsolidovaných znění, komentářů a vyhledávání. Plné znění zákonů (zakonyprolidi.cz, e-sbirka.cz) ani EUR-Lex nebylo z tohoto prostředí dostupné, proto je potřeba citovaná ustanovení zkontrolovat v aktuálním znění (viz Zdroje).
 >
 > - Údaje v [hranatých závorkách] doplní smluvní strany. Čísla v hranatých závorkách jsou navržené hodnoty, o kterých lze jednat.
 > - **[VARIANTA A]** = předplatné (měsíční nebo roční platba). **[VARIANTA B]** = doživotní licence s jednorázovým poplatkem; u ní vyberte ještě **[VARIANTA B1]** (provoz a podpora za roční poplatek od druhého roku) nebo **[VARIANTA B2]** (provoz a podpora zahrnuty na [N] let). Texty nevybraných variant smažte.
 > - [VOLITELNÉ: …] označuje ustanovení, které lze vypustit nebo upravit.
 > - Lhůty v článcích 11 a 18 (ochranná lhůta, režim jen pro čtení, pozastavení, export a výmaz dat) musí odpovídat skutečnému chování Platformy.
-> - Bloky „K ověření právníkem“ a „Pro Nexum Care“ jsou poznámky k návrhu. Před podpisem je odstraňte, stejně jako přehled variant níže.
+> - Bloky „K ověření právníkem“ a „Pro provozovatele platformy“ jsou poznámky k návrhu. Před podpisem je odstraňte, stejně jako přehled variant níže.
 
 Číslo smlouvy: [ČÍSLO SMLOUVY]
 
@@ -27,12 +27,12 @@ uzavřená podle § 1746 odst. 2 a § 2358 a násl. zákona č. 89/2012 Sb., ob�
 
 ## Smluvní strany
 
-**Nexum Care s.r.o.**\
-IČO 29616484, DIČ CZ29616484, se sídlem Plzeňská 3352/156, Smíchov, 150 00 Praha,\
-zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka [DOPLNIT],\
-zastoupená [JMÉNO], jednatelem,\
-bankovní spojení [ČÍSLO ÚČTU NEXUM CARE],\
-e-mail [E-MAIL NEXUM CARE], telefon [TELEFON NEXUM CARE]\
+**[OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY]**\
+IČO [IČO PROVOZOVATELE PLATFORMY], DIČ [DIČ – je-li Poskytovatel plátcem DPH], se sídlem [SÍDLO PROVOZOVATELE PLATFORMY],\
+zapsaná [v obchodním rejstříku vedeném … / v živnostenském rejstříku],\
+zastoupená [JMÉNO, FUNKCE],\
+bankovní spojení [ČÍSLO ÚČTU PROVOZOVATELE PLATFORMY],\
+e-mail [E-MAIL PROVOZOVATELE PLATFORMY], telefon [TELEFON PROVOZOVATELE PLATFORMY]\
 (dále jen „**Poskytovatel**“)
 
 a
@@ -46,7 +46,7 @@ e-mail pro fakturaci [E-MAIL PRO FAKTURACI], kontaktní e-mail [E-MAIL], telefon
 
 (Poskytovatel a Zákazník společně dále jen „smluvní strany“, jednotlivě „smluvní strana“)
 
-> **Pro Nexum Care:** Před podpisem ověřte v obchodním nebo živnostenském rejstříku, kdo za Zákazníka smí jednat (jednatel, prokurista, plná moc).
+> **Pro provozovatele platformy:** Před podpisem ověřte v obchodním nebo živnostenském rejstříku, kdo za Zákazníka smí jednat (jednatel, prokurista, plná moc).
 
 ## Preambule
 
@@ -194,7 +194,7 @@ a oznámí to Zákazníkovi v textové podobě nejméně [30] dní předem, je-l
 
 > **K ověření právníkem:** párování plateb přes rozhraní banky – zda nejde o službu informování o platebním účtu podle zákona č. 370/2017 Sb., o platebním styku (viz Smlouva o zpracování, poznámka k článku 7).
 
-> **Pro Nexum Care:** Token k bance a odesílatel e-mailů jsou dnes jedna společná tajná proměnná serveru (`FIO_TOKEN`, `MAIL_FROM` – `app/docs/DEPLOY.md`). Dokud je Platforma neumí ukládat zvlášť pro každou Provozovnu, potřebuje zákazník s vlastním tokenem nebo odesílatelem vlastní nasazení.
+> **Pro provozovatele platformy:** Token k bance a odesílatel e-mailů jsou dnes jedna společná tajná proměnná serveru (`FIO_TOKEN`, `MAIL_FROM` – `app/docs/DEPLOY.md`). Dokud je Platforma neumí ukládat zvlášť pro každou Provozovnu, potřebuje zákazník s vlastním tokenem nebo odesílatelem vlastní nasazení.
 
 ## Článek 6 – Zřízení, onboarding a Úpravy na zakázku
 
@@ -220,7 +220,7 @@ a oznámí to Zákazníkovi v textové podobě nejméně [30] dní předem, je-l
 
 7.4 Nejpozději [7] dní před koncem Zkušebního období Poskytovatel Zákazníkovi připomene, kdy končí. Neoznámí-li Zákazník do konce Zkušebního období v textové podobě, že ve Smlouvě nechce pokračovat, pokračuje Smlouva ve zvoleném Tarifu a Poskytovatel vystaví první fakturu. Oznámí-li to, Smlouva koncem Zkušebního období skončí; Platforma přejde na [14] dní do Režimu jen pro čtení, během nichž si Zákazník může data exportovat, a poté Poskytovatel data vymaže.
 
-> **Pro Nexum Care:** Zkušebnímu období odpovídá v Platformě plán `trial` s Platností licence do konce zkoušky. Ověřit, že ochranná lhůta a režim jen pro čtení po konci zkoušky běží stejně jako u placeného plánu.
+> **Pro provozovatele platformy:** Zkušebnímu období odpovídá v Platformě plán `trial` s Platností licence do konce zkoušky. Ověřit, že ochranná lhůta a režim jen pro čtení po konci zkoušky běží stejně jako u placeného plánu.
 
 > **K ověření právníkem:** automatický přechod ze zkoušky na placený Tarif u podnikatelů (§ 1753 OZ – překvapivé ujednání; zřetelné upozornění v nabídce a připomínka před koncem zkoušky).
 
@@ -286,7 +286,7 @@ d) Rozšíření Tarifu (další Provozovna, Pracovníci, moduly) se účtuje [j
 
 9.8 [VOLITELNÉ: Zákazník není oprávněn jednostranně započíst své pohledávky proti pohledávkám Poskytovatele ze Smlouvy.]
 
-> **Pro Nexum Care:** Sazbu DPH, okamžik uskutečnění zdanitelného plnění u předplatného a u jednorázového poplatku (licence × předplacený provoz) a účetní zachycení (časové rozlišení) ověří daňový poradce – viz `app/docs/business/cenik-a-licence.md`.
+> **Pro provozovatele platformy:** Sazbu DPH, okamžik uskutečnění zdanitelného plnění u předplatného a u jednorázového poplatku (licence × předplacený provoz) a účetní zachycení (časové rozlišení) ověří daňový poradce – viz `app/docs/business/cenik-a-licence.md`.
 
 ## Článek 10 – Změny ceny a podmínek
 
@@ -340,7 +340,7 @@ Poskytovatel Zákazníka o pozastavení a jeho důvodu bez zbytečného odkladu 
 
 11.10 Trvá-li prodlení Zákazníka s úhradou déle než [60] dní od uplynutí Platnosti licence, jde o podstatné porušení Smlouvy a Poskytovatel může od Smlouvy odstoupit (článek 17.5). [VARIANTA B: U doživotní Licence může Poskytovatel místo odstoupení ukončit jen Služby; Licence trvá a Zákazník může Služby obnovit podle článku 3.5 písm. d), dokud nebyl Obsah Zákazníka vymazán podle článku 18.]
 
-> **Pro Nexum Care:** Text musí přesně odpovídat technickému chování Platformy: plán (`trial` / `monthly` / `yearly` / `lifetime`), Platnost licence, ochranná lhůta 14 dní s upozorněním, režim jen pro čtení (co přesně je blokováno – nové rezervace v administraci i v portálu? změny a zrušení existujících rezervací? automatické zprávy? nákup permanentek a dobití kreditu?), pozastavení (co vidí klient na adrese provozovny) a export v obou stavech. Doporučení: v režimu jen pro čtení nechat klientům možnost **zrušit** existující rezervaci a dál odesílat potvrzení zrušení a připomínky – jinak se provozovna dostane do rozporu se svými obchodními podmínkami (zrušení „v aplikaci nepřetržitě“, připomínky). U plánu `lifetime` musí mít Platnost licence datum (konec zaplaceného nebo zahrnutého provozu), jinak se omezení při neplacení Poplatku za provoz neuplatní.
+> **Pro provozovatele platformy:** Text musí přesně odpovídat technickému chování Platformy: plán (`trial` / `monthly` / `yearly` / `lifetime`), Platnost licence, ochranná lhůta 14 dní s upozorněním, režim jen pro čtení (co přesně je blokováno – nové rezervace v administraci i v portálu? změny a zrušení existujících rezervací? automatické zprávy? nákup permanentek a dobití kreditu?), pozastavení (co vidí klient na adrese provozovny) a export v obou stavech. Doporučení: v režimu jen pro čtení nechat klientům možnost **zrušit** existující rezervaci a dál odesílat potvrzení zrušení a připomínky – jinak se provozovna dostane do rozporu se svými obchodními podmínkami (zrušení „v aplikaci nepřetržitě“, připomínky). U plánu `lifetime` musí mít Platnost licence datum (konec zaplaceného nebo zahrnutého provozu), jinak se omezení při neplacení Poplatku za provoz neuplatní.
 
 > **K ověření právníkem:** přiměřenost omezení a pozastavení služby pro neplacení jako smluvně ujednaného práva odepřít plnění; dopad na Klienty jako třetí osoby; zda je správné export osobních údajů při prodlení nezadržovat (návrh to vylučuje – čl. 28 odst. 3 písm. g) GDPR a nařízení (EU) 2023/2854, kapitola VI).
 
@@ -364,7 +364,7 @@ Poskytovatel Zákazníka o pozastavení a jeho důvodu bez zbytečného odkladu 
 
 13.4 Ve vztahu k osobním údajům Klientů a Uživatelů je Zákazník správcem a Poskytovatel jeho zpracovatelem. Podmínky zpracování upravuje Smlouva o zpracování (Příloha 2), která se uzavírá současně se Smlouvou a v otázkách ochrany osobních údajů má přednost.
 
-13.5 Osobní údaje kontaktních osob Zákazníka a údaje o Uživatelích v rozsahu potřebném pro vedení smluvního vztahu, fakturaci, podporu a provozní oznámení zpracovává Poskytovatel jako samostatný správce. Informace o tomto zpracování zveřejňuje na [WEB NEXUM CARE].
+13.5 Osobní údaje kontaktních osob Zákazníka a údaje o Uživatelích v rozsahu potřebném pro vedení smluvního vztahu, fakturaci, podporu a provozní oznámení zpracovává Poskytovatel jako samostatný správce. Informace o tomto zpracování zveřejňuje na [WEB PROVOZOVATELE PLATFORMY].
 
 13.6 Poskytovatel neodpovídá za zabezpečení zařízení, sítí a účtů Zákazníka a Uživatelů (např. vyzrazené heslo nebo cizí přístup k e-mailové schránce, na kterou chodí přihlašovací kódy).
 
@@ -511,7 +511,7 @@ e) [ALTERNATIVA bez úschovy: Při ukončení provozu Platformy podle článku 1
 
 > **K ověření právníkem – úschova kódu:** forma úschovy (notářská, advokátní, specializovaný schovatel) a spouštěcí události; účinnost vydání podkladů a udělení licence po rozhodnutí o úpadku Poskytovatele (zákon č. 182/2006 Sb., insolvenční zákon – riziko neúčinnosti, postavení insolvenčního správce); licence open source komponent; předběžný souhlas s postoupením smlouvy (§ 1895 a násl. OZ).
 
-> **Pro Nexum Care:** Platforma stojí na technologiích, které lze provozovat i samostatně (PostgreSQL, open source Supabase, statický web), takže samostatný provoz je technicky reálný. K úschově přiložte postup nasazení (`app/docs/DEPLOY.md`) a migrace databáze (`supabase/migrations/`).
+> **Pro provozovatele platformy:** Platforma stojí na technologiích, které lze provozovat i samostatně (PostgreSQL, open source Supabase, statický web), takže samostatný provoz je technicky reálný. K úschově přiložte postup nasazení (`app/docs/DEPLOY.md`) a migrace databáze (`supabase/migrations/`).
 
 ## Článek 20 – Oznámení
 
@@ -547,11 +547,11 @@ e) [ALTERNATIVA bez úschovy: Při ukončení provozu Platformy podle článku 1
 
 &nbsp;
 
-V Praze dne [DATUM]
+V [MÍSTO] dne [DATUM]
 
 Za Poskytovatele: ……………………………\
-[JMÉNO], jednatel\
-Nexum Care s.r.o.
+[JMÉNO, FUNKCE]\
+[OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY]
 
 &nbsp;
 
@@ -680,7 +680,7 @@ Denní záloha databáze, uchování nejméně [7] dní v EU, cíl ztráty dat n
 
 Aktuální verze prohlížečů Chrome, Edge, Firefox a Safari (vždy dvě poslední hlavní verze) na počítači, tabletu nebo telefonu; připojení k internetu; e-mailová schránka Uživatele pro přihlašovací kódy.
 
-> **Pro Nexum Care:** Cílovou dostupnost a doby reakce nastavte podle reálných možností (bez pohotovosti 24/7) a podle úrovně služeb dodavatelů v použitých tarifech (Supabase, Cloudflare, Brevo) – ověřit. Monitoring: `GET /api/health` (`app/docs/DEPLOY.md`, část 11).
+> **Pro provozovatele platformy:** Cílovou dostupnost a doby reakce nastavte podle reálných možností (bez pohotovosti 24/7) a podle úrovně služeb dodavatelů v použitých tarifech (Supabase, Cloudflare, Brevo) – ověřit. Monitoring: `GET /api/health` (`app/docs/DEPLOY.md`, část 11).
 
 ## Příloha 4 – Specifikace Úprav na zakázku (vzor)
 

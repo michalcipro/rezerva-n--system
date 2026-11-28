@@ -1,9 +1,9 @@
 # Onboarding nového zákazníka – kontrolní seznam
 
-> **Interní postup Nexum Care s.r.o.** pro zavedení nové provozovny na platformu [NÁZEV PLATFORMY]. Stav k 15. 11. 2026.
+> **Interní postup provozovatele platformy** pro zavedení nové provozovny na platformu [NÁZEV PLATFORMY]. Stav k 15. 11. 2026.
 > Smlouvy: [`../legal/licencni-smlouva.md`](../legal/licencni-smlouva.md), [`../legal/smlouva-o-zpracovani.md`](../legal/smlouva-o-zpracovani.md). Ceny: [`cenik-a-licence.md`](cenik-a-licence.md). Technické kroky v účtech poskytovatelů: [`../DEPLOY.md`](../DEPLOY.md).
 >
-> **NC** = úkol Nexum Care, **Z** = úkol zákazníka (provozovny). Odhad celkového času Nexum Care: 4–8 hodin (základní onboarding), 8–16 hodin (s importem dat a vlastní doménou); počítejte i s čekáním na změny DNS.
+> **PP** = úkol provozovatele platformy, **Z** = úkol zákazníka (provozovny). Odhad celkového času provozovatele platformy: 4–8 hodin (základní onboarding), 8–16 hodin (s importem dat a vlastní doménou); počítejte i s čekáním na změny DNS.
 
 ## Přehled
 
@@ -17,48 +17,48 @@
 
 ## 0. Kvalifikace a nabídka
 
-- [ ] **NC** Obor a druh služeb: **zdravotní** (provozovna je poskytovatelem zdravotních služeb s oprávněním krajského úřadu), **nezdravotní** (živnost – masáže, wellness, fitness, kosmetika), nebo obojí. Určuje variantu Z / N právních textů a nastavení odstoupení u permanentek.
-- [ ] **NC** Počet provozoven a Pracovníků s vlastním rozvrhem, počet lidí na recepci → tarif.
-- [ ] **NC** Moduly: skupinové lekce, permanentky, kredit, kampaně; platby (na místě, QR; platba kartou online se nenabízí); párování plateb Fio. Zprávy klientům jen e-mailem – SMS Platforma neposílá.
-- [ ] **NC** Odkud jsou data: stávající systém (Reservio, Reservanto, Excel…), formát exportu, počet klientů, permanentky a kredity v běhu.
-- [ ] **NC** Adresa: vlastní doména (např. `rezervace.provozovna.cz`), nebo `[DOMÉNA PLATFORMY]/<označení>`.
-- [ ] **NC** Varianta licence: A (měsíčně / ročně), nebo B (B1 / B2); zkouška – cesta A (ukázková data) nebo B (zkušební období ve smlouvě); cílové datum spuštění.
-- [ ] **NC** Nabídka s cenami bez DPH i s DPH (pro neplátce a pro zdravotní služby osvobozené od DPH je DPH náklad) – podle `cenik-a-licence.md`.
+- [ ] **PP** Obor a druh služeb: **zdravotní** (provozovna je poskytovatelem zdravotních služeb s oprávněním krajského úřadu), **nezdravotní** (živnost – masáže, wellness, fitness, kosmetika), nebo obojí. Určuje variantu Z / N právních textů a nastavení odstoupení u permanentek.
+- [ ] **PP** Počet provozoven a Pracovníků s vlastním rozvrhem, počet lidí na recepci → tarif.
+- [ ] **PP** Moduly: skupinové lekce, permanentky, kredit, kampaně; platby (na místě, QR; platba kartou online se nenabízí); párování plateb Fio. Zprávy klientům jen e-mailem – SMS Platforma neposílá.
+- [ ] **PP** Odkud jsou data: stávající systém (Reservio, Reservanto, Excel…), formát exportu, počet klientů, permanentky a kredity v běhu.
+- [ ] **PP** Adresa: vlastní doména (např. `rezervace.provozovna.cz`), nebo `[DOMÉNA PLATFORMY]/<označení>`.
+- [ ] **PP** Varianta licence: A (měsíčně / ročně), nebo B (B1 / B2); zkouška – cesta A (ukázková data) nebo B (zkušební období ve smlouvě); cílové datum spuštění.
+- [ ] **PP** Nabídka s cenami bez DPH i s DPH (pro neplátce a pro zdravotní služby osvobozené od DPH je DPH náklad) – podle `cenik-a-licence.md`.
 
 ## 1. Smlouvy
 
-- [ ] **NC** Licenční smlouva: zvolená varianta, smazané nevybrané varianty a poznámky, vyplněná **Příloha 1** (tarif, provozovny, Pracovníci, moduly, ceny, slevy s datem konce, kontaktní osoby). Příloha 3 (SLA) beze změn, nebo s dohodnutými odchylkami.
-- [ ] **NC + Z** Smlouva o zpracování: varianta Z / N v článku 3.3, **Příloha 2** (oprávněná osoba k pokynům, kontakt pro incidenty, případně pověřenec), aktuální Příloha 1 (další zpracovatelé).
-- [ ] **NC** Ověřit oprávnění k podpisu v obchodním nebo živnostenském rejstříku; u veřejných subjektů registr smluv.
-- [ ] **NC + Z** Podpis obou smluv (elektronicky), archivace podepsaných PDF, zápis do evidence zákazníků (konec dokumentu).
+- [ ] **PP** Licenční smlouva: zvolená varianta, smazané nevybrané varianty a poznámky, vyplněná **Příloha 1** (tarif, provozovny, Pracovníci, moduly, ceny, slevy s datem konce, kontaktní osoby). Příloha 3 (SLA) beze změn, nebo s dohodnutými odchylkami.
+- [ ] **PP + Z** Smlouva o zpracování: varianta Z / N v článku 3.3, **Příloha 2** (oprávněná osoba k pokynům, kontakt pro incidenty, případně pověřenec), aktuální Příloha 1 (další zpracovatelé).
+- [ ] **PP** Ověřit oprávnění k podpisu v obchodním nebo živnostenském rejstříku; u veřejných subjektů registr smluv.
+- [ ] **PP + Z** Podpis obou smluv (elektronicky), archivace podepsaných PDF, zápis do evidence zákazníků (konec dokumentu).
 - [ ] **Bez podepsané smlouvy o zpracování se do Platformy nevkládají skutečná data klientů** – ani ve zkoušce.
 
 ## 2. Faktura
 
-- [ ] **NC** Faktura za onboarding a podle varianty za první období (A) nebo licenční poplatek či jeho první splátku (B). Splatnost 14 dní, variabilní symbol = číslo faktury, DPH.
-- [ ] **NC** Ostrý provoz spustit až po připsání platby za onboarding (článek 6.1 licenční smlouvy).
+- [ ] **PP** Faktura za onboarding a podle varianty za první období (A) nebo licenční poplatek či jeho první splátku (B). Splatnost 14 dní, variabilní symbol = číslo faktury, DPH.
+- [ ] **PP** Ostrý provoz spustit až po připsání platby za onboarding (článek 6.1 licenční smlouvy).
 
 ## 3. Zřízení prostředí v konzoli platformy
 
-- [ ] **NC** Založit provozovnu: název, jak ho uvidí klienti; **označení pro adresu `/<označení>`** (malá písmena bez diakritiky, číslice a pomlčky; po spuštění neměnit – je v odkazech v e-mailech); jméno a e-mail majitele; šablona oboru (krok 4).
-- [ ] **NC** Licence: plán (`trial` / `monthly` / `yearly` / `lifetime`), **Platnost licence** (konec zaplaceného nebo zahrnutého období; u `lifetime` konec zaplaceného roku provozu), tarif (počet Pracovníků, moduly).
-- [ ] **NC** Ověřit, že se majitel přihlásí kódem z e-mailu a vidí Platnost licence v administraci.
+- [ ] **PP** Založit provozovnu: název, jak ho uvidí klienti; **označení pro adresu `/<označení>`** (malá písmena bez diakritiky, číslice a pomlčky; po spuštění neměnit – je v odkazech v e-mailech); jméno a e-mail majitele; šablona oboru (krok 4).
+- [ ] **PP** Licence: plán (`trial` / `monthly` / `yearly` / `lifetime`), **Platnost licence** (konec zaplaceného nebo zahrnutého období; u `lifetime` konec zaplaceného roku provozu), tarif (počet Pracovníků, moduly).
+- [ ] **PP** Ověřit, že se majitel přihlásí kódem z e-mailu a vidí Platnost licence v administraci.
 
-> **Pro Nexum Care:** Dokud konzole neumí zakládat další provozovny na jednom nasazení, zakládá se každý zákazník jako **samostatné nasazení** podle `DEPLOY.md`: projekt Supabase v regionu EU (Frankfurt), migrace, Edge Function `api`, tajné proměnné, `POST /api/admin/bootstrap` s názvem provozovny a e-mailem majitele (potom `ADMIN_SECRET` smazat), plánovač automatiky každých 5 minut, Cloudflare Pages. `bootstrap` dnes zakládá výchozí katalog služeb a tým (s vypnutými klinickými poznámkami a platbami kartou) a šablonu oboru (`app/src/engine/presets.ts`) nepoužívá – katalog a tým pak upravte ručně nebo šablonou, až to konzole umožní.
+> **Pro provozovatele platformy:** Dokud konzole neumí zakládat další provozovny na jednom nasazení, zakládá se každý zákazník jako **samostatné nasazení** podle `DEPLOY.md`: projekt Supabase v regionu EU (Frankfurt), migrace, Edge Function `api`, tajné proměnné, `POST /api/admin/bootstrap` s názvem provozovny a e-mailem majitele (potom `ADMIN_SECRET` smazat), plánovač automatiky každých 5 minut, Cloudflare Pages. `bootstrap` dnes zakládá výchozí katalog služeb a tým (s vypnutými klinickými poznámkami a platbami kartou) a šablonu oboru (`app/src/engine/presets.ts`) nepoužívá – katalog a tým pak upravte ručně nebo šablonou, až to konzole umožní.
 
 ## 4. Šablona oboru, názvosloví a moduly
 
-- [ ] **NC** Šablona: Fyzioterapie a rehabilitace / Masáže a wellness / Fitness a osobní trenéři / Kosmetika a beauty / Prázdná provozovna.
-- [ ] **NC** Názvosloví: jak se jmenuje provozovna (klinika, studio, salon, centrum) a Pracovník (terapeut, trenér, lektor, kosmetička) – všechny pády jednotného i množného čísla (`settings.terms`).
-- [ ] **NC** Moduly podle tarifu (skupinové lekce, permanentky, kredit, kampaně) – vypnuté se v administraci ani v portálu neukazují (`settings.modules`).
-- [ ] **NC** Zdravotní služby: klinické poznámky vypnuté (`settings.features.clinicalNotes = false`); u permanentek na zdravotní služby vypnuté odstoupení (`withdrawalAllowed = false`). Nezdravotní služby: odstoupení u permanentek koupených online zapnuté.
+- [ ] **PP** Šablona: Fyzioterapie a rehabilitace / Masáže a wellness / Fitness a osobní trenéři / Kosmetika a beauty / Prázdná provozovna.
+- [ ] **PP** Názvosloví: jak se jmenuje provozovna (klinika, studio, salon, centrum) a Pracovník (terapeut, trenér, lektor, kosmetička) – všechny pády jednotného i množného čísla (`settings.terms`).
+- [ ] **PP** Moduly podle tarifu (skupinové lekce, permanentky, kredit, kampaně) – vypnuté se v administraci ani v portálu neukazují (`settings.modules`).
+- [ ] **PP** Zdravotní služby: klinické poznámky vypnuté (`settings.features.clinicalNotes = false`); u permanentek na zdravotní služby vypnuté odstoupení (`withdrawalAllowed = false`). Nezdravotní služby: odstoupení u permanentek koupených online zapnuté.
 
 ## 5. Vzhled
 
 - [ ] **Z** Logo: PNG, SVG, WebP nebo JPEG **do 200 kB**, nejlépe s průhledným pozadím.
 - [ ] **Z** Barva značky ve tvaru **#RRGGBB**; název a krátký podtitul provozovny.
-- [ ] **NC** Nastavit (`settings.branding`) a zkontrolovat na telefonu v portálu i v e-mailech; ověřit čitelnost textu na barvě značky.
-- [ ] **NC** Označení „Provozováno na platformě [NÁZEV PLATFORMY]“ podle tarifu.
+- [ ] **PP** Nastavit (`settings.branding`) a zkontrolovat na telefonu v portálu i v e-mailech; ověřit čitelnost textu na barvě značky.
+- [ ] **PP** Označení „Provozováno na platformě [NÁZEV PLATFORMY]“ podle tarifu.
 
 ## 6. Adresa
 
@@ -66,10 +66,10 @@
 
 **Varianta 2 – vlastní doména zákazníka:**
 
-- [ ] **Z** U registrátora domény vytvořit záznam CNAME (např. `rezervace.provozovna.cz`) na cíl, který dodá Nexum Care.
-- [ ] **NC** Cloudflare Pages → Custom domains, ověřit certifikát HTTPS.
-- [ ] **NC** Doplnit adresu do povolených původů serveru (`ALLOWED_ORIGINS`) a do nastavení přihlašování Supabase (Authentication → URL Configuration).
-- [ ] **NC** Doplnit adresu do monitoringu dostupnosti (`/api/health`).
+- [ ] **Z** U registrátora domény vytvořit záznam CNAME (např. `rezervace.provozovna.cz`) na cíl, který dodá provozovatel platformy.
+- [ ] **PP** Cloudflare Pages → Custom domains, ověřit certifikát HTTPS.
+- [ ] **PP** Doplnit adresu do povolených původů serveru (`ALLOWED_ORIGINS`) a do nastavení přihlašování Supabase (Authentication → URL Configuration).
+- [ ] **PP** Doplnit adresu do monitoringu dostupnosti (`/api/health`).
 
 V obou variantách:
 
@@ -78,52 +78,52 @@ V obou variantách:
 ## 7. Služby, ceník, tým a pravidla
 
 - [ ] **Z** Podklady: služby (název, délka, cena, rezerva po službě, kdo je poskytuje, zda jen pro nové klienty), permanentky (vstupy, služby, cena, platnost, omluvenky), skupinové lekce (rozvrh, kapacita), místnosti, tým, pracovní doba, pauzy a nepřítomnosti.
-- [ ] **NC** U zdravotních služeb neutrální názvy, které se objeví ve zprávách (údaje o zdraví – `../legal/texty-v-aplikaci.md`, část E4).
-- [ ] **Z + NC** Storno podmínky, omluvenky, čekací listina, pravidla online rezervací (předstih, horizont, počet rezervací), připomínky a platby (číslo účtu pro QR, splatnost). **Každé číslo musí odpovídat obchodním podmínkám provozovny** – tabulka „Nastavitelné hodnoty“ v `../legal/README.md`.
-- [ ] **NC** Komunikace → Šablony: projít texty e-mailů se zákazníkem; kampaně jen se souhlasy.
+- [ ] **PP** U zdravotních služeb neutrální názvy, které se objeví ve zprávách (údaje o zdraví – `../legal/texty-v-aplikaci.md`, část E4).
+- [ ] **Z + PP** Storno podmínky, omluvenky, čekací listina, pravidla online rezervací (předstih, horizont, počet rezervací), připomínky a platby (číslo účtu pro QR, splatnost). **Každé číslo musí odpovídat obchodním podmínkám provozovny** – tabulka „Nastavitelné hodnoty“ v `../legal/README.md`.
+- [ ] **PP** Komunikace → Šablony: projít texty e-mailů se zákazníkem; kampaně jen se souhlasy.
 
 ## 8. Import dat
 
-- [ ] **NC** Ověřit, že je podepsaná smlouva o zpracování (krok 1).
+- [ ] **PP** Ověřit, že je podepsaná smlouva o zpracování (krok 1).
 - [ ] **Z** Export ze stávajícího systému (CSV nebo Excel): klienti, permanentky v běhu (zbývající vstupy, platnost), zůstatky kreditu – podle šablon v Nastavení → Import dat.
-- [ ] **NC** Minimalizace: neimportovat diagnózy, zdravotní údaje ani poznámky, které nejsou k objednávání potřeba; rodná čísla nikdy.
-- [ ] **NC** Souhlasy s obchodními sděleními importovat jen tehdy, když je provozovna umí doložit (kdy a jak byly uděleny); jinak klienty importovat bez souhlasu.
-- [ ] **NC** Náhled importu (kontrola chyb), import, kontrola vzorku asi 10 klientů se zákazníkem (permanentky, kredit), potvrzení e-mailem.
-- [ ] **NC** Zdrojové soubory po importu smazat ze svých úložišť a e-mailu – kopie dat se neuchovávají.
+- [ ] **PP** Minimalizace: neimportovat diagnózy, zdravotní údaje ani poznámky, které nejsou k objednávání potřeba; rodná čísla nikdy.
+- [ ] **PP** Souhlasy s obchodními sděleními importovat jen tehdy, když je provozovna umí doložit (kdy a jak byly uděleny); jinak klienty importovat bez souhlasu.
+- [ ] **PP** Náhled importu (kontrola chyb), import, kontrola vzorku asi 10 klientů se zákazníkem (permanentky, kredit), potvrzení e-mailem.
+- [ ] **PP** Zdrojové soubory po importu smazat ze svých úložišť a e-mailu – kopie dat se neuchovávají.
 
 ## 9. Právní texty provozovny
 
-- [ ] **NC** Předat vzory `../legal/obchodni-podminky.md` a `../legal/zasady-ochrany-osobnich-udaju.md` ve správné variantě (Z / N) a `../legal/texty-v-aplikaci.md`, s upozorněním, že nejde o právní radu a texty vydává provozovna svým jménem.
+- [ ] **PP** Předat vzory `../legal/obchodni-podminky.md` a `../legal/zasady-ochrany-osobnich-udaju.md` ve správné variantě (Z / N) a `../legal/texty-v-aplikaci.md`, s upozorněním, že nejde o právní radu a texty vydává provozovna svým jménem.
 - [ ] **Z** Doplnit údaje, vybrat varianty, vypustit nepoužívané moduly, sladit čísla s nastavením (krok 7) a nechat texty **zkontrolovat svým advokátem**.
-- [ ] **NC** Zveřejnit schválené texty v Platformě – jen bez poznámek („K ověření právníkem“, „Pro Provozovnu“, „Pro Nexum Care“) a bez údajů v [hranatých závorkách]; u samostatného nasazení přes `docs/legal/zverejnit/` a `npm run build:prod`.
-- [ ] **NC** Ověřit odkazy u registrace a u potvrzení rezervace; uložit zveřejněnou verzi s datem účinnosti.
+- [ ] **PP** Zveřejnit schválené texty v Platformě – jen bez poznámek („K ověření právníkem“, „Pro Provozovnu“, „Pro provozovatele platformy“) a bez údajů v [hranatých závorkách]; u samostatného nasazení přes `docs/legal/zverejnit/` a `npm run build:prod`.
+- [ ] **PP** Ověřit odkazy u registrace a u potvrzení rezervace; uložit zveřejněnou verzi s datem účinnosti.
 - [ ] **Z** Zdravotní služby: zdravotnická dokumentace se vede mimo Platformu.
 
-> **Pro Nexum Care:** Právní texty provozovny (`settings.legal`) se zatím v portálu nezobrazují – odkazy vedou na stránky z `docs/legal/zverejnit/` jednoho nasazení. Kontrola konceptu v `app/scripts/build-legal.mjs` hledá „PRACOVNÍ NÁVRH“, „K ověření právníkem“, „Pro kliniku:“ a údaje v [VELKÝCH PÍSMENECH]; poznámky „Pro Provozovnu:“ a „Pro Nexum Care:“ zatím nezachytí – do doplnění kontroly je hledejte ručně.
+> **Pro provozovatele platformy:** Právní texty provozovny (`settings.legal`) se zatím v portálu nezobrazují – odkazy vedou na stránky z `docs/legal/zverejnit/` jednoho nasazení. Kontrola konceptu v `app/scripts/build-legal.mjs` hledá „PRACOVNÍ NÁVRH“, „K ověření právníkem“, „Pro kliniku:“ a údaje v [VELKÝCH PÍSMENECH]; poznámky „Pro Provozovnu:“ a „Pro provozovatele platformy:“ zatím nezachytí – do doplnění kontroly je hledejte ručně.
 
 ## 10. E-maily (odesílatel)
 
-- [ ] **NC** Rozhodnout o odesílateli: z domény provozovny (doporučeno – lepší doručitelnost a důvěra klientů), nebo z domény Platformy s adresou pro odpovědi provozovny.
+- [ ] **PP** Rozhodnout o odesílateli: z domény provozovny (doporučeno – lepší doručitelnost a důvěra klientů), nebo z domény Platformy s adresou pro odpovědi provozovny.
 - [ ] **Z** U registrátora domény nastavit záznamy, které zobrazí Brevo (ověřovací kód, **DKIM**, **DMARC**, případně SPF).
-- [ ] **NC** Ověřit doménu v Brevo, nastavit odesílací adresu a jméno odesílatele a adresu pro odpovědi v nastavení provozovny.
-- [ ] **NC** Přihlašovací kódy (Supabase Auth, SMTP Brevo) odcházejí z ověřené domény a obsahují `{{ .Token }}` (`DEPLOY.md`, krok 2).
-- [ ] **NC** Test doručení potvrzení rezervace na Gmail, Seznam a Outlook – nesmí padat do spamu.
+- [ ] **PP** Ověřit doménu v Brevo, nastavit odesílací adresu a jméno odesílatele a adresu pro odpovědi v nastavení provozovny.
+- [ ] **PP** Přihlašovací kódy (Supabase Auth, SMTP Brevo) odcházejí z ověřené domény a obsahují `{{ .Token }}` (`DEPLOY.md`, krok 2).
+- [ ] **PP** Test doručení potvrzení rezervace na Gmail, Seznam a Outlook – nesmí padat do spamu.
 
 ## 11. Bez SMS
 
-- [ ] **NC** S klienty se komunikuje jen e-mailem – SMS Platforma neposílá (platí pro celou Platformu, nejde zapnout jednomu zákazníkovi). Odesílatel SMS (Sender ID) ani kredit SMS se nezřizují a SMS se neúčtují; telefon klienta slouží jen provozovně k domluvě.
+- [ ] **PP** S klienty se komunikuje jen e-mailem – SMS Platforma neposílá (platí pro celou Platformu, nejde zapnout jednomu zákazníkovi). Odesílatel SMS (Sender ID) ani kredit SMS se nezřizují a SMS se neúčtují; telefon klienta slouží jen provozovně k domluvě.
 
 ## 12. Párování plateb Fio (volitelně)
 
 - [ ] **Z** Internetbanking Fio → Nastavení → API → nový token **„Pouze sledovat účet“** (platnost nejvýše 180 dní).
 - [ ] **Z** Předat token bezpečnou cestou – **nikdy e-mailem ani chatem** (jednorázový odkaz nebo zadání přímo do nastavení serveru).
-- [ ] **NC** Uložit token jako tajnou proměnnou (`FIO_TOKEN`; dnes jedna na nasazení), ověřit párování malou QR platbou.
-- [ ] **NC + Z** Připomínka obnovy tokenu do kalendáře 14 dní před koncem jeho platnosti. Bez tokenu potvrzuje platby recepce ručně.
+- [ ] **PP** Uložit token jako tajnou proměnnou (`FIO_TOKEN`; dnes jedna na nasazení), ověřit párování malou QR platbou.
+- [ ] **PP + Z** Připomínka obnovy tokenu do kalendáře 14 dní před koncem jeho platnosti. Bez tokenu potvrzuje platby recepce ručně.
 
 ## 13. Přístupy týmu
 
 - [ ] **Z** Seznam lidí a jejich rolí (majitel, recepce, Pracovník).
-- [ ] **Z / NC** Tým a směny → Přístupy do systému: každý vlastní e-mail, nejnižší nutná role; sdílené účty ne.
+- [ ] **Z / PP** Tým a směny → Přístupy do systému: každý vlastní e-mail, nejnižší nutná role; sdílené účty ne.
 - [ ] **Z** Majitel: vícefaktorové ověření, jakmile ho Platforma nabídne.
 - [ ] **Z** Pravidlo provozovny: při odchodu pracovníka přístup hned zrušit.
 
@@ -155,7 +155,7 @@ V obou variantách:
 
 - [ ] Zveřejněné právní texty (krok 9).
 - [ ] Odkaz na rezervace na webu, v e-mailech a na recepci (krok 6).
-- [ ] **NC** Oznámit zákazníkovi Spuštění e-mailem (článek 6.3 licenční smlouvy) – od tohoto dne běží Fakturační období (A), resp. první rok provozu (B).
+- [ ] **PP** Oznámit zákazníkovi Spuštění e-mailem (článek 6.3 licenční smlouvy) – od tohoto dne běží Fakturační období (A), resp. první rok provozu (B).
 - [ ] První týden denně kontrolovat odeslané zprávy a platby.
 
 ## 17. Po spuštění
@@ -168,17 +168,17 @@ V obou variantách:
 
 | Kdy | Co | Kdo |
 |---|---|---|
-| 14 dní před koncem Platnosti licence (A měsíčně) | faktura na další měsíc; po úhradě prodloužit Platnost licence | NC |
-| 60 dní před koncem roku (A ročně, B) | upozornění na obnovu; změny ceny oznámit nejméně 30 dní (inflace), resp. 60 dní (jiné změny) předem | NC |
-| 30 dní před koncem roku provozu (B) | faktura Poplatku za provoz | NC |
-| po splatnosti | upomínky a omezení podle `cenik-a-licence.md`, část 10 (ochranná lhůta → jen pro čtení → pozastavení) | NC |
-| 7 dní před koncem zkoušky | připomínka konce zkušebního období | NC |
-| měsíčně | vyúčtování e-mailů nad limit | NC |
-| zhruba každých 5 měsíců | obnova tokenu Fio (platí nejvýše 180 dní) | Z, připomíná NC |
-| 30 dní před změnou | oznámení nového dalšího zpracovatele (smlouva o zpracování, článek 7.2) | NC |
+| 14 dní před koncem Platnosti licence (A měsíčně) | faktura na další měsíc; po úhradě prodloužit Platnost licence | PP |
+| 60 dní před koncem roku (A ročně, B) | upozornění na obnovu; změny ceny oznámit nejméně 30 dní (inflace), resp. 60 dní (jiné změny) předem | PP |
+| 30 dní před koncem roku provozu (B) | faktura Poplatku za provoz | PP |
+| po splatnosti | upomínky a omezení podle `cenik-a-licence.md`, část 10 (ochranná lhůta → jen pro čtení → pozastavení) | PP |
+| 7 dní před koncem zkoušky | připomínka konce zkušebního období | PP |
+| měsíčně | vyúčtování e-mailů nad limit | PP |
+| zhruba každých 5 měsíců | obnova tokenu Fio (platí nejvýše 180 dní) | Z, připomíná PP |
+| 30 dní před změnou | oznámení nového dalšího zpracovatele (smlouva o zpracování, článek 7.2) | PP |
 | při změně storno pravidel nebo ceníku | nová verze obchodních podmínek s datem účinnosti, archiv starých verzí | Z |
 | ročně | revize přístupů týmu, kontrola právních textů po změnách zákonů, obnova domény (registrátor) | Z |
-| každých 6 měsíců | test obnovy ze zálohy, aktualizace úschovy zdrojového kódu (je-li sjednána) | NC |
+| každých 6 měsíců | test obnovy ze zálohy, aktualizace úschovy zdrojového kódu (je-li sjednána) | PP |
 
 ## 19. Ukončení spolupráce
 

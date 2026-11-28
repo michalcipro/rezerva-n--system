@@ -3,7 +3,7 @@
 uzavřená podle čl. 28 odst. 3 nařízení Evropského parlamentu a Rady (EU) 2016/679, obecného nařízení o ochraně osobních údajů („GDPR“)
 
 > **PRACOVNÍ NÁVRH K PRÁVNÍ KONTROLE – NEPODEPISOVAT BEZ POSOUZENÍ ADVOKÁTEM.**
-> Návrh připravil Nexum Care s.r.o. jako provozovatel platformy [NÁZEV PLATFORMY]. Jde o vzor pro všechny zákazníky platformy (provozovny) bez ohledu na obor; místa, která se liší podle druhu služeb, jsou označena **[VARIANTA Z]** (provozovna poskytuje zdravotní služby, např. fyzioterapii) a **[VARIANTA N]** (jen nezdravotní služby, např. masáže, wellness, fitness, kosmetika). Nejde o právní radu.
+> Návrh připravil provozovatel platformy [NÁZEV PLATFORMY]. Jde o vzor pro všechny zákazníky platformy (provozovny) bez ohledu na obor; místa, která se liší podle druhu služeb, jsou označena **[VARIANTA Z]** (provozovna poskytuje zdravotní služby, např. fyzioterapii) a **[VARIANTA N]** (jen nezdravotní služby, např. masáže, wellness, fitness, kosmetika). Nejde o právní radu.
 > Stav právních předpisů a smluvních podmínek poskytovatelů ověřován k 13. 11. 2026; úpravy pro platformní model 15. 11. 2026.
 >
 > - Údaje v [hranatých závorkách] doplní smluvní strany.
@@ -20,11 +20,11 @@ e-mail [E-MAIL], telefon [TELEFON]\
 
 a
 
-**Nexum Care s.r.o.**\
-IČO 29616484, DIČ CZ29616484, se sídlem Plzeňská 3352/156, Smíchov, 150 00 Praha,\
-zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka [DOPLNIT],\
-zastoupená [JMÉNO], jednatelem,\
-e-mail [E-MAIL NEXUM CARE], telefon [TELEFON NEXUM CARE]\
+**[OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY]**\
+IČO [IČO PROVOZOVATELE PLATFORMY], DIČ [DIČ – je-li Zpracovatel plátcem DPH], se sídlem [SÍDLO PROVOZOVATELE PLATFORMY],\
+zapsaná [v obchodním rejstříku vedeném … / v živnostenském rejstříku],\
+zastoupená [JMÉNO, FUNKCE],\
+e-mail [E-MAIL PROVOZOVATELE PLATFORMY], telefon [TELEFON PROVOZOVATELE PLATFORMY]\
 (dále jen „**Zpracovatel**“; v Hlavní smlouvě „Poskytovatel“)
 
 (Správce a Zpracovatel společně dále jen „smluvní strany“)
@@ -305,11 +305,11 @@ Za Správce: ……………………………\
 
 &nbsp;
 
-V Praze dne [DATUM]
+V [MÍSTO] dne [DATUM]
 
 Za Zpracovatele: ……………………………\
-[JMÉNO], jednatel\
-Nexum Care s.r.o.
+[JMÉNO, FUNKCE]\
+[OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY]
 
 ---
 
@@ -339,7 +339,7 @@ Fio banka, a.s. v seznamu není záměrně – viz Poznámka k článku 7.
 
 | Role | Jméno | E-mail | Telefon |
 |---|---|---|---|
-| odpovědná osoba za zpracování | [JMÉNO] | [E-MAIL NEXUM CARE] | [TELEFON] |
+| odpovědná osoba za zpracování | [JMÉNO] | [E-MAIL PROVOZOVATELE PLATFORMY] | [TELEFON] |
 | kontakt pro bezpečnostní incidenty | [JMÉNO] | [E-MAIL] | [TELEFON] |
 
 ---

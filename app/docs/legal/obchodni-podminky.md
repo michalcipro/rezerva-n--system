@@ -1,7 +1,7 @@
 # Všeobecné obchodní podmínky rezervací a služeb
 
 > **PRACOVNÍ NÁVRH K PRÁVNÍ KONTROLE – NEZVEŘEJŇOVAT BEZ POSOUZENÍ ADVOKÁTEM.**
-> Vzor připravil provozovatel platformy [NÁZEV PLATFORMY] (Nexum Care s.r.o.) jako podklad pro provozovny, které platformu používají (fyzioterapie, masáže a wellness, fitness, kosmetika…). Nejde o právní radu. Podmínky vydává provozovna svým jménem a odpovídá za ně; před zveřejněním je musí posoudit její advokát.
+> Vzor připravil provozovatel platformy [NÁZEV PLATFORMY] jako podklad pro provozovny, které platformu používají (fyzioterapie, masáže a wellness, fitness, kosmetika…). Nejde o právní radu. Podmínky vydává provozovna svým jménem a odpovídá za ně; před zveřejněním je musí posoudit její advokát.
 > Stav právních předpisů ověřován k 13. 11. 2026; úpravy pro platformní model 15. 11. 2026.
 >
 > - Údaje v [hranatých závorkách] doplní nebo potvrdí provozovna.
@@ -9,7 +9,7 @@
 > - **[VARIANTA Z]** – text pro **zdravotní služby** (provozovna je poskytovatelem zdravotních služeb, např. fyzioterapie). **[VARIANTA N]** – text pro **nezdravotní služby** (masáže, wellness, fitness, kosmetika). Provozovna, která nabízí obojí, ponechá oba texty a v bodě 1.2 uvede, které služby jsou které.
 > - [VARIANTA A] / [VARIANTA B] znamená, že provozovna musí jednu možnost vybrat a druhou smazat.
 > - Články o modulech, které provozovna nepoužívá (Nastavení → Moduly: skupinové lekce, permanentky, kredit, kampaně), vypusťte i s odkazy na ně. Jsou označené **[MODUL …]**.
-> - Bloky „K ověření právníkem“, „Pro Provozovnu“ a „Pro Nexum Care“ jsou poznámky k návrhu. Před zveřejněním je odstraňte.
+> - Bloky „K ověření právníkem“, „Pro Provozovnu“ a „Pro provozovatele platformy“ jsou poznámky k návrhu. Před zveřejněním je odstraňte.
 
 Verze [VERZE] · účinné od [DATUM ÚČINNOSTI]
 
@@ -39,7 +39,7 @@ Verze [VERZE] · účinné od [DATUM ÚČINNOSTI]
 
 1.3 **Klientem** je osoba, která si u nás rezervuje službu, kupuje permanentku nebo dobíjí kredit (dále „Klient“ nebo „vy“). Za Klienta mladšího [18] let rezervuje a jedná jeho zákonný zástupce.
 
-1.4 Rezervační systém – webovou aplikaci a klientský portál (dále „Platforma“, v textu též „systém“ nebo „aplikace“) – pro nás technicky zajišťuje a provozuje **Nexum Care s.r.o.**, IČO 29616484, se sídlem Plzeňská 3352/156, Smíchov, 150 00 Praha (provozovatel Platformy). Smlouvu o službách uzavíráte s námi, ne s Nexum Care. Nexum Care zpracovává osobní údaje jen podle našich pokynů, jako náš zpracovatel.
+1.4 Rezervační systém – webovou aplikaci a klientský portál (dále „Platforma“, v textu též „systém“ nebo „aplikace“) – pro nás technicky zajišťuje a provozuje **[OBCHODNÍ FIRMA PROVOZOVATELE PLATFORMY]**, IČO [IČO PROVOZOVATELE PLATFORMY], se sídlem [SÍDLO PROVOZOVATELE PLATFORMY] (provozovatel Platformy). Smlouvu o službách uzavíráte s námi, ne s provozovatelem Platformy. Provozovatel Platformy zpracovává osobní údaje jen podle našich pokynů, jako náš zpracovatel.
 
 1.5 Tyto obchodní podmínky (dále „podmínky“) upravují rezervace a poskytování služeb, nákup permanentek a dobíjení kreditu, a to online i na recepci. Aktuální nabídku a ceny najdete v ceníku na [WEB] a v aplikaci. Zpracování osobních údajů popisuje samostatný dokument [Informace o zpracování osobních údajů].
 

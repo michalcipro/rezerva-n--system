@@ -1,6 +1,6 @@
 # Samoobsluha provozoven – koncept
 
-Platforma (Nexum Care) dodává software, provoz, odesílání e-mailů, licence, fakturaci licencí a podporu.
+Provozovatel platformy dodává software, provoz, odesílání e-mailů, licence, fakturaci licencí a podporu.
 Všechno, co patří konkrétní provozovně, si nastaví její majitel sám v administraci. Konzole `/platforma`
 slouží vlastníkovi platformy jen k dohledu, výjimkám a podpoře.
 
@@ -9,7 +9,7 @@ slouží vlastníkovi platformy jen k dohledu, výjimkám a podpoře.
 | Otázka | Rozhodnutí |
 |---|---|
 | Veřejná registrace nových zákazníků | **Ne.** Provozovnu zakládá vlastník platformy v konzoli (po uzavření smlouvy). Majitel pak nastaví vše ostatní sám. |
-| Fakturace licencí | **Faktury vznikají přímo v aplikaci.** Nexum Care s.r.o. je plátce DPH (DIČ CZ29616484), ceny se fakturují s DPH, splatnost 14 dní. Doporučený postup (čeká na potvrzení): výzva k platbě → po připsání platby daňový doklad k přijaté platbě, viz [rešerše](business/faktury-nalezitosti.md), kap. 3. |
+| Fakturace licencí | **Faktury vznikají přímo v aplikaci.** Vystavuje je provozovatel platformy; jeho plátcovství DPH a DIČ doplní vlastník platformy – je-li plátcem, fakturují se ceny s DPH. Splatnost 14 dní. Doporučený postup (čeká na potvrzení): výzva k platbě → po připsání platby daňový doklad k přijaté platbě, viz [rešerše](business/faktury-nalezitosti.md), kap. 3. |
 | Platební brána (platby kartou online) | Zatím ne. |
 | SMS | Zatím ne – s klienty se komunikuje **jen e-mailem**. SMS jsou v rozhraní skryté, kód zůstává vypnutý pro případné pozdější použití. |
 
@@ -23,7 +23,7 @@ pro QR platby, šablony zpráv, vzhled (barva, logo), názvosloví, moduly, prá
 1. **Fakturační údaje a spuštění**
    - **Údaje firmy:** obchodní firma nebo jméno, IČO (načtení z ARES), DIČ, plátce DPH, sídlo, údaj o zápisu
      v rejstříku, adresa provozovny, telefon, e-mail, web.
-   - **E-mail pro faktury:** sem posílá faktury za licenci Nexum Care.
+   - **E-mail pro faktury:** sem provozovatel platformy posílá faktury za licenci.
    - **Kde se údaje použijí:** doklady pro klienty, patička e-mailů, právní texty, faktury od platformy.
    - **Kontrolní seznam spuštění na Přehledu:** fakturační údaje, odesílatel e-mailů, účet, služby,
      pracovní doby, právní texty. Tlačítko „Spustit online rezervace“; do spuštění si klienti online
@@ -45,9 +45,9 @@ pro QR platby, šablony zpráv, vzhled (barva, logo), názvosloví, moduly, prá
    - **Tarify a limity:** Start / Standard / Profi (počet pracovníků, moduly) hlídá systém. Období je měsíc,
      rok nebo doživotní licence s ročním poplatkem za provoz.
    - **Vystavování:** před začátkem období odejde e-mailem výzva k platbě (VP, není daňový doklad) v PDF
-     s QR Platbou. Po připsání platby na účet Nexum Care se spáruje podle VS, systém sám vystaví daňový
-     doklad k přijaté platbě (DP, datum přijetí úplaty) a prodlouží licenci. DPH tak vzniká jen z
-     přijatých peněz. Před splatností a po ní odejdou připomínky.
+     s QR Platbou. Po připsání platby na účet provozovatele platformy se spáruje podle VS, systém sám
+     vystaví daňový doklad k přijaté platbě (DP, datum přijetí úplaty) a prodlouží licenci. DPH tak
+     vzniká jen z přijatých peněz. Před splatností a po ní odejdou připomínky.
    - **Opravy:** opravný daňový doklad při změně tarifu, vrácení nebo chybě. Vystavený doklad se nemaže.
    - **Pro účetní:** roční číselné řady bez mezer (VP, DP, OD), neměnný archiv 10 let, export
      (CSV, později ISDOC / účetní programy), data pro kontrolní hlášení.

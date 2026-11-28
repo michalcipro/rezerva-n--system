@@ -35,7 +35,7 @@ Tlačítko: **Vytvořit účet**
 
 **Co systém uloží:** ke každé volbě datum a čas, zdroj („online formulář“) a verzi textu (např. `registrace-v1`). Systém dnes ukládá čas a zdroj, verzi textu zatím ne.
 
-> **Pro Nexum Care:** V administraci i v enginu je dnes povinný „souhlas `gdpr`“ (bez něj nelze klienta založit). Právně to není souhlas – údaje pro rezervace se zpracovávají na základě smlouvy. Políčko přejmenovat na potvrzení podle bodu 1, nebo ho vázat na přijetí obchodních podmínek, a nepopisovat ho jako souhlas.
+> **Pro provozovatele platformy:** V administraci i v enginu je dnes povinný „souhlas `gdpr`“ (bez něj nelze klienta založit). Právně to není souhlas – údaje pro rezervace se zpracovávají na základě smlouvy. Políčko přejmenovat na potvrzení podle bodu 1, nebo ho vázat na přijetí obchodních podmínek, a nepopisovat ho jako souhlas.
 
 ### A2. Založení klienta na recepci (administrace)
 
@@ -49,7 +49,7 @@ Tlačítko: **Vytvořit účet**
 | Údaje pro rezervace *(zamčeno)* | „Zpracováváme je, protože bez nich vám nemůžeme rezervace a služby poskytovat. Nejde o souhlas, proto se nedá vypnout přepínačem. Účet a údaje můžete nechat zrušit (níže).“ | – |
 | Novinky a nabídky e-mailem | „Posíláme vám novinky a nabídky. Souhlas udělen {datum} ({zdroj}).“ | „Novinky a nabídky vám neposíláme.“ |
 
-> **Pro Nexum Care:** Přepínač „Zdravotní dokumentace“ (souhlas `health`) při vypnutých klinických poznámkách skrýt. Je-li klinika poskytovatelem zdravotních služeb, nestojí zdravotnická dokumentace na souhlasu, ale na zákonné povinnosti.
+> **Pro provozovatele platformy:** Přepínač „Zdravotní dokumentace“ (souhlas `health`) při vypnutých klinických poznámkách skrýt. Je-li klinika poskytovatelem zdravotních služeb, nestojí zdravotnická dokumentace na souhlasu, ale na zákonné povinnosti.
 
 Odkazy pod přepínači:
 
