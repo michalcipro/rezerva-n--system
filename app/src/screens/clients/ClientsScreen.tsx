@@ -4,6 +4,7 @@ import { countLabel, formatDayShort, formatMoney, formatNumber, formatRelative, 
 import { modulesOf } from '../../engine/modules';
 import { useClinic, useNow, useTerms } from '../../store/hooks';
 import { navigate } from '../../store/session';
+import { SERVER_MODE } from '../../api/config';
 import { Avatar, Badge, Button, Card, EmptyState, Icon, IconButton, Input, PageHeader, Select, Table, cx, type IconName } from '../../ui';
 import { NewClientDialog } from './ClientForm';
 import {
@@ -209,7 +210,11 @@ export function ClientsScreen(): JSX.Element {
           <EmptyState
             icon="users"
             title="Zatím tu nejsou žádní klienti"
-            text="Založte prvního klienta, nebo v testovacím panelu načtěte ukázková data."
+            text={
+              SERVER_MODE
+                ? 'Založte prvního klienta. Klienty ze stávajícího systému převede majitel v Nastavení → Import dat; kdo se zaregistruje online, přibude sem sám.'
+                : 'Založte prvního klienta, nebo v testovacím panelu načtěte ukázková data.'
+            }
             action={
               perms.manage ? (
                 <Button variant="primary" icon="userPlus" onClick={() => setNewOpen(true)}>

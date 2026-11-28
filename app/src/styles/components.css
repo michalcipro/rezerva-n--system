@@ -2213,6 +2213,9 @@ button.event:hover { box-shadow: var(--shadow-sm); z-index: 3; }
 .skip-link:focus { top: var(--space-2); }
 
 .shell {
+  /* umístěný předek: skryté popisky pro čtečky (.visually-hidden, position: absolute) uvnitř rolovacího obsahu
+     jinak patří ke stránce, natahují ji pod aplikaci a celá aplikace se pak dá odrolovat do prázdna */
+  position: relative;
   display: flex;
   flex-direction: column;
   /* výška z html/body/#root (respektuje bezpečné okraje telefonu v artefaktu) */

@@ -5,6 +5,7 @@ import { describeRule } from '../../engine/segments';
 import { scheduleCampaign, sendCampaign } from '../../engine/commands';
 import { addDays, combine, dateOf, isValidLocalDateTime, timeOf } from '../../engine/time';
 import { useCommand, useTerms } from '../../store/hooks';
+import { SERVER_MODE } from '../../api/config';
 import { Button, Callout, Card, CardHeader, ConfirmDialog, cx, Field, Icon, Input, Segmented } from '../../ui';
 import { campaignChecks, recipientsLabel, type CheckItem } from './lib';
 import type { CampaignDraft } from './CampaignEditor';
@@ -100,7 +101,7 @@ export function SendCard({ campaign, draft, recipients, now, prepare }: SendCard
           <Callout tone="info" icon="clock" title="Naplánováno">
             Odešle se <strong>{formatDateLong(campaign.scheduledAt)} v {formatTime(campaign.scheduledAt)}</strong> ({formatRelative(campaign.scheduledAt, now)}).
             Příjemce systém vybere až v okamžiku odeslání – teď by to bylo {recipientsLabel(recipients)}.
-            <span className="com-send__tip">Tip: posuňte testovací hodiny v horním panelu a kampaň se odešle sama.</span>
+            {!SERVER_MODE && <span className="com-send__tip">Tip: posuňte testovací hodiny v horním panelu a kampaň se odešle sama.</span>}
           </Callout>
         )}
 

@@ -26,6 +26,7 @@ import {
 } from '../../engine/terms';
 import { addDays, dateOf } from '../../engine/time';
 import { QrPaymentCard } from '../../components/payments';
+import { SERVER_MODE, SUPPORT_EMAIL } from '../../api/config';
 import { useClinic, useCommand, useNow, useTerms } from '../../store/hooks';
 import { useSession, navigate, setSession } from '../../store/session';
 import {
@@ -1259,7 +1260,11 @@ function PaymentsSection({
           </ol>
           <p className="set-footnote">
             <Icon name="info" size={14} />
-            <span>Automatické párování plateb s bankou není součástí testovací verze – platby se potvrzují ručně.</span>
+            <span>
+              {SERVER_MODE
+                ? `Bez automatického párování potvrzujete přijetí platby ručně podle výpisu z účtu. Párování s účtem u Fio banky zapíná provozovatel systému${SUPPORT_EMAIL ? ` – napište na ${SUPPORT_EMAIL}` : ''}.`
+                : 'Automatické párování plateb s bankou není součástí testovací verze – platby se potvrzují ručně.'}
+            </span>
           </p>
         </div>
       </div>
@@ -1307,8 +1312,14 @@ function FeaturesSection({
         <Switch
           checked={features.cardPayments}
           onChange={(v) => onChange({ cardPayments: v })}
+          // ostrý provoz: bez platební brány ji server nepovolí – přepínač jen informuje
+          disabled={SERVER_MODE && !features.cardPayments}
           label="Platba kartou online"
-          description="Klienti zaplatí kartou hned při rezervaci, nákupu permanentky nebo dobití kreditu. Vyžaduje napojení na platební bránu – v testovací verzi je platba jen simulovaná."
+          description={
+            SERVER_MODE
+              ? 'Zatím není k dispozici – vyžaduje napojení na platební bránu. Klienti by pak platili kartou hned při rezervaci, nákupu permanentky nebo dobití kreditu.'
+              : 'Klienti zaplatí kartou hned při rezervaci, nákupu permanentky nebo dobití kreditu. Vyžaduje napojení na platební bránu – v testovací verzi je platba jen simulovaná.'
+          }
         />
         <p className="set-footnote set-feature-note" aria-live="polite">
           <Icon name="info" size={14} />

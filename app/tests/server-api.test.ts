@@ -570,7 +570,7 @@ describe('Pozvánka majitele nové provozovny', () => {
     expect(m).toMatchObject({ to: 'olga@example.cz', toName: 'Olga Lípová', fromName: 'Testovací platforma', replyTo: 'podpora@example.cz' });
     expect(m.subject).toBe('Pozvánka do rezervačního systému: Masáže U Lípy & spol.');
     const url = `${APP_URL}/masaze-u-lipy`;
-    for (const part of ['„Masáže U Lípy & spol.“', 'Testovací platforma', url, 'olga@example.cz', 'jednorázový kód', 'Žádné heslo', 'podpora@example.cz'])
+    for (const part of ['„Masáže U Lípy & spol.“', 'Testovací platforma', url, 'olga@example.cz', 'Poslat přihlašovací kód e-mailem', 'opište ho', 'nastavit heslo', 'podpora@example.cz'])
       expect(m.text).toContain(part);
     // co nastavit nejdřív – v tomto pořadí, spuštění rezervací nakonec
     const steps = ['Fakturační údaje', 'Služby a ceník', 'Tým a pracovní doby', 'Platby', 'Právní texty', '„Spustit online rezervace“'].map((x) => m.text.indexOf(x));

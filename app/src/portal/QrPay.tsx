@@ -7,6 +7,7 @@ import { isValidIban } from '../engine/qr';
 import { getBooking } from '../engine/selectors';
 import { useClinic, useCommand, useNow, useTerms } from '../store/hooks';
 import { dispatch } from '../store/store';
+import { SERVER_MODE } from '../api/config';
 import { Button, Callout, ConfirmDialog, Icon, cx, toast, type IconName } from '../ui';
 import { usePortal } from './context';
 import { clientPendingRequests, isOverdue, paymentsCount, QR_ICON } from './logic';
@@ -81,10 +82,11 @@ export function useQrActions(): {
   };
 }
 
-/** Testovací tlačítko – v ostré verzi nebude. */
-export function QrTestZone({ requestId }: { requestId: Id }): JSX.Element {
+/** Testovací tlačítko – jen v testovací verzi; v ostrém provozu platbu potvrzuje provozovna podle výpisu z účtu. */
+export function QrTestZone({ requestId }: { requestId: Id }): JSX.Element | null {
   const { simulate } = useQrActions();
   const words = useTerms();
+  if (SERVER_MODE) return null;
   return (
     <div className="por-qrtest">
       <span className="por-qrtest__label">
