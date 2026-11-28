@@ -91,7 +91,9 @@ export interface PayerMatch {
 
 /**
  * Kdo zaplatil – podle jména ve zprávě, jinak podle jména majitele účtu. Když stejné jméno má víc klientů,
- * rozhodne otevřená výzva na přesně tuto částku (a jméno majitele účtu); jinak platbu přiřadí recepce.
+ * rozhodne jen jméno majitele účtu (to klient v aplikaci nezmění); jinak platbu přiřadí recepce.
+ * Otevřená výzva na stejnou částku už nerozhoduje: klient si v portálu může změnit jméno na cizí a založit
+ * výzvu k dobití kreditu – cizí platba bez VS by pak skončila na jeho kreditu (audit 28. 11. 2026).
  */
 export function identifyPayer(
   s: Pick<ClinicState, 'clients' | 'paymentRequests'>,
@@ -105,8 +107,6 @@ export function identifyPayer(
   const by: 'message' | 'account' = byMessage.length ? 'message' : 'account';
   if (candidates.length === 1) return { client: candidates[0], by };
   if (candidates.length > 1) {
-    const withRequest = candidates.filter((c) => s.paymentRequests.some((r) => r.status === 'pending' && r.clientId === c.id && sameAmount(r.amount, p.amount)));
-    if (withRequest.length === 1) return { client: withRequest[0], by };
     // stejné jméno ve zprávě – rozhodne majitel účtu, pokud je mezi nimi jednoznačně
     if (byMessage.length > 1) {
       const both = byMessage.filter((c) => byAccount.some((a) => a.id === c.id));

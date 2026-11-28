@@ -82,7 +82,8 @@ export const CLIENT_INPUTS: Record<string, Check> = {
   }),
   cancelPaymentRequest: V.obj({ requestId: V.id }),
   notifyPaymentSent: V.obj({ requestId: V.id }),
-  sellPackage: V.obj({ clientId: V.id, templateId: V.id, paidBy: V.oneOf('online', 'credit'), 'startDate?': V.date }),
+  // začátek platnosti volí jen personál (klient by si jinak prodloužil platnost libovolně – audit 28. 11. 2026)
+  sellPackage: V.obj({ clientId: V.id, templateId: V.id, paidBy: V.oneOf('online', 'credit') }),
   topUpCredit: V.obj({ clientId: V.id, amount: V.int(1, 100_000), method: V.oneOf('online') }),
   withdrawFromPackage: V.obj({ packageId: V.id }),
   joinWaitlist: V.obj({

@@ -545,6 +545,21 @@ describe('API platformy', () => {
     expect((await call('GET', '/state', { as: 'petr' })).status).toBe(403);
   });
 
+  it('změna e-mailu na kartě odpojí staré přihlášení; klientka s novým e-mailem se připojí sama', async () => {
+    // recepce opraví překlep v e-mailu: majitel staré adresy nesmí dál vidět kartu (audit 28. 11. 2026)
+    const { state } = await staffState('owner');
+    const jana = state.clients.find((c) => c.email === 'jana@example.cz')!;
+    expect((await call<SessionInfo>('GET', '/session', { as: 'jana' })).body.role).toBe('client');
+    const r = await cmd('recepce', 'updateClient', { clientId: jana.id, patch: { email: 'jana.nova@example.cz' } });
+    expect(r.body.ok).toBe(true);
+    expect((await call<SessionInfo>('GET', '/session', { as: 'jana' })).body).toMatchObject({ role: null });
+    expect((await call('GET', '/state', { as: 'jana' })).status).toBe(403);
+    await login('janaNova', 'jana.nova@example.cz');
+    expect((await call<SessionInfo>('GET', '/session', { as: 'janaNova' })).body).toMatchObject({ role: 'client', name: 'Jana Nováková', needsRegistration: false });
+    const after = await staffState('owner');
+    expect(after.state.clients.filter((c) => c.lastName === 'Nováková')).toHaveLength(1);
+  });
+
   it('cesta funguje i s předponou Supabase Edge Function', async () => {
     const res = await handle(new Request('http://localhost/functions/v1/api/health'));
     expect(res.status).toBe(200);

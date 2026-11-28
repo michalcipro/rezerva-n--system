@@ -413,6 +413,8 @@ export const createBooking: Command<CreateBookingInput, Id> = (d, input, ctx) =>
     }
     case 'free': {
       if (mode === 'client') return fail('Tento způsob platby není dostupný.');
+      // peníze (i termín zdarma) řeší jen recepce a majitel
+      if (!canHandleMoney(ctx)) return fail('Termín zdarma zapisuje recepce nebo majitel.');
       payment.paid = true;
       break;
     }
@@ -1673,9 +1675,15 @@ export const withdrawFromPackage: Command<{ packageId: Id }, { refundAmount: num
   }
   // otevřené náhrady z permanentky zanikají s ní (jejich vstupy jsou ve vrácené částce)
   for (const m of d.makeups) if (m.packageId === p.id && m.status === 'open') m.status = 'cancelled';
-  const refundDue = addDays(dateOf(ctx.now), WITHDRAWAL_REFUND_DAYS);
+  const toCredit = p.paidBy === 'credit';
+  const refundDue = toCredit ? dateOf(ctx.now) : addDays(dateOf(ctx.now), WITHDRAWAL_REFUND_DAYS);
   p.cancelled = true;
   p.withdrawal = { at: ctx.now, by: ctx.actor.name, usedEntries: info.usedEntries, refundAmount: info.refundAmount, refundDue };
+  // placeno kreditem: vrací se stejným způsobem, na kredit, hned – bonus za dobití se nesmí proměnit v peníze
+  if (toCredit) {
+    if (info.refundAmount > 0) addLedger(d, ctx, { clientId: p.clientId, amount: info.refundAmount, kind: 'refund', packageId: p.id, note: `Odstoupení od smlouvy (${p.name}) – vráceno na kredit` });
+    p.withdrawal.refundedAt = ctx.now;
+  }
   const vars: TemplateVars = {
     permanentka: p.name,
     částka: formatMoney(info.refundAmount),
@@ -1683,8 +1691,8 @@ export const withdrawFromPackage: Command<{ packageId: Id }, { refundAmount: num
     zrušené_termíny: cancelledBookings ? `Zrušili jsme ${countLabel(cancelledBookings, ['rezervovaný termín', 'rezervované termíny', 'rezervovaných termínů'])}.` : '',
   };
   queueTemplateMessage(d, { key: 'withdrawal_received', clientId: p.clientId, now: ctx.now, vars });
-  audit(d, ctx, 'Odstoupení od smlouvy', `${p.name} · vrátit ${formatMoney(info.refundAmount)} do ${formatDayShort(refundDue)}`, { clientId: p.clientId });
-  const notices = [`Vrátit ${formatMoney(info.refundAmount)} do ${formatDayShort(refundDue)}.`];
+  audit(d, ctx, 'Odstoupení od smlouvy', `${p.name} · ${toCredit ? `${formatMoney(info.refundAmount)} vráceno na kredit` : `vrátit ${formatMoney(info.refundAmount)} do ${formatDayShort(refundDue)}`}`, { clientId: p.clientId });
+  const notices = [toCredit ? `${formatMoney(info.refundAmount)} vráceno na kredit.` : `Vrátit ${formatMoney(info.refundAmount)} do ${formatDayShort(refundDue)}.`];
   if (cancelledBookings) notices.push(`Zrušeno ${countLabel(cancelledBookings, ['rezervovaný termín', 'rezervované termíny', 'rezervovaných termínů'])}.`);
   return ok({ refundAmount: info.refundAmount }, notices);
 };

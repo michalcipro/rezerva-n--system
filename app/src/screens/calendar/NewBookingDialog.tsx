@@ -222,7 +222,7 @@ function NewBookingForm({ onClose, initial, onCreated }: Omit<NewBookingDialogPr
     });
     // platba kartou online jen se zapnutou funkcí (Nastavení → Funkce)
     if (cardPaymentsOn(clinic)) out.push({ key: 'online', method: 'online', title: 'Kartou online', description: 'Simulace platební brány – zaplaceno ihned.', aside: formatMoney(price) });
-    out.push({ key: 'free', method: 'free', title: 'Zdarma', description: 'Např. kontrola nebo reklamace.', aside: formatMoney(0) });
+    if (actor.role === 'owner' || actor.role === 'reception') out.push({ key: 'free', method: 'free', title: 'Zdarma', description: 'Např. kontrola nebo reklamace.', aside: formatMoney(0) });
     // permanentka a kredit jen se zapnutým modulem (Nastavení → Moduly); engine je jinak odmítne
     return out.filter((o) => (o.method !== 'package' || mod.packages) && (o.method !== 'credit' || mod.credit));
   }, [clinic, clientId, service, serviceId, effectiveStart, date, now, today, price, mod.packages, mod.credit]);

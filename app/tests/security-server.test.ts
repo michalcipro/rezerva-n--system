@@ -365,6 +365,7 @@ describe('server: API', () => {
       mallory2: 'mallory2@example.cz',
       victim2: 'victim2@example.cz',
       eva: 'eva@example.cz',
+      evaNova: 'eva.nova@example.cz',
       pavel: 'pavel@example.cz',
     }))
       tokens[name] = (await auth.issue(email)).token;
@@ -403,6 +404,10 @@ describe('server: API', () => {
     expect((await cmd('eva', 'updateClient', { clientId: me.id, patch: { email: 'eva@example.cz', phone: '777 000 111' } })).body.ok).toBe(true);
     expect((await cmd('owner', 'updateClient', { clientId: me.id, patch: { email: 'eva.nova@example.cz' } })).body.ok).toBe(true);
     expect((await staffState('owner')).clients.find((c) => c.id === me.id)!.email).toBe('eva.nova@example.cz');
+    // staré přihlášení ke kartě s novým e-mailem už nepatří; nová adresa se připojí sama (audit 28. 11. 2026)
+    expect((await call<StatePayload>('GET', '/state', { as: 'eva' })).status).toBe(403);
+    expect((await call<SessionInfo>('GET', '/session', { as: 'evaNova' })).body).toMatchObject({ role: 'client', clientId: me.id });
+    expect((await clientView('evaNova')).clients[0].id).toBe(me.id);
   });
 
   it('před spuštěním online rezervací klient QR platbu nezaloží', async () => {
@@ -471,7 +476,7 @@ describe('server: API', () => {
     const eva = st.clients.find((c) => c.firstName === 'Eva')!;
     expect((await cmd('owner', 'updateClient', { clientId: eva.id, patch: { tags: ['Neplatič', 'VIP'], internalNote: 'Pozor na…' } })).body.ok).toBe(true);
     expect((await staffState('owner')).clients.find((c) => c.id === eva.id)!.tags).toEqual(['Neplatič', 'VIP']);
-    const own = (await clientView('eva')).clients[0];
+    const own = (await clientView('evaNova')).clients[0];
     expect(own).toMatchObject({ id: eva.id, tags: [], internalNote: '', notes: [] });
     expect(own).not.toHaveProperty('demo');
     expect(own).not.toHaveProperty('reactivationSentAt');

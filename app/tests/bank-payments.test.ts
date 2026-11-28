@@ -266,15 +266,18 @@ describe('platby z účtu – párování', () => {
     expect(bp(w).note).toMatch(/nepatří žádné výzvě/);
   });
 
-  it('víc klientů stejného jména: rozhodne otevřená výzva na stejnou částku, jinak recepce', () => {
+  it('víc klientů stejného jména: rozhodne recepce – ani otevřená výzva na stejnou částku nerozhoduje', () => {
+    // klient si může jméno v portálu změnit na cizí a založit výzvu; cizí platba bez VS nesmí skončit u něj
     const w = world();
     const jana2 = addClient(w as { s: ClinicState }, 'Jana', 'Nováková', 'jana.druha@example.com');
     const { requestId } = bookingRequest(w, jana2);
     const { report } = importTx(w, [tx('1014', 700, { message: 'Jana Nováková' }), tx('1015', 1190, { message: 'Jana Nováková' })]);
-    expect(report).toMatchObject({ unassigned: 1, paired: 1 });
-    expect(w.s.bankPayments.find((b) => b.id === 'fio:1014')).toMatchObject({ status: 'unassigned' });
-    expect(w.s.bankPayments.find((b) => b.id === 'fio:1014')!.note).toMatch(/víc klientů \(2\)/);
-    expect(w.s.bankPayments.find((b) => b.id === 'fio:1015')).toMatchObject({ status: 'paired', clientId: jana2, requestId });
+    expect(report).toMatchObject({ unassigned: 2, paired: 0 });
+    for (const id of ['fio:1014', 'fio:1015']) {
+      expect(w.s.bankPayments.find((b) => b.id === id)).toMatchObject({ status: 'unassigned' });
+      expect(w.s.bankPayments.find((b) => b.id === id)!.note).toMatch(/víc klientů \(2\)/);
+    }
+    expect(request(w, requestId).status).toBe('pending');
   });
 
   it('neznámou platbu přiřadí recepce: k výzvě, na kredit, nebo ji odloží', () => {

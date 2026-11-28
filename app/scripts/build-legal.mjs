@@ -66,3 +66,63 @@ for (const d of DOCS) {
   console.log(`✓ ${d.file}.html`);
 }
 if (missing) console.warn(`! ${missing} právní dokument(y) zatím nejsou schválené – stránky ukazují „Dokument se připravuje“. Viz docs/legal/README.md.`);
+
+// Odhlášení z novinek: odkaz v e-mailu vede na API, které přesměruje sem (Supabase u Edge Function ukazuje HTML
+// jako prostý text). Stránka pošle POST na API; adresa API se vezme ze sestavení (VITE_API_URL).
+{
+  const { loadEnv } = await import('vite');
+  const env = { ...loadEnv('prod', root, 'VITE_'), ...process.env };
+  const api = String(env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
+  let apiOrigin = "'self'";
+  try {
+    if (/^https:\/\//i.test(api)) apiOrigin = new URL(api).origin;
+  } catch {
+    /* relativní adresa API – stejný původ */
+  }
+  const csp = `default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src ${apiOrigin}; img-src 'self' data:; base-uri 'none'; form-action 'none'`;
+  const html = page('Odhlášení z novinek', `<h1>Odhlášení z novinek</h1>
+<p id="stav">Opravdu už nechcete dostávat novinky a nabídky e-mailem? Zprávy k vašim rezervacím (potvrzení, připomínky) budou chodit dál.</p>
+<p><button id="odhlasit" type="button" style="font:inherit;padding:10px 18px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer">Odhlásit odběr</button></p>
+<script src="odhlaseni.js"></script>`)
+    .replace(/<meta http-equiv="Content-Security-Policy" content="[^"]*">/, `<meta http-equiv="Content-Security-Policy" content="${csp}">`)
+    .replace('<html lang="cs">', `<html lang="cs" data-api="${esc(api)}">`);
+  writeFileSync(join(out, 'odhlaseni.html'), html);
+  writeFileSync(
+    join(out, 'odhlaseni.js'),
+    `(function () {
+  var params = new URLSearchParams(location.search);
+  var api = document.documentElement.getAttribute('data-api') || '';
+  var stav = document.getElementById('stav');
+  var btn = document.getElementById('odhlasit');
+  var account = ' Odběr můžete vypnout i ve svém účtu v sekci Souhlasy a soukromí.';
+  if (!params.get('c') || !params.get('k') || !params.get('s')) {
+    stav.textContent = 'Odkaz pro odhlášení je neplatný nebo neúplný.' + account;
+    btn.hidden = true;
+    return;
+  }
+  btn.addEventListener('click', function () {
+    btn.disabled = true;
+    stav.textContent = 'Odhlašuji…';
+    fetch(api + '/unsubscribe?' + params.toString(), { method: 'POST' })
+      .then(function (r) {
+        if (r.ok) {
+          stav.textContent = 'Hotovo. Novinky a nabídky vám už posílat nebudeme. Souhlas můžete kdykoli znovu zapnout ve svém účtu.';
+          btn.hidden = true;
+        } else if (r.status === 400) {
+          stav.textContent = 'Odkaz pro odhlášení není platný.' + account;
+          btn.hidden = true;
+        } else {
+          stav.textContent = 'Odhlášení se nepovedlo. Zkuste to prosím za chvíli znovu.' + account;
+          btn.disabled = false;
+        }
+      })
+      .catch(function () {
+        stav.textContent = 'Odhlášení se nepovedlo – zkontrolujte připojení a zkuste to znovu.' + account;
+        btn.disabled = false;
+      });
+  });
+})();
+`,
+  );
+  console.log(`✓ odhlaseni.html (API ${apiOrigin})`);
+}

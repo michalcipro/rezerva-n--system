@@ -226,6 +226,13 @@ describe('automatika: odeslání zpráv', () => {
     expect((await handle(new Request(local, { method: 'POST' }))).status).toBe(200);
     const c = (await new ClinicEngine(store).current(clinicId))!.state.clients.find((x) => x.id === id)!;
     expect(c.consents.marketingEmail).toBeNull();
+
+    // s adresou webu potvrzení ukáže stránka webu (Supabase u Edge Function HTML neukáže) – odkaz přesměruje
+    const web = createApi({ store, engine, auth: devAuth('vyvojovy-klic-pro-testy-0002'), clock: () => CLOCK, cronSecret: CRON, unsubscribeSecret: UNSUB, publicAppUrl: 'https://bookacek.cz/', log: () => undefined });
+    const redirect = await web(new Request(local));
+    expect(redirect.status).toBe(303);
+    expect(redirect.headers.get('Location')).toBe(`https://bookacek.cz/odhlaseni.html?${new URL(local).searchParams.toString()}`);
+    expect((await web(new Request(local.replace(/s=[^&]+/, 's=podvrh')))).status).toBe(400);
   });
 });
 

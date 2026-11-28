@@ -354,7 +354,13 @@ export function createApi(deps: ApiDeps): (req: Request) => Promise<Response> {
     const member = who.members.find((m) => m.clinicId === t.id);
     if (member) return { kind: 'staff', clinicId: t.id, role: member.role, name: member.displayName || user.email, therapistId: member.therapistId, support: false };
     const link = who.clients.find((c) => c.clinicId === t.id);
-    if (link) return { kind: 'client', clinicId: t.id, clientId: link.clientId };
+    if (link) {
+      // karta mezitím dostala jiný e-mail (oprava na recepci, import): staré přihlášení k ní už nepatří –
+      // propojení se zruší a klient s novým e-mailem se ke kartě připojí sám (linkByEmail)
+      const card = (await engine.current(t.id))?.state.clients.find((c) => c.id === link.clientId);
+      if (!card || card.email.trim().toLowerCase() === user.email.trim().toLowerCase()) return { kind: 'client', clinicId: t.id, clientId: link.clientId };
+      await store.unlinkClient(t.id, link.clientId).catch((e: unknown) => log('Zrušení propojení účtu selhalo', { error: String(e) }));
+    }
     // vlastník platformy má v každé provozovně přístup majitele (podpora, nastavení na míru)
     if (isPlatformAdmin(user)) return { kind: 'staff', clinicId: t.id, role: 'owner', name: `${user.email} (podpora platformy)`, therapistId: null, support: true };
     return { kind: 'none', clinicId: t.id };
@@ -670,6 +676,10 @@ export function createApi(deps: ApiDeps): (req: Request) => Promise<Response> {
       const clientId = String(input.clientId ?? '');
       await store.unlinkClient(r.clinicId, clientId).catch((e: unknown) => log('Zrušení propojení účtu selhalo', { error: String(e) }));
       for (const [key, cached] of roleCache) if (cached.r.kind === 'client' && cached.r.clientId === clientId) roleCache.delete(key);
+    }
+    if (!result.duplicate && (name === 'updateClient' || name === 'importClients')) {
+      // změna e-mailu na kartě: přihlášení klientů se při dalším požadavku ověří znovu (resolveFresh)
+      for (const [key, cached] of roleCache) if (cached.r.kind === 'client' && cached.r.clinicId === r.clinicId) roleCache.delete(key);
     }
     if (!result.duplicate && deps.afterCommand?.[name]) {
       try {
@@ -1037,6 +1047,11 @@ export function createApi(deps: ApiDeps): (req: Request) => Promise<Response> {
     if (!deps.unsubscribeSecret || !(await verifyUnsubscribe(deps.unsubscribeSecret, c, k, sig)))
       return page(req, 400, 'Odkaz není platný', '<p>Odkaz pro odhlášení je neplatný nebo neúplný. Odběr můžete vypnout i ve svém účtu v sekci Souhlasy.</p>');
     if (req.method === 'GET') {
+      // Supabase u Edge Function vrací HTML jako prostý text (stránka by se ukázala jako zdrojový kód) –
+      // potvrzení proto ukáže stránka webu (odhlaseni.html), která pošle POST sem (audit 28. 11. 2026)
+      const appUrl = (deps.publicAppUrl ?? '').trim().replace(/\/+$/, '');
+      if (/^https:\/\/[^/\s]+/i.test(appUrl))
+        return new Response(null, { status: 303, headers: { Location: `${appUrl}/odhlaseni.html?${url.searchParams.toString()}`, 'Cache-Control': 'no-store', ...corsHeaders(req) } });
       const action = `?${url.searchParams.toString()}`;
       return page(
         req,

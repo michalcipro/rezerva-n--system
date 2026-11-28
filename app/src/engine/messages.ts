@@ -12,6 +12,14 @@ import { activeChannels } from './channels';
 import { formatDayShort, formatMoney, formatTime } from './format';
 import { newId } from './ids';
 import { getClient, getPackage, getRoom, getService, getTherapist, therapistName } from './selectors';
+import { addMinutes } from './time';
+
+/**
+ * Nejvýš tolik automatických e-mailů jednomu klientovi za hodinu. Běžný provoz (několik rezervací, přesun,
+ * platba) se vejde; smyčka „rezervovat – zrušit“ z portálu by jinak vyčerpala denní kvótu e-mailů platformy
+ * pro všechny provozovny (audit 28. 11. 2026). Zpráva navíc se zapíše jako neodeslaná s důvodem.
+ */
+export const EMAIL_HOURLY_LIMIT = 15;
 import type { Terms } from './terms';
 
 /** Šablony automatických zpráv. Proměnné se zapisují do hranatých závorek, např. [jméno]. */
@@ -193,7 +201,7 @@ export const DEFAULT_TEMPLATES: MessageTemplate[] = [
     enabled: true,
     subject: 'Potvrzení odstoupení od smlouvy – [permanentka]',
     body:
-      'Dobrý den, [jméno],\n\npotvrzujeme, že jsme přijali vaše odstoupení od smlouvy o permanentce [permanentka].\n[zrušené_termíny]\nVrátíme vám [částka] nejpozději do [vrátit_do], stejným způsobem, jakým jste platili (převodem na účet, ze kterého platba přišla), pokud se nedomluvíme jinak. Částka je snížená o vstupy, které jste už využili.\n\n[klinika]',
+      'Dobrý den, [jméno],\n\npotvrzujeme, že jsme přijali vaše odstoupení od smlouvy o permanentce [permanentka].\n[zrušené_termíny]\nVrátíme vám [částka] nejpozději do [vrátit_do], stejným způsobem, jakým jste platili (platbu z kreditu na kredit), pokud se nedomluvíme jinak. Částka je snížená o vstupy, které jste už využili.\n\n[klinika]',
     smsBody: '',
   },
 ];
@@ -298,6 +306,8 @@ export function queueTemplateMessage(draft: ClinicState, input: QueueInput): Mes
   const emailVars: TemplateVars = { ...plainVars, jméno: noAutoLink(client.firstName), příjmení: noAutoLink(client.lastName) };
   const created: Message[] = [];
   const marketing = MARKETING_TEMPLATES.includes(input.key);
+  const hourAgo = addMinutes(input.now, -60);
+  const recentEmails = draft.messages.filter((m) => m.clientId === client.id && m.channel === 'email' && m.status !== 'skipped' && m.at > hourAgo).length;
   for (const channel of activeChannels(tpl.channels)) {
     const vars = channel === 'email' ? emailVars : plainVars;
     const body = channel === 'sms' ? tpl.smsBody : tpl.body;
@@ -307,6 +317,8 @@ export function queueTemplateMessage(draft: ClinicState, input: QueueInput): Mes
     if (channel === 'sms' && !client.consents.sms) skipReason = 'Klient nemá souhlas se SMS zprávami.';
     if (channel === 'sms' && !client.phone) skipReason = 'Klient nemá telefon.';
     if (channel === 'email' && !client.email) skipReason = 'Klient nemá e-mail.';
+    if (channel === 'email' && !skipReason && recentEmails >= EMAIL_HOURLY_LIMIT)
+      skipReason = `Klient dostal za poslední hodinu už ${EMAIL_HOURLY_LIMIT} e-mailů – další se neposílají (ochrana proti zahlcení).`;
     const msg: Message = {
       id: newId('m'),
       clientId: client.id,
