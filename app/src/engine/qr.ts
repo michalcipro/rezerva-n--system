@@ -175,14 +175,13 @@ export interface QrPaymentData {
 }
 
 /**
- * Zpráva pro příjemce: příjmení klienta a obecný druh platby. Název služby (např. fyzioterapie) do zprávy
- * nedáváme – zpráva je vidět v bance plátce i kliniky a mohla by prozradit údaje o zdraví.
- * Platba se páruje podle variabilního symbolu.
+ * Zpráva pro příjemce: celé jméno klienta. Podle něj systém pozná, komu platba patří, i když ji klient pošle
+ * ručně bez QR kódu nebo bez variabilního symbolu (VS zůstává jako pojistka). Název služby (např. fyzioterapie)
+ * do zprávy nedáváme – zpráva je vidět v bance plátce i provozovny a mohla by prozradit údaje o zdraví.
  */
-export function paymentMessage(s: ClinicState, data: Pick<QrPaymentData, 'clientId' | 'label'>): string {
+export function paymentMessage(s: ClinicState, data: Pick<QrPaymentData, 'clientId'>): string {
   const c = getClient(s, data.clientId);
-  const kind = /^permanentka/i.test(data.label) ? 'permanentka' : /kredit/i.test(data.label) ? 'kredit' : /poplatek/i.test(data.label) ? 'poplatek' : 'rezervace';
-  return qrMessage(s.settings.payments, `${c ? c.lastName + ' ' : ''}${kind}`);
+  return qrMessage(s.settings.payments, c ? `${c.firstName} ${c.lastName}`.trim() : '');
 }
 
 /** Jméno příjemce v QR Platbě: vyplněné v Nastavení → Platby, jinak obchodní firma z fakturačních údajů, jinak odesílatel e-mailů. */

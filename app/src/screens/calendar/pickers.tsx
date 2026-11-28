@@ -143,12 +143,14 @@ export interface ClientPickerProps {
   onChange: (id: Id | null) => void;
   /** Klienta nelze změnit (např. přesun nebo náhrada). */
   locked?: boolean;
+  /** Předvyplněné hledání (např. jméno ze zprávy u platby z účtu). */
+  initialQuery?: string;
 }
 
-export function ClientPicker({ clientId, onChange, locked }: ClientPickerProps): JSX.Element {
+export function ClientPicker({ clientId, onChange, locked, initialQuery }: ClientPickerProps): JSX.Element {
   const clinic = useClinic();
   const run = useCommand();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery ?? '');
   const [creating, setCreating] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);

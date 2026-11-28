@@ -158,6 +158,7 @@ export interface ClientDataExport {
   Kredit: { 'Zůstatek (Kč)': number; Pohyby: ExportRecord[] };
   Platby: ExportRecord[];
   'Platební výzvy': ExportRecord[];
+  'Platby z účtu': ExportRecord[];
   'Náhradní termíny': ExportRecord[];
   'Čekací listina': ExportRecord[];
   Zprávy: ExportRecord[];
@@ -314,6 +315,18 @@ export function clientDataExport(s: ClinicState, clientId: Id, opts: ClientDataE
         Splatnost: r.dueAt,
         Stav: REQUEST_STATUS[r.status],
         'Vyřízeno dne': orNull(r.resolvedAt),
+      })),
+    'Platby z účtu': (s.bankPayments ?? [])
+      .filter((b) => b.clientId === clientId)
+      .sort(byAt)
+      .map((b) => ({
+        Datum: b.at.slice(0, 10),
+        'Částka (Kč)': b.amount,
+        'Variabilní symbol': orNull(b.vs),
+        'Zpráva pro příjemce': orNull(b.message),
+        'Majitel účtu': orNull(b.counterName),
+        'Účet plátce': orNull(b.counterAccount),
+        Vyřízení: b.note,
       })),
     'Náhradní termíny': s.makeups
       .filter((m) => m.clientId === clientId)
@@ -556,6 +569,14 @@ export const anonymizeClient: Command<{ clientId: Id }, { message: string }> = (
     if (r.clientId !== id) continue;
     r.label = scrub.loose(r.label);
     if (r.resolvedBy) r.resolvedBy = scrub.strict(r.resolvedBy);
+  }
+  // platby z účtu: částka a datum zůstávají (účetnictví), jméno, zpráva a účet plátce zmizí
+  for (const b of d.bankPayments ?? []) {
+    if (b.clientId !== id) continue;
+    delete b.message;
+    delete b.counterName;
+    delete b.counterAccount;
+    b.note = scrub.loose(b.note);
   }
 
   // 7) historie změn: záznamy zůstávají, bez jména a kontaktů klienta

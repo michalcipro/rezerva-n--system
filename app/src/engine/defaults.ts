@@ -344,6 +344,7 @@ export function createBaseState(validFrom = '2025-01-01'): ClinicState {
     ledger: [],
     payments: [],
     paymentRequests: [],
+    bankPayments: [],
     waitlist: [],
     messages: [],
     templates: clone(DEFAULT_TEMPLATES),

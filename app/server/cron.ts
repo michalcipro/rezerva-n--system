@@ -1,18 +1,19 @@
-import type { Actor, ClinicState, Message } from '../src/domain/types';
+import type { Actor, ClinicState, LocalDate, Message } from '../src/domain/types';
 import { businessIdentity } from '../src/engine/business';
 import { SMS_OFF_REASON, channelEnabled } from '../src/engine/channels';
-import { MAX_DELIVERY_ATTEMPTS, confirmPaymentRequest, queuedMessages, recordDeliveries, type DeliveryResult } from '../src/engine/commands';
+import { bankPaymentKey, type IncomingPayment } from '../src/engine/bank';
+import { MAX_BANK_IMPORT, MAX_DELIVERY_ATTEMPTS, importBankPayments, queuedMessages, recordDeliveries, type BankImportReport, type DeliveryResult } from '../src/engine/commands';
 import { clientName, getClient } from '../src/engine/selectors';
 import { addDays, dateOf } from '../src/engine/time';
 import type { CronContext } from './api';
 import { unsubscribeUrl } from './core/unsubscribe';
-import { FioError, ambiguousVs, fetchFioTransactions, matchBankPayments, renderEmailHtml, type Messenger, type SendResult } from './providers';
+import { FioError, fetchFioTransactions, renderEmailHtml, type BankTransaction, type Messenger, type SendResult } from './providers';
 
 /**
  * Úlohy automatiky po spuštění procesů enginu (POST /api/cron každých 5 minut):
  *  - odeslání zpráv ve frontě (e-maily) a zápis výsledku; SMS ze starších dat se s vypnutými SMS
  *    (src/engine/channels.ts) neodešle a označí se jako neodeslaná s důvodem,
- *  - párování příchozích plateb z Fio s čekajícími QR platbami.
+ *  - načtení příchozích plateb z Fio a jejich párování (VS → jméno klienta → kredit).
  */
 
 const SYSTEM: Actor = { role: 'owner', name: 'Systém' };
@@ -112,13 +113,28 @@ export function deliveryJob(cfg: DeliveryConfig): (ctx: CronContext) => Promise<
 export interface BankConfig {
   /** Token Fio provozovny (každá má vlastní účet) – null = párování se u ní nedělá. */
   tokenFor: (ctx: CronContext) => Promise<string | null>;
-  /** Jak daleko do minulosti hledat platby (dny). */
+  /** Jak daleko do minulosti nejvýš hledat platby (dny). */
   daysBack?: number;
   fetchImpl?: typeof fetch;
   log?: (message: string, detail?: Record<string, unknown>) => void;
 }
 
-/** Spáruje příchozí platby z Fio s čekajícími QR platbami a potvrdí je. */
+/**
+ * Od kdy číst pohyby z Fio: poprvé jen za poslední týden (starší pohyby na účtu nejsou platby z rezervací),
+ * potom od poslední načtené platby se třídenní rezervou; čekající výzvy vždy aspoň od jejich vzniku.
+ */
+export function bankWindowStart(s: ClinicState, today: LocalDate, daysBack = 30): LocalDate {
+  const limit = addDays(today, -daysBack);
+  const fio = s.bankPayments.filter((b) => b.source === 'fio');
+  let from = fio.length ? addDays(dateOf(fio.reduce((max, b) => (b.at > max ? b.at : max), fio[0].at)), -3) : addDays(today, -7);
+  for (const r of s.paymentRequests) if (r.status === 'pending' && dateOf(r.at) < from) from = dateOf(r.at);
+  return from < limit ? limit : from > today ? today : from;
+}
+
+/**
+ * Načte příchozí platby z Fio a spáruje je stejně jako nahraný výpis (engine → importBankPayments):
+ * podle VS výzvy, potom podle jména klienta ve zprávě pro příjemce, jinak na kredit; nejasné nechá recepci.
+ */
 export function bankJob(cfg: BankConfig): (ctx: CronContext) => Promise<Record<string, unknown>> {
   const log = cfg.log ?? (() => undefined);
   return async (ctx) => {
@@ -127,13 +143,10 @@ export function bankJob(cfg: BankConfig): (ctx: CronContext) => Promise<Record<s
     if (!token) return { bank: 'bez napojení na banku' };
     const loaded = await engine.current(clinicId);
     if (!loaded) return { bank: 'provozovna nemá data' };
-    const pending = loaded.state.paymentRequests.filter((r) => r.status === 'pending');
-    if (!pending.length) return { bank: { pending: 0 } };
+    const s = loaded.state;
     const today = dateOf(now());
-    const oldest = pending.reduce((min, r) => (r.at < min ? r.at : min), pending[0].at);
-    const limit = addDays(today, -(cfg.daysBack ?? 30));
-    const from = dateOf(oldest) < limit ? limit : dateOf(oldest);
-    let txs;
+    const from = bankWindowStart(s, today, cfg.daysBack);
+    let txs: BankTransaction[];
     try {
       txs = await fetchFioTransactions({ token, from, to: today, fetchImpl: cfg.fetchImpl });
     } catch (e) {
@@ -141,19 +154,23 @@ export function bankJob(cfg: BankConfig): (ctx: CronContext) => Promise<Record<s
       log('Výpis z Fio se nepodařilo načíst', { code });
       return { bank: { error: code } };
     }
-    const matches = matchBankPayments(pending, txs);
-    // stejný VS u víc čekajících výzev se automaticky nepáruje (platba by mohla připadnout jinému klientovi)
-    const ambiguous = ambiguousVs(pending);
-    if (ambiguous.length) log('Víc čekajících QR plateb se stejným VS – potvrďte je ručně', { vs: ambiguous });
-    let confirmed = 0;
-    const overpaid: string[] = [];
-    for (const m of matches) {
-      const r = await engine.execute(clinicId, confirmPaymentRequest, { requestId: m.requestId }, { actor: BANK, now: now(), commandId: `fio_${m.transactionId}`.slice(0, 40) });
-      if (r.ok && !r.duplicate) confirmed++;
-      const req = pending.find((p) => p.id === m.requestId);
-      if (req && m.amount > req.amount + 0.5) overpaid.push(req.vs);
+    const known = new Set(s.bankPayments.map((b) => b.id));
+    const fresh: IncomingPayment[] = txs
+      .filter((t) => t.amount > 0 && (t.currency ?? '').trim().toUpperCase() === 'CZK' && !known.has(bankPaymentKey('fio', t.id)))
+      .map((t) => ({ id: t.id, date: t.date, amount: t.amount, currency: 'CZK', vs: t.vs, message: t.message, counterName: t.counterName, counterAccount: t.counterAccount }));
+    const total: BankImportReport = { imported: 0, paired: 0, credited: 0, unassigned: 0, duplicates: 0, skipped: 0 };
+    for (let i = 0; i < fresh.length; i += MAX_BANK_IMPORT) {
+      const payments = fresh.slice(i, i + MAX_BANK_IMPORT);
+      // náhodné ID: stejné pohyby pozná příkaz sám (ID platby), opakování po chybě se nesmí zahodit
+      const r = await engine.execute(clinicId, importBankPayments, { source: 'fio', payments }, { actor: BANK, now: now(), commandId: `bank_${crypto.randomUUID()}`.slice(0, 40) });
+      if (!r.ok) {
+        log('Platby z Fio se nepodařilo zapsat', { error: r.error });
+        return { bank: { transactions: txs.length, ...total, error: r.error } };
+      }
+      const v = r.value as BankImportReport | null;
+      if (v) for (const k of Object.keys(total) as (keyof BankImportReport)[]) total[k] += v[k];
     }
-    if (overpaid.length) log('Přeplatky u QR plateb – vyřešte ručně', { vs: overpaid });
-    return { bank: { pending: pending.length, transactions: txs.length, confirmed, overpaid: overpaid.length, ambiguous: ambiguous.length } };
+    if (total.unassigned) log('Platby z Fio čekají na přiřazení recepcí', { count: total.unassigned });
+    return { bank: { from, transactions: txs.length, ...total } };
   };
 }

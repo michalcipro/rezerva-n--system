@@ -179,7 +179,7 @@ n) **Pravidelné hodnocení** účinnosti opatření nejméně [jednou ročně] 
 
 7.4 Zpracovatel bez předchozího písemného souhlasu Správce nezapne funkce poskytovatelů, které by předávaly osobní údaje dalším subjektům nad rámec Přílohy 1 (např. asistenty s umělou inteligencí nebo analytické nástroje), a neumožní technické podpoře poskytovatelů přístup k datům Správce, není-li to nezbytné k vyřešení konkrétního problému.
 
-7.5 Banka Správce (Fio banka, a.s.) není dalším zpracovatelem (viz Poznámka k článku 7). Pokud Správce zapne automatické párování plateb, Zpracovatel s přístupovým tokenem k bankovnímu rozhraní a s údaji z bankovních výpisů zachází jako s osobními údaji podle této smlouvy; token používá jen ke stahování výpisů a párování plateb Správce.
+7.5 Banka Správce (Fio banka, a.s.) není dalším zpracovatelem (viz Poznámka k článku 7). Pokud Správce zapne automatické párování plateb nebo do Platformy nahraje výpis ze svého účtu, Zpracovatel s přístupovým tokenem k bankovnímu rozhraní a s údaji z bankovních výpisů zachází jako s osobními údaji podle této smlouvy; token i výpisy používá jen k párování plateb Správce (podle variabilního symbolu a jména klienta ve zprávě pro příjemce).
 
 > **Poznámka k článku 7 – bankovní účet Správce (Fio banka):**
 >

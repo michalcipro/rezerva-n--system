@@ -1,5 +1,6 @@
 /**
- * Fio banka – „API Bankovnictví“ (jen čtení pohybů) a párování QR plateb podle variabilního symbolu.
+ * Fio banka – „API Bankovnictví“ (jen čtení pohybů). Párování plateb (VS → jméno klienta → kredit) dělá engine
+ * (src/engine/commands.ts → importBankPayments), stejně jako u výpisu nahraného ručně.
  *
  * Nastavení (dokumentace Fio a návody integrátorů Fakturoid a Dativery, ověřeno 11/2026):
  *  1. Internetové bankovnictví Fio → Nastavení → API → přidat token: vyberte účet, oprávnění
@@ -31,9 +32,8 @@
  * fakturoid.cz/podpora/parovani/fio-api (založení tokenu), dativery.com (limit 90 dní).
  */
 
-import type { PaymentRequest } from '../../src/domain/types';
 import { defaultFetch, describeError, isTimeoutError, timeoutSignal } from './http';
-import type { BankMatch, BankTransaction } from './types';
+import type { BankTransaction } from './types';
 
 export const FIO_API_BASE = 'https://fioapi.fio.cz/v1/rest';
 
@@ -222,83 +222,4 @@ export function normalizeVs(vs: string | number | null | undefined): string | nu
   if (!/^\d+$/.test(s)) return null;
   const significant = s.replace(/^0+/, '');
   return significant.length >= 1 && significant.length <= 10 ? significant : null;
-}
-
-/** Číselná ID (pohyby Fio) porovná podle hodnoty, ostatní jako text. */
-function compareIds(a: string, b: string): number {
-  if (/^\d+$/.test(a) && /^\d+$/.test(b) && a.length !== b.length) return a.length - b.length;
-  return a < b ? -1 : a > b ? 1 : 0;
-}
-
-const toCents = (amount: number): number => Math.round(amount * 100);
-
-/** Tolerance zaokrouhlení na celé koruny: ±0,50 Kč. */
-const ROUNDING_CENTS = 50;
-
-/**
- * Variabilní symboly, které má víc čekajících výzev najednou (nemělo by nastat – starší data, ručně zadaný VS).
- * Platbu s takovým VS nejde přiřadit automaticky: mohla by se připsat jinému klientovi. Potvrdí ji personál.
- */
-export function ambiguousVs(requests: readonly PaymentRequest[]): string[] {
-  const count = new Map<string, number>();
-  for (const r of requests) {
-    if (r.status !== 'pending') continue;
-    const vs = normalizeVs(r.vs);
-    if (vs) count.set(vs, (count.get(vs) ?? 0) + 1);
-  }
-  return [...count].filter(([, n]) => n > 1).map(([vs]) => vs);
-}
-
-/**
- * Spáruje čekající platební výzvy s příchozími platbami v CZK podle variabilního symbolu (bez úvodních nul).
- * Platba musí pokrýt částku výzvy (o nejvýše 0,50 Kč méně kvůli zaokrouhlení), přeplatek se páruje také.
- * Každá platba i výzva se použije nejvýše jednou: napřed se párují platby s přesnou částkou, potom přeplatky;
- * při shodě vyhrává dřívější platba. VS, který má víc čekajících výzev (ambiguousVs), se nepáruje vůbec.
- * Výsledek je seřazený podle data a ID platby.
- */
-export function matchBankPayments(requests: readonly PaymentRequest[], txs: readonly BankTransaction[]): BankMatch[] {
-  const byVs = new Map<string, PaymentRequest[]>();
-  const ambiguous = new Set(ambiguousVs(requests));
-  const pending = requests
-    .filter((r) => r.status === 'pending' && Number.isFinite(r.amount))
-    .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : compareIds(a.id, b.id)));
-  for (const r of pending) {
-    const vs = normalizeVs(r.vs);
-    if (!vs || ambiguous.has(vs)) continue;
-    const list = byVs.get(vs);
-    if (list) list.push(r);
-    else byVs.set(vs, [r]);
-  }
-
-  const seen = new Set<string>();
-  const incoming: { tx: BankTransaction; vs: string; cents: number }[] = [];
-  const ordered = [...txs].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : compareIds(a.id, b.id)));
-  for (const tx of ordered) {
-    if (seen.has(tx.id)) continue;
-    seen.add(tx.id);
-    const vs = normalizeVs(tx.vs);
-    if (!vs || !(tx.amount > 0) || (tx.currency ?? '').trim().toUpperCase() !== 'CZK') continue;
-    incoming.push({ tx, vs, cents: toCents(tx.amount) });
-  }
-
-  const usedRequests = new Set<string>();
-  const matched: { order: number; match: BankMatch }[] = [];
-  const matchedTx = new Set<number>();
-  for (const pass of ['exact', 'overpaid'] as const) {
-    incoming.forEach(({ tx, vs, cents }, order) => {
-      if (matchedTx.has(order)) return;
-      const request = byVs.get(vs)?.find((r) => {
-        if (usedRequests.has(r.id)) return false;
-        // platba odeslaná před vznikem výzvy k ní nepatří (náhodná shoda variabilního symbolu)
-        if (tx.date < r.at.slice(0, 10)) return false;
-        const diff = cents - toCents(r.amount);
-        return pass === 'exact' ? Math.abs(diff) <= ROUNDING_CENTS : diff > ROUNDING_CENTS;
-      });
-      if (!request) return;
-      usedRequests.add(request.id);
-      matchedTx.add(order);
-      matched.push({ order, match: { requestId: request.id, transactionId: tx.id, amount: tx.amount } });
-    });
-  }
-  return matched.sort((a, b) => a.order - b.order).map((m) => m.match);
 }

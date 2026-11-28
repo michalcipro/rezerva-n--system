@@ -27,16 +27,16 @@ export interface QrPaymentCardProps {
   className?: string;
 }
 
-function Copyable({ value, copyValue, what }: { value: string; copyValue?: string; what: string }): JSX.Element {
+function Copyable({ value, copyValue, what, done, text = false }: { value: string; copyValue?: string; what: string; done: string; text?: boolean }): JSX.Element {
   return (
     <span className="qrpay__copy">
-      <span className="qrpay__value tnum">{value}</span>
+      <span className={text ? 'qrpay__msg' : 'qrpay__value tnum'}>{value}</span>
       <IconButton
         icon="copy"
         size="sm"
         label={`Zkopírovat ${what}`}
         onClick={async () => {
-          if (await copyText(copyValue ?? value)) toast.success(`${what.charAt(0).toUpperCase()}${what.slice(1)} zkopírován`);
+          if (await copyText(copyValue ?? value)) toast.success(done);
           else toast.error('Kopírování se nepovedlo');
         }}
       />
@@ -51,11 +51,12 @@ export function QrPaymentCard({ clinic, clientId, amount, vs, label, dueAt, now,
   const overdue = status === 'pending' && !!dueAt && !!now && dueAt < now;
   const items = [
     { term: 'Částka', detail: <span className="qrpay__value tnum">{formatMoney(amount)}</span> },
-    { term: 'Účet', detail: <Copyable value={p.accountNumber || formatIban(p.iban)} what="číslo účtu" /> },
-    { term: 'IBAN', detail: <Copyable value={formatIban(p.iban)} copyValue={p.iban} what="IBAN" /> },
-    { term: 'VS', detail: <Copyable value={vs} what="variabilní symbol" /> },
-    { term: 'Zpráva', detail: <span className="qrpay__msg">{paymentMessage(clinic, { clientId, label })}</span> },
+    { term: 'Účet', detail: <Copyable value={p.accountNumber || formatIban(p.iban)} what="číslo účtu" done="Číslo účtu zkopírováno" /> },
+    { term: 'IBAN', detail: <Copyable value={formatIban(p.iban)} copyValue={p.iban} what="IBAN" done="IBAN zkopírován" /> },
+    { term: 'VS', detail: <Copyable value={vs} what="variabilní symbol" done="Variabilní symbol zkopírován" /> },
   ];
+  const message = paymentMessage(clinic, { clientId });
+  if (message) items.push({ term: 'Zpráva', detail: <Copyable value={message} what="zprávu pro příjemce" done="Zpráva pro příjemce zkopírována" text /> });
   if (dueAt && status !== 'paid' && status !== 'cancelled')
     items.push({
       term: 'Splatnost',

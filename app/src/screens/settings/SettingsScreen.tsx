@@ -1251,19 +1251,23 @@ function PaymentsSection({
         <div className="set-pay__how">
           <span className="set-pay__label">Jak to funguje</span>
           <ol className="set-pay__steps">
-            <li>Klient naskenuje QR kód v bankovní aplikaci – účet, částka i variabilní symbol se vyplní samy.</li>
+            <li>Klient naskenuje QR kód v bankovní aplikaci – účet, částka, variabilní symbol i jeho jméno ve zprávě pro příjemce se vyplní samy.</li>
             <li>
-              Kód ukážete u pultu, nebo ho klient dostane <span className="nowrap">e-mailem</span> či v portálu, když platí předem.
+              Kód ukážete u pultu, nebo ho klient dostane <span className="nowrap">e-mailem</span> či v portálu, když platí předem. Kdo platí bez QR kódu, napíše do
+              zprávy pro příjemce své jméno a příjmení.
             </li>
-            <li>Až peníze dorazí, potvrdíte přijetí podle variabilního symbolu na výpisu z účtu – v detailu termínu, na kartě klienta nebo na přehledu.</li>
-            <li>Teprve potom je termín zaplacený, permanentka aktivní a kredit připsaný.</li>
+            <li>
+              Platby z účtu se spárují samy – podle variabilního symbolu, nebo podle jména klienta. Částka, která nesedí na žádnou výzvu, se klientovi připíše na
+              kredit; nejasné platby přiřadíte ve Vstupech a platbách.
+            </li>
+            <li>Teprve potom je termín zaplacený, permanentka aktivní a kredit připsaný. Přijetí můžete potvrdit i ručně.</li>
           </ol>
           <p className="set-footnote">
             <Icon name="info" size={14} />
             <span>
               {SERVER_MODE
-                ? `Bez automatického párování potvrzujete přijetí platby ručně podle výpisu z účtu. Párování s účtem u Fio banky zapíná provozovatel systému${SUPPORT_EMAIL ? ` – napište na ${SUPPORT_EMAIL}` : ''}.`
-                : 'Automatické párování plateb s bankou není součástí testovací verze – platby se potvrzují ručně.'}
+                ? `U Fio banky se platby načítají samy – napojení zapíná provozovatel systému${SUPPORT_EMAIL ? ` (napište na ${SUPPORT_EMAIL})` : ''}. U ostatních bank nahrajte výpis z internetového bankovnictví (GPC nebo CSV) ve Vstupech a platbách.`
+                : 'V testovací verzi se banka nenapojuje – párování vyzkoušíte nahráním výpisu (GPC nebo CSV) ve Vstupech a platbách.'}
             </span>
           </p>
         </div>

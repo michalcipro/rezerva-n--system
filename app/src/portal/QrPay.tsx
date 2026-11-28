@@ -132,7 +132,8 @@ export function NotifyAction({ request }: { request: PaymentRequest }): JSX.Elem
 /* QR karta výzvy                                                      */
 /* ------------------------------------------------------------------ */
 
-const SAME_PHONE_TIP = 'Platíte z tohoto telefonu? Zkopírujte číslo účtu a VS, nebo si QR uložte jako snímek obrazovky a nahrajte ho v bankovní aplikaci.';
+const SAME_PHONE_TIP =
+  'Platíte z tohoto telefonu? Zkopírujte číslo účtu, VS a do zprávy pro příjemce napište své jméno a příjmení – nebo si QR uložte jako snímek obrazovky a nahrajte ho v bankovní aplikaci.';
 
 export interface QrRequestCardProps {
   requestId: Id;

@@ -46,7 +46,7 @@ const META_KEYS = [
   'demoSeededAt',
 ] as const;
 
-export const COLLECTIONS = ['clients', 'bookings', 'packages', 'makeups', 'waitlist', 'ledger', 'payments', 'paymentRequests', 'messages', 'campaigns', 'audit'] as const;
+export const COLLECTIONS = ['clients', 'bookings', 'packages', 'makeups', 'waitlist', 'ledger', 'payments', 'paymentRequests', 'bankPayments', 'messages', 'campaigns', 'audit'] as const;
 export type CollectionName = (typeof COLLECTIONS)[number];
 
 const MAX_CHUNK_BYTES = 180_000;
@@ -60,6 +60,7 @@ function chunkKey(collection: CollectionName, item: Item, index: number): string
     case 'ledger':
     case 'payments':
     case 'paymentRequests':
+    case 'bankPayments':
     case 'audit':
       return monthKey(String(item.at));
     case 'messages':
@@ -124,6 +125,7 @@ export function sortCollection(name: CollectionName, items: readonly unknown[]):
     case 'ledger':
     case 'payments':
     case 'paymentRequests':
+    case 'bankPayments':
     case 'messages':
     case 'audit':
       return sortBy(copy, (x) => x.at + x.id);
@@ -170,6 +172,7 @@ export function normalizeState(s: ClinicState): ClinicState {
   sortBy(s.ledger, (e) => e.at + e.id);
   sortBy(s.payments, (p) => p.at + p.id);
   sortBy(s.paymentRequests, (r) => r.at + r.id);
+  sortBy(s.bankPayments, (r) => r.at + r.id);
   sortBy(s.messages, (m) => m.at + m.id);
   sortBy(s.audit, (a) => a.at + a.id);
   sortBy(s.clients, (c) => c.createdAt + c.id);

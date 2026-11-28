@@ -62,9 +62,3 @@ export interface BankTransaction {
   counterName?: string;
 }
 
-export interface BankMatch {
-  requestId: string;
-  transactionId: string;
-  /** Skutečně přijatá částka (z pohybu na účtu). */
-  amount: number;
-}

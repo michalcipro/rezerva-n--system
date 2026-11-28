@@ -30,6 +30,7 @@ import {
   type ChoiceOption,
 } from '../../ui';
 import { BookingDrawer } from '../calendar';
+import { BankPaymentsCard } from '../payments';
 import { EmployeeSummary } from './EmployeeSummary';
 import { PHONE_QUERY, useMediaQuery } from './hooks';
 import {
@@ -434,7 +435,7 @@ export function VisitsScreen(): JSX.Element {
       <CardHeader
         divided
         title="Čekající QR platby"
-        subtitle="Nezávisí na vybraném období. Přijetí potvrďte podle variabilního symbolu ve výpisu z účtu."
+        subtitle="Nezávisí na vybraném období. Platby z účtu se spárují samy (Fio, nebo nahraný výpis níže); přijetí můžete potvrdit i ručně."
         meta={pending.length ? `${countLabel(pending.length, PLATBA)} · ${formatMoney(pendingTotal)}` : undefined}
       />
       <div className="card__body vis-qr">
@@ -530,6 +531,7 @@ export function VisitsScreen(): JSX.Element {
       {kpis}
       {employeeCard}
       {qrCard}
+      {finance && <BankPaymentsCard />}
       {visitCard}
       <BookingDrawer bookingId={drawerId} onClose={() => setDrawerId(null)} />
     </div>

@@ -337,9 +337,46 @@ export interface PaymentRecord {
   note: string;
   /** Zapsala automatická docházka (předpoklad platby na místě kartou), ne recepce. */
   auto?: boolean;
+  /** Platba z účtu (BankPayment), ke které záznam patří – zapsala ji banka, nebo ji k pohybu na účtu přiřadila. */
+  bankPaymentId?: Id;
 }
 
 export type PaymentRequestStatus = 'pending' | 'paid' | 'cancelled';
+
+/**
+ * Příchozí platba na účet provozovny (z Fio banky automaticky, nebo z nahraného výpisu). Systém ji spáruje
+ * nejdřív podle variabilního symbolu, potom podle jména klienta ve zprávě pro příjemce (nebo jména majitele
+ * účtu plátce). Spárovaná částka uhradí otevřenou výzvu, co nesedí, se připíše na kredit; nejasné platby
+ * přiřadí recepce.
+ *   paired      uhradila výzvu (termín, permanentku, kredit, poplatek)
+ *   credited    připsaná na kredit klienta
+ *   unassigned  čeká na recepci (jméno nesedí, víc klientů stejného jména…)
+ *   ignored     nepatří klientovi (recepce ji odložila)
+ */
+export type BankPaymentStatus = 'paired' | 'credited' | 'unassigned' | 'ignored';
+
+export interface BankPayment {
+  /** `fio:<ID pohybu>` nebo `stmt:<identifikace z výpisu>` – stejná platba se nenačte dvakrát. */
+  id: Id;
+  /** Den připsání (00:00) – pro řazení a ukládání po měsících. */
+  at: LocalDateTime;
+  amount: number;
+  vs?: string;
+  /** Zpráva pro příjemce. */
+  message?: string;
+  /** Jméno majitele účtu, ze kterého platba přišla. */
+  counterName?: string;
+  counterAccount?: string;
+  source: 'fio' | 'statement';
+  status: BankPaymentStatus;
+  clientId?: Id;
+  requestId?: Id;
+  /** Jak se platba spárovala, nebo proč čeká na recepci. */
+  note: string;
+  importedAt: LocalDateTime;
+  resolvedAt?: LocalDateTime;
+  resolvedBy?: string;
+}
 
 /**
  * Platební výzva – QR Platba, kterou klient zaplatí převodem. Personál ji potvrdí,
@@ -743,6 +780,8 @@ export interface ClinicState {
   ledger: LedgerEntry[];
   payments: PaymentRecord[];
   paymentRequests: PaymentRequest[];
+  /** Příchozí platby z účtu provozovny (párování podle VS a jména). */
+  bankPayments: BankPayment[];
   waitlist: WaitlistEntry[];
   messages: Message[];
   templates: MessageTemplate[];

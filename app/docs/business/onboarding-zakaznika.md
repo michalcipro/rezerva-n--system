@@ -113,12 +113,16 @@ V obou variantách:
 
 - [ ] **PP** S klienty se komunikuje jen e-mailem – SMS Platforma neposílá (platí pro celou Platformu, nejde zapnout jednomu zákazníkovi). Odesílatel SMS (Sender ID) ani kredit SMS se nezřizují a SMS se neúčtují; telefon klienta slouží jen provozovně k domluvě.
 
-## 12. Párování plateb Fio (volitelně)
+## 12. Párování plateb z účtu (volitelně)
 
-- [ ] **Z** Internetbanking Fio → Nastavení → API → nový token **„Pouze sledovat účet“** (platnost nejvýše 180 dní).
-- [ ] **Z** Předat token bezpečnou cestou – **nikdy e-mailem ani chatem** (jednorázový odkaz nebo zadání přímo do nastavení serveru).
-- [ ] **PP** Uložit token jako tajnou proměnnou (`FIO_TOKEN`; dnes jedna na nasazení), ověřit párování malou QR platbou.
-- [ ] **PP + Z** Připomínka obnovy tokenu do kalendáře 14 dní před koncem jeho platnosti. Bez tokenu potvrzuje platby recepce ručně.
+Platby se párují podle variabilního symbolu a podle jména klienta ve zprávě pro příjemce (QR kód ho vyplní sám); co nesedí na výzvu, jde klientovi na kredit.
+
+- [ ] **Z** Fio: internetbanking → Nastavení → API → nový token **„Pouze sledovat účet“** (platnost nejvýše 180 dní).
+- [ ] **Z** Předat token bezpečnou cestou – **nikdy e-mailem ani chatem** (jednorázový odkaz nebo zadání přímo v konzoli platformy).
+- [ ] **PP** Vložit token v konzoli platformy u provozovny (Upravit → Banka), ověřit párování malou QR platbou.
+- [ ] **PP + Z** Připomínka obnovy tokenu do kalendáře 14 dní před koncem jeho platnosti.
+- [ ] **Z** Jiná banka než Fio: recepce jednou týdně nahraje výpis (GPC nebo CSV z internetového bankovnictví) ve Vstupech a platbách → Nahrát výpis. Vyzkoušet na jednom výpisu při školení.
+- [ ] **Z** Klientům říct (web, recepce): kdo platí převodem bez QR kódu, napíše do zprávy pro příjemce své jméno a příjmení.
 
 ## 13. Přístupy týmu
 

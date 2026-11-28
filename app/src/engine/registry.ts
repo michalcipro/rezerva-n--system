@@ -47,6 +47,10 @@ export const COMMANDS: Record<string, CommandEntry> = {
   notifyPaymentSent: entry(C.notifyPaymentSent, FRONT_CLIENT),
   receiveQrPayment: entry(C.receiveQrPayment, FRONT),
   confirmPaymentRequest: entry(C.confirmPaymentRequest, FRONT),
+  // platby z účtu (nahraný výpis, ruční přiřazení)
+  importBankPayments: entry(C.importBankPayments, FRONT),
+  assignBankPayment: entry(C.assignBankPayment, FRONT),
+  ignoreBankPayment: entry(C.ignoreBankPayment, FRONT),
   // permanentky a kredit
   sellPackage: entry(C.sellPackage, FRONT_CLIENT),
   topUpCredit: entry(C.topUpCredit, FRONT_CLIENT),
@@ -91,6 +95,7 @@ export const SYSTEM_COMMANDS: Record<string, AnyCommand> = {
   runProcesses: runProcesses as AnyCommand,
   recordDeliveries: C.recordDeliveries,
   confirmPaymentRequest: C.confirmPaymentRequest,
+  importBankPayments: C.importBankPayments,
 };
 
 /** Doplní další příkazy (např. import a GDPR z vlastních modulů). */

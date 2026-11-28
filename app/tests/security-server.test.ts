@@ -548,8 +548,11 @@ describe('server: automatika nad zdvojenými záznamy', () => {
         { status: 200, headers: { 'content-type': 'application/json' } },
       );
     const report = await runCron(handle([bankJob({ tokenFor: async () => 'tajny-token-fio', fetchImpl })]));
-    expect(report.clinics[0].bank).toMatchObject({ pending: 2, confirmed: 0, ambiguous: 1 });
+    expect(report.clinics[0].bank).toMatchObject({ imported: 1, paired: 0, unassigned: 1 });
     const s = (await engine.current(clinicId))!.state;
     expect(s.paymentRequests.map((r) => r.status)).toEqual(['pending', 'pending']);
+    // platbu přiřadí recepce – ví, proč čeká
+    expect(s.bankPayments[0]).toMatchObject({ status: 'unassigned' });
+    expect(s.bankPayments[0].note).toMatch(/víc otevřených výzev/);
   });
 });

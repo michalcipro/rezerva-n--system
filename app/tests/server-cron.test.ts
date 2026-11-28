@@ -8,7 +8,7 @@ import { createApi, productionBaseState } from '../server/api';
 import { devAuth } from '../server/auth';
 import { ClinicEngine } from '../server/core/executor';
 import { stateToChunkJson } from '../server/core/state';
-import { bankJob, deliveryJob } from '../server/cron';
+import { bankJob, bankWindowStart, deliveryJob } from '../server/cron';
 import type { Messenger, OutgoingEmail, OutgoingSms, SendResult } from '../server/providers';
 import { MIGRATIONS } from '../server/store/migrations';
 import { SUPABASE_ROLES_SQL, createSqlStore } from '../server/store/sql';
@@ -42,7 +42,7 @@ function fakeMessenger(result: (kind: 'email' | 'sms') => SendResult = () => ({ 
   };
 }
 
-function fioStatement(txs: { id: number; date: string; amount: number; vs: string }[]): Response {
+function fioStatement(txs: { id: number; date: string; amount: number; vs?: string; message?: string; counterName?: string }[]): Response {
   const body = {
     accountStatement: {
       info: { accountId: '1234567020', bankId: '2010', currency: 'CZK' },
@@ -52,7 +52,9 @@ function fioStatement(txs: { id: number; date: string; amount: number; vs: strin
           column0: { value: `${t.date}+0100`, name: 'Datum', id: 0 },
           column1: { value: t.amount, name: 'Objem', id: 1 },
           column14: { value: 'CZK', name: 'Měna', id: 14 },
-          column5: { value: t.vs, name: 'VS', id: 5 },
+          column5: t.vs ? { value: t.vs, name: 'VS', id: 5 } : null,
+          column16: t.message ? { value: t.message, name: 'Zpráva pro příjemce', id: 16 } : null,
+          column10: t.counterName ? { value: t.counterName, name: 'Název protiúčtu', id: 10 } : null,
         })),
       },
     },
@@ -228,7 +230,9 @@ describe('automatika: odeslání zpráv', () => {
 });
 
 describe('automatika: párování plateb z Fio', () => {
-  it('potvrdí QR platbu se shodným VS a částkou, podruhé už ne', async () => {
+  const bankReport = (report: Record<string, unknown>): Record<string, unknown> => (report.clinics as { bank: Record<string, unknown> }[])[0].bank;
+
+  it('spáruje QR platbu podle VS, cizí platbu nechá recepci a podruhé nic nenačte', async () => {
     const id = await client('eva@example.cz');
     await run(createBooking as never, { clientId: id, serviceId: 's_fyzio45', therapistId: 't_mala', start: '2026-11-19T09:00', payment: { method: 'qr' } }, 'book000004');
     const req = (await engine.current(clinicId))!.state.paymentRequests[0];
@@ -238,31 +242,84 @@ describe('automatika: párování plateb z Fio', () => {
     const fetchImpl: typeof fetch = async (input) => {
       urls.push(String(input));
       return fioStatement([
-        { id: 900001, date: '2026-11-17', amount: req.amount, vs: req.vs },
+        { id: 900001, date: '2026-11-17', amount: req.amount, vs: req.vs, message: 'EVA TESTOVA' },
         { id: 900002, date: '2026-11-17', amount: 500, vs: '99999999' },
+        { id: 900009, date: '2026-11-17', amount: -300, message: 'odchozí' },
       ]);
     };
     const handle = api([bankJob({ tokenFor: async () => 'tajny-token-fio', fetchImpl })]);
     const report = await cron(handle);
-    expect((report.clinics as { bank: unknown }[])[0].bank).toMatchObject({ pending: 1, confirmed: 1 });
-    expect(urls[0]).toContain('/periods/tajny-token-fio/2026-11-17/2026-11-17/transactions.json');
+    expect(bankReport(report)).toMatchObject({ transactions: 3, imported: 2, paired: 1, unassigned: 1 });
+    // poprvé jen poslední týden
+    expect(urls[0]).toContain('/periods/tajny-token-fio/2026-11-10/2026-11-17/transactions.json');
     const s = (await new ClinicEngine(store).current(clinicId))!.state;
     expect(s.paymentRequests[0]).toMatchObject({ status: 'paid', resolvedBy: 'Banka (Fio)' });
     expect(s.bookings[0].payment.paid).toBe(true);
+    expect(s.bankPayments.map((b) => [b.id, b.status])).toEqual([
+      ['fio:900001', 'paired'],
+      ['fio:900002', 'unassigned'],
+    ]);
     // klient dostane potvrzení o přijaté platbě
     expect(s.messages.find((m) => m.kind === 'payment_received' && m.clientId === id)).toMatchObject({ status: 'queued', channel: 'email' });
 
     const again = await cron(handle);
-    expect((again.clinics as { bank: unknown }[])[0].bank).toMatchObject({ pending: 0 });
+    expect(bankReport(again)).toMatchObject({ imported: 0, paired: 0 });
+    // další stažení od poslední načtené platby (s rezervou tří dnů)
+    expect(urls[1]).toContain('/periods/tajny-token-fio/2026-11-14/2026-11-17/transactions.json');
+    expect((await new ClinicEngine(store).current(clinicId))!.state.bankPayments).toHaveLength(2);
   });
 
-  it('platba starší než výzva se nespáruje', async () => {
+  it('platba jen se jménem klienta ve zprávě uhradí výzvu na stejnou částku, jiná částka jde na kredit', async () => {
+    const id = await client('eva@example.cz');
+    await run(createBooking as never, { clientId: id, serviceId: 's_fyzio45', therapistId: 't_mala', start: '2026-11-19T09:00', payment: { method: 'qr' } }, 'book000006');
+    const req = (await engine.current(clinicId))!.state.paymentRequests[0];
+    const fetchImpl: typeof fetch = async () =>
+      fioStatement([
+        { id: 900010, date: '2026-11-17', amount: req.amount, message: 'Eva Testová' },
+        { id: 900011, date: '2026-11-17', amount: 800, counterName: 'TESTOVA EVA' },
+      ]);
+    const report = await cron(api([bankJob({ tokenFor: async () => 'tajny-token-fio', fetchImpl })]));
+    expect(bankReport(report)).toMatchObject({ imported: 2, paired: 1, credited: 1 });
+    const s = (await new ClinicEngine(store).current(clinicId))!.state;
+    expect(s.paymentRequests[0].status).toBe('paid');
+    expect(s.ledger.filter((l) => l.clientId === id).reduce((sum, l) => sum + l.amount, 0)).toBe(800);
+  });
+
+  it('platba starší než výzva se podle VS nespáruje', async () => {
     const id = await client('eva@example.cz');
     await run(createBooking as never, { clientId: id, serviceId: 's_fyzio45', therapistId: 't_mala', start: '2026-11-19T09:00', payment: { method: 'qr' } }, 'book000005');
     const req = (await engine.current(clinicId))!.state.paymentRequests[0];
     const fetchImpl: typeof fetch = async () => fioStatement([{ id: 900003, date: '2026-11-10', amount: req.amount, vs: req.vs }]);
     const report = await cron(api([bankJob({ tokenFor: async () => 'tajny-token-fio', fetchImpl })]));
-    expect((report.clinics as { bank: unknown }[])[0].bank).toMatchObject({ confirmed: 0 });
+    expect(bankReport(report)).toMatchObject({ paired: 0, unassigned: 1 });
+    expect((await engine.current(clinicId))!.state.paymentRequests[0].status).toBe('pending');
+  });
+
+  it('bez tokenu se banka nevolá; chyba Fio nic nezapíše', async () => {
+    let calls = 0;
+    const failing: typeof fetch = async () => {
+      calls++;
+      return new Response('Not found', { status: 404 });
+    };
+    expect(bankReport(await cron(api([bankJob({ tokenFor: async () => null, fetchImpl: failing })])))).toBe('bez napojení na banku');
+    expect(calls).toBe(0);
+    const report = await cron(api([bankJob({ tokenFor: async () => 'tajny-token-fio', fetchImpl: failing })]));
+    expect(bankReport(report)).toHaveProperty('error');
+    expect((await new ClinicEngine(store).current(clinicId))!.state.bankPayments).toEqual([]);
+  });
+});
+
+describe('automatika: okno pro stažení plateb z Fio', () => {
+  const base = (): ClinicState => productionBaseState('Klinika Test', '2026-11-01');
+  it('poprvé týden zpátky, potom od poslední platby, čekající výzvy vždy od jejich vzniku, nejvýš 30 dní', () => {
+    const s = base();
+    expect(bankWindowStart(s, '2026-11-17')).toBe('2026-11-10');
+    s.bankPayments.push({ id: 'fio:1', at: '2026-11-16T00:00', amount: 100, source: 'fio', status: 'unassigned', note: '', importedAt: '2026-11-16T09:00' });
+    expect(bankWindowStart(s, '2026-11-17')).toBe('2026-11-13');
+    s.paymentRequests.push({ id: 'pr1', clientId: 'c1', at: '2026-11-05T10:00', createdBy: 'client', amount: 100, vs: '1', label: 'x', purpose: 'credit_topup', status: 'pending', dueAt: '2026-11-07T10:00' });
+    expect(bankWindowStart(s, '2026-11-17')).toBe('2026-11-05');
+    s.paymentRequests[0].at = '2026-09-01T10:00';
+    expect(bankWindowStart(s, '2026-11-17')).toBe('2026-10-18');
   });
 });
 

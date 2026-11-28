@@ -55,6 +55,8 @@ export function projectForClient(s: ClinicState, clientId: Id, now: LocalDateTim
     ledger: own(s.ledger),
     payments: own(s.payments),
     paymentRequests: own(s.paymentRequests),
+    // příchozí platby z účtu provozovny (jména a účty plátců) klient nevidí – ani své
+    bankPayments: [],
     waitlist: own(s.waitlist),
     messages: own(s.messages),
     campaigns: [],

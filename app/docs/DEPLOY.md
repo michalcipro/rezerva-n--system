@@ -134,14 +134,28 @@ Automatika: docházka po termínu, připomínky, propadání náhrad a nabídek 
 5. SMS se nepoužívají – s klienty se komunikuje jen e-mailem. SMS kredit ani odesílatele SMS (Sender ID)
    v Brevo nezřizujte.
 
-## 7. Fio banka – automatické párování QR plateb (nepovinné)
+## 7. Platby z účtu – Fio automaticky, ostatní banky výpisem (nepovinné)
 
-Každá provozovna má vlastní účet: zákazník v internetbankingu vytvoří token (Nastavení → API → Přidat nový
-token → **Pouze sledovat účet**, platnost max. 180 dní) a vy ho vložíte v konzoli platformy u jeho provozovny
-(Upravit → Banka). Uloží se šifrovaně (`SECRETS_KEY`). Token funguje asi 5 minut po potvrzení.
-Do kalendáře si dejte připomínku obnovy tokenu před koncem platnosti. Bez tokenu potvrzuje platby recepce ručně.
+Klient platí QR kódem (účet, částka, variabilní symbol a jeho celé jméno ve zprávě pro příjemce), nebo
+převodem se svým jménem a příjmením ve zprávě. Systém platby z účtu páruje (`importBankPayments`):
 
-Přeplatky se potvrdí na částku výzvy; rozdíl je třeba vyřešit ručně (server ho zapíše do logu).
+1. podle variabilního symbolu otevřené výzvy (přeplatek jde na kredit, nižší částka celá na kredit),
+2. podle jména klienta ve zprávě pro příjemce, jinak podle jména majitele účtu – výzva na stejnou částku
+   se uhradí, jiná částka se připíše na kredit (bez modulu kreditu platba čeká na recepci),
+3. co se poznat nedá (cizí platba, víc klientů stejného jména), přiřadí recepce ve **Vstupech a platbách →
+   Platby z účtu** (klientovi k výzvě, na kredit, nebo „Nepatří klientovi“).
+
+Platbu, kterou recepce potvrdila ručně dřív, než ji banka načetla, systém jen doplní – nic se nepřipíše
+dvakrát. Stejný pohyb (ID pohybu z Fio, otisk řádku výpisu) se nezapíše podruhé.
+
+**Fio banka (automaticky):** každá provozovna má vlastní účet. Zákazník v internetbankingu vytvoří token
+(Nastavení → API → Přidat nový token → **Pouze sledovat účet**, platnost max. 180 dní) a vy ho vložíte
+v konzoli platformy u jeho provozovny (Upravit → Banka). Uloží se šifrovaně (`SECRETS_KEY`). Token funguje
+asi 5 minut po potvrzení. Automatika poprvé načte poslední týden, potom vždy od poslední načtené platby
+(s třídenní rezervou, nejvýš 30 dní zpět). Do kalendáře si dejte připomínku obnovy tokenu před koncem platnosti.
+
+**Ostatní banky:** recepce nahraje výpis z internetového bankovnictví (GPC/ABO nebo CSV se záhlavím)
+ve Vstupech a platbách → Nahrát výpis, třeba jednou týdně. Opakované nebo překrývající se výpisy nic nezdvojí.
 
 ## 8. Cloudflare Pages – web aplikace
 

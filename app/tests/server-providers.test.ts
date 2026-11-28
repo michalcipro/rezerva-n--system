@@ -1,15 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { PaymentRequest } from '../src/domain/types';
 import {
   BREVO_EMAIL_ENDPOINT,
   BREVO_SMS_ENDPOINT,
   FIO_API_BASE,
   FioError,
-  ambiguousVs,
   createBrevoMessenger,
   createConsoleMessenger,
   fetchFioTransactions,
-  matchBankPayments,
   normalizeCzechPhone,
   normalizeVs,
   parseFioStatement,
@@ -540,26 +537,6 @@ const EXPECTED_TRANSACTIONS: BankTransaction[] = [
   { id: '26000000007', date: '2026-11-09', amount: 900, currency: 'CZK', vs: '26110010', counterName: 'Malá Anna' },
 ];
 
-function request(id: string, vs: string, amount: number, extra: Partial<PaymentRequest> = {}): PaymentRequest {
-  return {
-    id,
-    clientId: 'c1',
-    at: '2026-11-01T10:00',
-    createdBy: 'client',
-    amount,
-    vs,
-    label: 'Fyzioterapie 45 min',
-    purpose: 'booking',
-    status: 'pending',
-    dueAt: '2026-11-03T10:00',
-    ...extra,
-  };
-}
-
-function tx(id: string, vs: string | undefined, amount: number, date = '2026-11-03', currency = 'CZK'): BankTransaction {
-  return vs === undefined ? { id, date, amount, currency } : { id, date, amount, currency, vs };
-}
-
 describe('Fio banka – výpis', () => {
   it('stáhne pohyby za období (bezstavový dotaz periods) a převede sloupce', async () => {
     const { fetchImpl, calls } = fakeFetch(() => jsonResponse(200, FIO_STATEMENT));
@@ -632,85 +609,7 @@ describe('Fio banka – výpis', () => {
   });
 });
 
-describe('Fio banka – párování plateb', () => {
-  it('spáruje výpis s čekajícími výzvami podle VS a částky', () => {
-    const requests = [
-      request('r1', '26110007', 1190),
-      request('r2', '26110008', 2490),
-      request('r3', '26110009', 50), // zaplaceno v EUR
-      request('r4', '26110010', 1190), // nedoplatek 900 Kč
-      request('r5', '26110011', 500, { status: 'paid' }),
-    ];
-    expect(matchBankPayments(requests, EXPECTED_TRANSACTIONS)).toEqual([
-      { requestId: 'r1', transactionId: '26000000001', amount: 1190 },
-      { requestId: 'r2', transactionId: '26000000004', amount: 2490 },
-    ]);
-  });
-
-  it('VS musí sedět přesně (bez úvodních nul), nedoplatek se nepáruje, zaokrouhlení ±0,50 Kč ano', () => {
-    const requests = [request('a', '26110007', 1190), request('b', '026110008', 990), request('c', '26110009', 1190), request('d', '2611001', 300)];
-    const matches = matchBankPayments(requests, [
-      tx('t1', '26110007', 1189.5), // zaokrouhleno dolů o 50 haléřů
-      tx('t2', '0026110008', 990), // úvodní nuly na výpisu i ve výzvě
-      tx('t3', '26110009', 1189.49), // nedoplatek
-      tx('t4', '26110010', 300), // jiný VS (podobný, ale ne stejný)
-    ]);
-    expect(matches).toEqual([
-      { requestId: 'a', transactionId: 't1', amount: 1189.5 },
-      { requestId: 'b', transactionId: 't2', amount: 990 },
-    ]);
-  });
-
-  it('přeplatek se páruje, jen čekající výzvy, jen příchozí CZK, bez VS nic', () => {
-    const requests = [
-      request('over', '1001', 1000),
-      request('paid', '1002', 1000, { status: 'paid' }),
-      request('cancelled', '1003', 1000, { status: 'cancelled' }),
-      request('eur', '1004', 1000),
-      request('out', '1005', 1000),
-    ];
-    expect(
-      matchBankPayments(requests, [
-        tx('t1', '1001', 1500),
-        tx('t2', '1002', 1000),
-        tx('t3', '1003', 1000),
-        tx('t4', '1004', 1000, '2026-11-03', 'EUR'),
-        tx('t5', '1005', -1000),
-        tx('t6', undefined, 1000),
-      ]),
-    ).toEqual([{ requestId: 'over', transactionId: 't1', amount: 1500 }]);
-  });
-
-  it('každá platba i výzva se použije nejvýše jednou', () => {
-    // dvě platby se stejným VS → jen první (podle data)
-    expect(matchBankPayments([request('r1', '5005', 700)], [tx('later', '5005', 700, '2026-11-05'), tx('first', '5005', 700, '2026-11-04')])).toEqual([
-      { requestId: 'r1', transactionId: 'first', amount: 700 },
-    ]);
-    // dvě čekající výzvy se stejným VS (nemělo by nastat) → automaticky nic, platbu potvrdí personál
-    // (dřív dostala platbu starší výzva – i cizího klienta)
-    const twins = [request('newer', '6006', 700, { at: '2026-11-02T08:00' }), request('older', '6006', 700, { at: '2026-11-01T08:00' })];
-    expect(matchBankPayments(twins, [tx('t', '6006', 700)])).toEqual([]);
-    expect(ambiguousVs(twins)).toEqual(['6006']);
-    // stejný pohyb dvakrát (překrývající se stažení) se započítá jednou
-    expect(matchBankPayments([request('x', '7007', 100)], [tx('dup', '7007', 100), tx('dup', '7007', 100)])).toEqual([
-      { requestId: 'x', transactionId: 'dup', amount: 100 },
-    ]);
-  });
-
-  it('napřed páruje přesné částky, výsledek nezávisí na pořadí vstupu a vstupy nemění', () => {
-    const requests = [request('small', '8008', 500, { at: '2026-11-01T08:00' }), request('big', '8009', 1000, { at: '2026-11-01T09:00' })];
-    // k výzvě „small“ přišel napřed přeplatek a pak přesná částka → páruje se přesná
-    const txs = [tx('t1000', '8008', 1000, '2026-11-02'), tx('t500', '8008', 500, '2026-11-03'), tx('tbig', '8009', 1000, '2026-11-04')];
-    const expected = [
-      { requestId: 'small', transactionId: 't500', amount: 500 },
-      { requestId: 'big', transactionId: 'tbig', amount: 1000 },
-    ];
-    const frozenRequests = Object.freeze([...requests]);
-    const frozenTxs = Object.freeze([...txs]);
-    expect(matchBankPayments(frozenRequests, frozenTxs)).toEqual(expected);
-    expect(matchBankPayments([...requests].reverse(), [...txs].reverse())).toEqual(expected);
-  });
-
+describe('Fio banka – variabilní symbol', () => {
   it('normalizuje variabilní symbol', () => {
     expect(normalizeVs('0026110007')).toBe('26110007');
     expect(normalizeVs('000000000026110007')).toBe('26110007');

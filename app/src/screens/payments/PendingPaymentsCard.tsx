@@ -16,7 +16,7 @@ export interface PendingPaymentsCardProps {
 
 /**
  * Přehled pro recepci a majitelku: QR platby, které čekají na připsání na účet – počet, celková
- * částka a kolik je po splatnosti. Přijetí se potvrzuje podle variabilního symbolu na výpisu.
+ * částka a kolik je po splatnosti. Platby z účtu se párují samy (VS nebo jméno klienta), přijetí jde potvrdit i ručně.
  * Rolím bez přístupu k financím (terapeut) se karta nezobrazí.
  */
 export function PendingPaymentsCard({ limit = 5, className }: PendingPaymentsCardProps): JSX.Element | null {
@@ -73,7 +73,7 @@ export function PendingPaymentsCard({ limit = 5, className }: PendingPaymentsCar
             )}
           </p>
           <PendingPaymentsList requests={requests} showClient limit={limit} />
-          <p className="pay-card__foot">Přijetí potvrďte podle variabilního symbolu na výpisu z účtu.</p>
+          <p className="pay-card__foot">Platby z účtu se spárují samy podle VS nebo jména klienta (Fio, nebo nahraný výpis ve Vstupech a platbách). Přijetí můžete potvrdit i ručně.</p>
         </>
       )}
     </Card>

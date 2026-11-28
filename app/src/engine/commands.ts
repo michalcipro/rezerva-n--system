@@ -1,4 +1,5 @@
 import type {
+  BankPayment,
   Booking,
   BookingPayment,
   Campaign,
@@ -41,20 +42,22 @@ import type {
   TermsSettings,
 } from '../domain/types';
 import { checkBookingSlot } from './availability';
+import { bankPaymentKey, identifyPayer, nameIndex, sameAmount, vsKey, type IncomingPayment, type NameIndex } from './bank';
 import { businessErrors, emptyBusinessProfile, isBusinessShape, normalizeBusiness } from './business';
 import { channelEnabled, SMS_ENABLED, SMS_OFF_REASON } from './channels';
-import { formatDateTimeShort, formatDayShort, formatMoney, formatPercent, formatTime, countLabel } from './format';
+import { formatDate, formatDateTimeShort, formatDayShort, formatMoney, formatPercent, formatTime, countLabel } from './format';
 import { newId } from './ids';
 import { launchMissing, onlineClosedMessage, onlineOpen } from './launch';
 import { addManualMessage, bookingVars, noAutoLink, outgoingStatus, queueTemplateMessage, type TemplateVars } from './messages';
 import { MODULE_OFF, moduleOn } from './modules';
 import { bookingPolicy, evaluateCancellation, isGroupBooking, type CancelOptionKind } from './policy';
-import { formatIban, isVsFree, nextVs, parseAccount, qrReady } from './qr';
+import { formatIban, isVsFree, nextVs, parseAccount, paymentMessage, qrReady } from './qr';
 import { evaluateSegment, campaignPlainText } from './segments';
 import { termsOf } from './terms';
 import {
   bookingsOfClient,
   clientCredit,
+  clientName,
   eligibleMakeups,
   eligiblePackages,
   getBooking,
@@ -68,7 +71,7 @@ import {
   packageUsage,
   therapistName,
 } from './selectors';
-import { addDays, addHours, addMinutes, dateOf, diffMinutes, isValidLocalDateTime, minStr } from './time';
+import { addDays, addHours, addMinutes, dateOf, daysBetween, diffMinutes, isValidLocalDate, isValidLocalDateTime, minStr } from './time';
 
 /* ------------------------------------------------------------------ */
 /* Pomocné funkce                                                      */
@@ -1048,11 +1051,13 @@ const isRequest = (x: NewRequest | PaymentRequest): x is PaymentRequest => 'id' 
 
 function paymentDetailsText(d: ClinicState, r: PaymentRequest): string {
   const p = d.settings.payments;
+  const message = paymentMessage(d, r);
   return [
     `Částka: ${formatMoney(r.amount)}`,
     `Číslo účtu: ${p.accountNumber || formatIban(p.iban)}`,
     `IBAN: ${formatIban(p.iban)}`,
     `Variabilní symbol: ${r.vs}`,
+    ...(message ? [`Zpráva pro příjemce: ${noAutoLink(message)}`] : []),
     `Splatnost: ${formatDateTimeShort(r.dueAt)}`,
   ].join('\n');
 }
@@ -1083,8 +1088,12 @@ export const createPaymentRequest: Command<PaymentRequestInput, { requestId: Id;
   return ok({ requestId: req.id, vs: req.vs }, notices);
 };
 
-/** Peníze dorazily: zapíše platbu a provede, za co klient platil. */
-function applyRequestPayment(d: ClinicState, ctx: Ctx, r: PaymentRequest): string {
+/**
+ * Peníze dorazily: zapíše platbu a provede, za co klient platil. `received` = skutečně přijatá částka
+ * (platba z účtu): dobití kreditu připíše celou, u ostatních se zapíše částka výzvy a přeplatek řeší volající
+ * (`extra` doplní do potvrzení pro klienta).
+ */
+function applyRequestPayment(d: ClinicState, ctx: Ctx, r: PaymentRequest, opts: { received?: number; extra?: string } = {}): string {
   const note = `QR platba · ${r.label}`;
   const toCredit = (why: string): string => {
     const { payment } = applyTopUp(d, ctx, r.clientId, r.amount, 'qr', r.vs);
@@ -1138,9 +1147,10 @@ function applyRequestPayment(d: ClinicState, ctx: Ctx, r: PaymentRequest): strin
     }
     case 'credit_topup':
     default: {
-      const { bonus, payment } = applyTopUp(d, ctx, r.clientId, r.amount, 'qr', r.vs);
+      const amount = Math.round(opts.received ?? r.amount);
+      const { bonus, payment } = applyTopUp(d, ctx, r.clientId, amount, 'qr', r.vs);
       r.paymentId = payment.id;
-      message = `Kredit ${formatMoney(r.amount)} připsán${bonus ? ` (+ bonus ${formatMoney(bonus)})` : ''}.`;
+      message = `Kredit ${formatMoney(amount)} připsán${bonus ? ` (+ bonus ${formatMoney(bonus)})` : ''}.`;
     }
   }
   r.status = 'paid';
@@ -1151,7 +1161,7 @@ function applyRequestPayment(d: ClinicState, ctx: Ctx, r: PaymentRequest): strin
     clientId: r.clientId,
     now: ctx.now,
     bookingId: r.bookingId,
-    vars: { částka: formatMoney(r.amount), vs: r.vs, co_zaplaceno: message },
+    vars: { částka: formatMoney(opts.received ?? r.amount), vs: r.vs, co_zaplaceno: opts.extra ? `${message} ${opts.extra}` : message },
   });
   return message;
 }
@@ -1202,6 +1212,290 @@ export const notifyPaymentSent: Command<{ requestId: Id }> = (d, input, ctx) => 
   if (ctx.actor.role === 'client' && ctx.actor.clientId !== r.clientId) return fail('Nemáte oprávnění.');
   if (r.status !== 'pending') return fail('Výzva už není aktivní.');
   r.clientNotifiedAt = ctx.now;
+  return ok(undefined);
+};
+
+/* ------------------------------------------------------------------ */
+/* Platby z účtu: Fio automaticky, ostatní banky nahraným výpisem      */
+/* ------------------------------------------------------------------ */
+
+/** Kolik plateb nejvýš zpracovat jedním příkazem (delší výpis posílá aplikace po částech). */
+export const MAX_BANK_IMPORT = 500;
+
+export interface BankImportInput {
+  source: BankPayment['source'];
+  payments: IncomingPayment[];
+}
+
+export interface BankImportReport {
+  /** Nově načtené platby. */
+  imported: number;
+  /** Uhradily platební výzvu (termín, permanentku, dobití kreditu, poplatek). */
+  paired: number;
+  /** Připsané na kredit klienta. */
+  credited: number;
+  /** Čekají, až je recepce přiřadí. */
+  unassigned: number;
+  /** Už načtené dřív (stejný pohyb z banky nebo z výpisu). */
+  duplicates: number;
+  /** Odchozí, v cizí měně nebo neúplné. */
+  skipped: number;
+}
+
+const canHandleMoney = (ctx: Ctx): boolean => ctx.actor.role === 'owner' || ctx.actor.role === 'reception';
+const MONEY_STAFF_ONLY = 'Platby z účtu vyřizuje majitel nebo recepce.';
+
+const bankText = (v: unknown, max = 200): string | undefined => {
+  if (typeof v === 'number' && Number.isFinite(v)) v = String(v);
+  if (typeof v !== 'string') return undefined;
+  const t = v.replace(/\s+/g, ' ').trim();
+  return t ? t.slice(0, max) : undefined;
+};
+
+const byRequestAge = (a: PaymentRequest, b: PaymentRequest): number => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.id < b.id ? -1 : 1);
+
+/**
+ * Peníze, které recepce už zapsala ručně a které banka ještě nepřiřadila k žádnému pohybu na účtu: potvrzená
+ * výzva nebo platba převodem stejného klienta na stejnou částku do týdne od data platby. Pohyb na účtu
+ * jsou pak ty samé peníze – nesmí se připsat podruhé.
+ */
+function recordedByStaff(d: ClinicState, clientId: Id, amount: number, date: LocalDate): { request?: PaymentRequest; payment?: PaymentRecord } | null {
+  const near = (at: LocalDateTime | undefined): boolean => !!at && Math.abs(daysBetween(dateOf(at), date)) <= 7;
+  const request = d.paymentRequests.find(
+    (r) => r.clientId === clientId && r.status === 'paid' && sameAmount(r.amount, amount) && near(r.resolvedAt) && !d.bankPayments.some((b) => b.requestId === r.id),
+  );
+  if (request) return { request };
+  const payment = d.payments.find((p) => p.clientId === clientId && p.method === 'transfer' && !p.bankPaymentId && sameAmount(p.amount, amount) && near(p.at));
+  return payment ? { payment } : null;
+}
+
+/** Záznam o přijetí peněz patří k platbě z účtu (podruhé se k jinému pohybu nepřiřadí). */
+function linkRecord(d: ClinicState, bp: BankPayment, paymentId: Id | undefined): void {
+  const rec = paymentId ? d.payments.find((p) => p.id === paymentId) : undefined;
+  if (rec) rec.bankPaymentId = bp.id;
+}
+
+/**
+ * Připíše platbu z účtu na kredit klienta a pošle mu potvrzení. Bez modulu kreditu ji nechá recepci.
+ * Automatika (ne ruční přiřazení) napřed zkontroluje, jestli stejné peníze už nezapsala recepce.
+ */
+function creditFromBank(d: ClinicState, ctx: Ctx, bp: BankPayment, clientId: Id, why: string, auto = true): void {
+  bp.clientId = clientId;
+  const recorded = auto ? recordedByStaff(d, clientId, bp.amount, dateOf(bp.at)) : null;
+  if (recorded) {
+    bp.status = 'paired';
+    if (recorded.request) {
+      bp.requestId = recorded.request.id;
+      bp.note = `${why} Platbu „${recorded.request.label}“ už potvrdila recepce – nic dalšího se nepřipisuje.`;
+    } else if (recorded.payment) {
+      recorded.payment.bankPaymentId = bp.id;
+      bp.note = `${why} Platbu převodem už ${formatDate(recorded.payment.at)} zapsala recepce – nic dalšího se nepřipisuje.`;
+    }
+    return;
+  }
+  if (!moduleOn(d, 'credit')) {
+    bp.status = 'unassigned';
+    bp.note = `${why} Kredit je vypnutý – platbu vyřiďte ručně (úhrada na recepci nebo vrácení).`;
+    return;
+  }
+  const amount = Math.round(bp.amount);
+  const { bonus, payment } = applyTopUp(d, ctx, clientId, amount, 'transfer', bp.vs);
+  payment.bankPaymentId = bp.id;
+  const bonusText = bonus ? ` (+ bonus ${formatMoney(bonus)})` : '';
+  bp.status = 'credited';
+  bp.note = `${why} Připsáno na kredit${bonusText}.`;
+  queueTemplateMessage(d, {
+    key: 'payment_received',
+    clientId,
+    now: ctx.now,
+    vars: { částka: formatMoney(amount), vs: bp.vs || 'neuveden', co_zaplaceno: `Částka je připsaná na váš kredit${bonusText}.` },
+  });
+  audit(d, ctx, 'Platba z účtu na kredit', `${formatMoney(amount)} · ${why}`, { clientId });
+}
+
+/** Platba z účtu uhradí výzvu; přeplatek jde na kredit, nižší částka celá na kredit (výzva zůstane otevřená). */
+function payRequestFromBank(d: ClinicState, ctx: Ctx, bp: BankPayment, r: PaymentRequest, by: string): void {
+  bp.clientId = r.clientId;
+  if (r.purpose !== 'credit_topup' && bp.amount < r.amount - 0.5) {
+    creditFromBank(d, ctx, bp, r.clientId, `${by}: částka je nižší než výzva „${r.label}“ (${formatMoney(r.amount)}), výzva zůstává otevřená.`);
+    return;
+  }
+  const surplus = r.purpose === 'credit_topup' ? 0 : Math.round(bp.amount - r.amount);
+  let extra = '';
+  if (surplus >= 1) {
+    if (moduleOn(d, 'credit')) {
+      const { bonus, payment } = applyTopUp(d, ctx, r.clientId, surplus, 'transfer', r.vs);
+      payment.bankPaymentId = bp.id;
+      extra = `Přeplatek ${formatMoney(surplus)} je připsaný na kredit${bonus ? ` (+ bonus ${formatMoney(bonus)})` : ''}.`;
+    } else extra = `Přeplatek ${formatMoney(surplus)} – kredit je vypnutý, vraťte ho klientovi nebo ho zapište ručně.`;
+  }
+  const message = applyRequestPayment(d, ctx, r, { received: bp.amount, extra: surplus >= 1 && moduleOn(d, 'credit') ? extra : undefined });
+  linkRecord(d, bp, r.paymentId);
+  bp.status = 'paired';
+  bp.requestId = r.id;
+  bp.note = [`${by}: ${r.label} – ${message}`, extra].filter(Boolean).join(' ');
+  audit(d, ctx, 'Přijatá QR platba', `${r.label} · ${formatMoney(bp.amount)} · ${by}`, { clientId: r.clientId, bookingId: r.bookingId });
+}
+
+/**
+ * Komu platba patří: 1) variabilní symbol otevřené výzvy, 2) jméno klienta ve zprávě pro příjemce
+ * (nebo jméno majitele účtu) a otevřená výzva na stejnou částku, 3) jinak kredit poznaného klienta.
+ * Co se poznat nedá (cizí platba, víc klientů stejného jména), čeká na recepci.
+ */
+function settleBankPayment(d: ClinicState, ctx: Ctx, bp: BankPayment, index: NameIndex): void {
+  const date = dateOf(bp.at);
+  const vs = vsKey(bp.vs);
+  let vsNote = '';
+  if (vs) {
+    // platba odeslaná před vznikem výzvy k ní nepatří (náhodná shoda VS)
+    const withVs = d.paymentRequests.filter((r) => vsKey(r.vs) === vs && dateOf(r.at) <= date);
+    const open = withVs.filter((r) => r.status === 'pending');
+    if (open.length === 1) return payRequestFromBank(d, ctx, bp, open[0], `VS ${vs}`);
+    const owners = new Set(withVs.map((r) => r.clientId));
+    if (!open.length && owners.size === 1) {
+      const clientId = withVs[0].clientId;
+      // výzvu už potvrdila recepce (nebo klient zaplatil u pultu) – tohle jsou ty peníze, nic dalšího se nepřipisuje
+      const confirmed = withVs.find((r) => r.status === 'paid' && !d.bankPayments.some((b) => b.requestId === r.id));
+      if (confirmed) {
+        bp.status = 'paired';
+        bp.clientId = clientId;
+        bp.requestId = confirmed.id;
+        bp.note = `VS ${vs}: ${confirmed.label} – platbu už dřív potvrdila recepce.`;
+        const surplus = Math.round(bp.amount - confirmed.amount);
+        linkRecord(d, bp, confirmed.paymentId);
+        if (surplus >= 1 && moduleOn(d, 'credit')) {
+          const { bonus, payment } = applyTopUp(d, ctx, clientId, surplus, 'transfer', bp.vs);
+          payment.bankPaymentId = bp.id;
+          bp.note += ` Přeplatek ${formatMoney(surplus)} je připsaný na kredit${bonus ? ` (+ bonus ${formatMoney(bonus)})` : ''}.`;
+          audit(d, ctx, 'Platba z účtu na kredit', `Přeplatek ${formatMoney(surplus)} · VS ${vs}`, { clientId });
+        } else if (surplus >= 1) bp.note += ` Přeplatek ${formatMoney(surplus)} – vraťte ho klientovi nebo ho zapište ručně.`;
+        return;
+      }
+      return creditFromBank(d, ctx, bp, clientId, `VS ${vs} patří k už vyřízené výzvě „${withVs[0].label}“.`);
+    }
+    vsNote = open.length > 1 ? `VS ${vs} má víc otevřených výzev. ` : `VS ${vs} nepatří žádné výzvě. `;
+  }
+  const payer = identifyPayer(d, bp, index);
+  if (payer.client) {
+    const client = payer.client;
+    const by = payer.by === 'account' ? 'Majitel účtu' : 'Jméno ve zprávě';
+    const open = d.paymentRequests.filter((r) => r.status === 'pending' && r.clientId === client.id && dateOf(r.at) <= date).sort(byRequestAge);
+    const exact = open.find((r) => sameAmount(r.amount, bp.amount));
+    if (exact) return payRequestFromBank(d, ctx, bp, exact, by);
+    // jiná částka bez VS: záměr neznáme (dobití kreditu, záloha…) – připíše se celá na kredit
+    return creditFromBank(d, ctx, bp, client.id, `${vsNote}${by}: ${clientName(client)}${open.length ? ', žádná otevřená výzva na tuto částku' : ''}.`);
+  }
+  bp.status = 'unassigned';
+  bp.note = payer.ambiguous
+    ? `${vsNote}Stejné jméno má víc klientů (${payer.ambiguous.length}) – vyberte, komu platba patří.`
+    : `${vsNote}Ve zprávě pro příjemce není jméno klienta z kartotéky.`;
+}
+
+/**
+ * Načte příchozí platby z účtu provozovny (Fio automaticky, ostatní banky z nahraného výpisu) a spáruje je.
+ * Stejná platba se nenačte dvakrát; platby se zpracují od nejstarší (první uhradí výzvu, opakovaná jde na kredit).
+ */
+export const importBankPayments: Command<BankImportInput, BankImportReport> = (d, input, ctx) => {
+  if (!canHandleMoney(ctx)) return fail(MONEY_STAFF_ONLY);
+  if (input.source !== 'fio' && input.source !== 'statement') return fail('Neznámý zdroj plateb.');
+  if (!Array.isArray(input.payments)) return fail('Chybí seznam plateb.');
+  if (input.payments.length > MAX_BANK_IMPORT) return fail(`Najednou lze zpracovat nejvýš ${MAX_BANK_IMPORT} plateb.`);
+  const report: BankImportReport = { imported: 0, paired: 0, credited: 0, unassigned: 0, duplicates: 0, skipped: 0 };
+  const known = new Set(d.bankPayments.map((b) => b.id));
+  const valid: { p: IncomingPayment; id: Id; amount: number }[] = [];
+  for (const p of input.payments) {
+    const rawId = bankText(p?.id, 300);
+    const amount = typeof p?.amount === 'number' && Number.isFinite(p.amount) ? Math.round(p.amount * 100) / 100 : NaN;
+    const currency = bankText(p?.currency)?.toUpperCase();
+    if (!rawId || !isValidLocalDate(p.date) || !(amount > 0) || amount > 10_000_000 || (currency && currency !== 'CZK')) {
+      report.skipped++;
+      continue;
+    }
+    const id = bankPaymentKey(input.source, rawId);
+    if (known.has(id)) {
+      report.duplicates++;
+      continue;
+    }
+    known.add(id);
+    valid.push({ p, id, amount });
+  }
+  valid.sort((a, b) => (a.p.date < b.p.date ? -1 : a.p.date > b.p.date ? 1 : 0));
+  const index = nameIndex(d.clients);
+  for (const { p, id, amount } of valid) {
+    const bp: BankPayment = {
+      id,
+      at: `${p.date}T00:00`,
+      amount,
+      vs: vsKey(bankText(p.vs, 20)).slice(0, 10) || undefined,
+      message: bankText(p.message),
+      counterName: bankText(p.counterName, 120),
+      counterAccount: bankText(p.counterAccount, 60),
+      source: input.source,
+      status: 'unassigned',
+      note: '',
+      importedAt: ctx.now,
+    };
+    settleBankPayment(d, ctx, bp, index);
+    if (bp.status !== 'unassigned') {
+      bp.resolvedAt = ctx.now;
+      bp.resolvedBy = ctx.actor.name;
+    }
+    d.bankPayments.push(bp);
+    report.imported++;
+    if (bp.status === 'paired') report.paired++;
+    else if (bp.status === 'credited') report.credited++;
+    else report.unassigned++;
+  }
+  if (report.imported) {
+    const from = input.source === 'fio' ? 'z Fio' : 'z výpisu';
+    audit(d, ctx, 'Platby z účtu', `${report.imported} ${from}: spárováno ${report.paired}, na kredit ${report.credited}, k přiřazení ${report.unassigned}`);
+  }
+  return ok(report, report.imported ? [bankImportSummary(report)] : []);
+};
+
+/** „Spárováno 3, na kredit 1, k přiřazení 2.“ */
+export function bankImportSummary(r: BankImportReport): string {
+  if (!r.imported) return r.duplicates ? 'Všechny platby z výpisu už systém zná.' : 'Ve výpisu nejsou žádné příchozí platby v Kč.';
+  const parts = [r.paired && `spárováno ${r.paired}`, r.credited && `na kredit ${r.credited}`, r.unassigned && `k přiřazení ${r.unassigned}`].filter(Boolean);
+  const head = `Načteno ${countLabel(r.imported, ['platba', 'platby', 'plateb'])}`;
+  return `${head}: ${parts.join(', ')}.${r.duplicates ? ` ${countLabel(r.duplicates, ['platba', 'platby', 'plateb'])} už systém znal.` : ''}`;
+}
+
+/** Recepce přiřadí platbu klientovi: uhradí jeho otevřenou výzvu, nebo ji připíše na kredit. */
+export const assignBankPayment: Command<{ bankPaymentId: Id; clientId: Id; requestId?: Id }, { message: string }> = (d, input, ctx) => {
+  if (!canHandleMoney(ctx)) return fail(MONEY_STAFF_ONLY);
+  const bp = d.bankPayments.find((b) => b.id === input.bankPaymentId);
+  if (!bp) return fail('Platba neexistuje.');
+  if (bp.status !== 'unassigned' && bp.status !== 'ignored') return fail('Platba je už vyřízená.');
+  const client = getClient(d, input.clientId);
+  if (!client) return fail('Klient neexistuje.');
+  if (client.anonymizedAt) return fail(ANONYMIZED);
+  const by = `Přiřadil(a) ${ctx.actor.name}`;
+  if (input.requestId) {
+    const r = d.paymentRequests.find((x) => x.id === input.requestId);
+    if (!r || r.clientId !== client.id) return fail('Výzva k platbě nepatří tomuto klientovi.');
+    if (r.status !== 'pending') return fail('Výzva už není otevřená.');
+    if (r.purpose !== 'credit_topup' && bp.amount < r.amount - 0.5) return fail(`Částka ${formatMoney(bp.amount)} nestačí na výzvu (${formatMoney(r.amount)}). Připište ji na kredit.`);
+    payRequestFromBank(d, ctx, bp, r, by);
+  } else {
+    if (!moduleOn(d, 'credit')) return fail('Kredit je vypnutý – vyberte výzvu, kterou platba hradí.');
+    creditFromBank(d, ctx, bp, client.id, `${by}.`, false);
+  }
+  bp.resolvedAt = ctx.now;
+  bp.resolvedBy = ctx.actor.name;
+  return ok({ message: bp.note }, [bp.note]);
+};
+
+/** Platba nepatří klientovi (nájem, pojišťovna, vrácení od dodavatele…) – zmizí ze seznamu k přiřazení. */
+export const ignoreBankPayment: Command<{ bankPaymentId: Id; reason?: string }> = (d, input, ctx) => {
+  if (!canHandleMoney(ctx)) return fail(MONEY_STAFF_ONLY);
+  const bp = d.bankPayments.find((b) => b.id === input.bankPaymentId);
+  if (!bp) return fail('Platba neexistuje.');
+  if (bp.status !== 'unassigned') return fail('Platba je už vyřízená.');
+  bp.status = 'ignored';
+  bp.note = bankText(input.reason) ?? 'Nepatří klientovi.';
+  bp.resolvedAt = ctx.now;
+  bp.resolvedBy = ctx.actor.name;
   return ok(undefined);
 };
 

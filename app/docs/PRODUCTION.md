@@ -15,7 +15,7 @@ engine (`src/engine/*`) jako aplikace.
 | Server | jedna Supabase Edge Function `api` (stejný kód běží lokálně v Node pro vývoj a testy) |
 | Web | statický build (Cloudflare Pages) |
 | Zprávy klientům | jen e-maily přes Brevo (EU); SMS se nepoužívají (kód vypnutý přepínačem `SMS_ENABLED` v `src/engine/channels.ts`) |
-| Platby | na místě, QR Platba (ruční potvrzení, volitelně automatické párování přes Fio API); karta online vypnutá |
+| Platby | na místě, QR Platba (VS + celé jméno klienta ve zprávě); platby z účtu se párují podle VS a jména (Fio API automaticky, ostatní banky nahraným výpisem GPC/CSV), jde i ruční potvrzení; karta online vypnutá |
 | Klinické poznámky | v ostrém provozu vypnuté (`settings.features.clinicalNotes = false`) |
 | Spuštění | 1) recepce a terapeuti, 2) klientský portál |
 
@@ -48,7 +48,7 @@ prohlížeč (klient)    ── jen vlastní data + anonymní obsazenost ─┤
   vlastní záznamy a obsazenost ostatních termínů bez jmen a plateb (`projectForClient`). Portál s ní
   počítá volné termíny stejně jako dnes.
 - **Automatika běží na serveru** (`POST /api/cron` každých 5 minut): docházka, připomínky, propadání
-  náhrad a nabídek, odeslání zpráv z fronty, párování QR plateb z Fio.
+  náhrad a nabídek, odeslání zpráv z fronty, načtení a párování plateb z Fio.
 - **Zprávy:** v ostrém provozu (`settings.messaging.deliver = true`) vznikají ve stavu `queued`,
   server je odešle přes Brevo a zapíše výsledek (`recordDeliveries`: `sent` / opakování / `failed`).
   SMS, která zůstala ve frontě ze starších dat, se neodešle – server ji označí jako neodeslanou (`skipped`)

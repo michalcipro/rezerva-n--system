@@ -90,3 +90,44 @@
   align-items: center;
   gap: var(--space-2);
 }
+
+/* ---------- Platby z účtu (Vstupy a platby) ---------- */
+.pay-bank { display: flex; flex-direction: column; gap: var(--space-3); }
+.pay-bank__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pay-bank__row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding-block: var(--space-2-5);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.pay-bank__row:last-child { border-bottom: 0; }
+.pay-bank__money { display: flex; flex-direction: column; min-width: 0; }
+.pay-bank__money strong { font-weight: var(--weight-semibold); }
+.pay-bank__date,
+.pay-bank__note {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+.pay-bank__what { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pay-bank__payer { overflow-wrap: anywhere; }
+.pay-bank__payer .link { font-weight: var(--weight-medium); text-align: left; }
+.pay-bank__note { overflow-wrap: anywhere; }
+.pay-bank__actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-1-5); flex-wrap: wrap; }
+.pay-bank__recent { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+.pay-bank__recent .pay-bank__list { align-self: stretch; }
+.pay-bank__summary { margin: 0; }
+.pay-assign { display: flex; flex-direction: column; gap: var(--space-4); }
+@container (max-width: 560px) {
+  .pay-bank__row { grid-template-columns: minmax(0, 1fr) auto; }
+  .pay-bank__what { grid-column: 1 / -1; grid-row: 2; }
+  .pay-bank__actions { grid-column: 2; grid-row: 1; }
+}
