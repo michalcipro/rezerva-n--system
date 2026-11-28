@@ -34,10 +34,10 @@ GitHub přesměruje na doménu a aplikace je obslouží.
   **vypnuté** (při auditu se omylem objevil ve výpisu relace).
 - **Tajné hodnoty (nastavené):** `PLATFORM_ADMIN_EMAILS`, `SECRETS_KEY`, `CRON_SECRET`, `UNSUBSCRIBE_SECRET`,
   `ALLOWED_ORIGINS` (jen bookacek.cz a www.bookacek.cz), `PUBLIC_API_URL`, `PUBLIC_APP_URL` = https://bookacek.cz,
-  `SUPPORT_EMAIL` = hello@bookacek.cz, `PLATFORM_NAME` = Bookáček, `APP_ANON_KEY`, `APP_SERVICE_KEY`
+  `SUPPORT_EMAIL` = hello@bookacek.cz, `PLATFORM_NAME` = Bookáček, `APP_ANON_KEY`, `APP_SERVICE_KEY`,
+  `BREVO_API_KEY`, `MAIL_FROM` = hello@bookacek.cz, `MAIL_FROM_NAME` = Bookáček
   (web: `VITE_PLATFORM_NAME`, `VITE_SUPPORT_EMAIL`, `VITE_PLATFORM_LOGO`, `VITE_PLATFORM_ICON`).
   - `SECRETS_KEY` se nesmí měnit: šifruje tokeny bank provozoven (AES-GCM vázané na provozovnu).
-  - **Chybí:** `BREVO_API_KEY`, `MAIL_FROM`, `MAIL_FROM_NAME`.
 - **Automatika:** `pg_cron` úloha `rezervace-automatika` každých 5 minut volá `/api/cron`. Tajemství a adresa
   jsou ve Vault (`rezervace_cron_secret`, `rezervace_cron_url`). Výsledky posledních volání: tabulka
   `net._http_response` (drží se asi 6 hodin).
@@ -56,20 +56,24 @@ GitHub přesměruje na doménu a aplikace je obslouží.
   - **Heslo zadané před ověřením e-mailu se zahodí** (spouštěč `app_clear_unverified_password` na `auth.users`,
     migrace `20261128000000_security`): nikdo si nemůže předem zaregistrovat cizí e-mail s vlastním heslem a po
     prvním přihlášení majitele schránky se dostat do jeho účtu. Proto se heslo nastavuje až po přihlášení.
-  - **Do nastavení vlastního SMTP (Brevo):** Supabase posílá e-maily jen členům organizace (vlastníkovi
-    platformy), nejvýš pár za hodinu. Majitelé provozoven se zatím přihlašují odkazem z konzole.
+- **E-maily (Brevo, nastaveno 28. 11. 2026):**
+  - **Doména `bookacek.cz` je v Brevu ověřená:** DNS u Webglobe – TXT `brevo-code:…`, CNAME
+    `brevo1._domainkey` a `brevo2._domainkey` (DKIM), TXT `_dmarc` = `v=DMARC1; p=none; rua=mailto:rua@dmarc.brevo.com`.
+    Odesílatel **Bookáček <hello@bookacek.cz>**. Záznamy SPF a `default._domainkey` patří schránce u Webglobe.
+  - **Přihlašovací e-maily** (kód, odkaz): Supabase Auth přes SMTP Breva (`smtp-relay.brevo.com`, port 587,
+    Authentication → Emails → SMTP Settings). Limit 30 e-mailů za hodinu, stejné adrese nejdřív po 60 s.
+  - **E-maily aplikace** (pozvánky, potvrzení, připomínky): API Breva, klíč `BREVO_API_KEY` jen s právem
+    „Transactional email“. Že server odesílání vidí, pozná se na odpovědi automatiky: `licenseDigest` není „vypnuto“.
+  - **Oba klíče platí do 28. 11. 2027** (API klíč navíc vyprší po 90 dnech bez použití). **V listopadu 2027
+    vygenerovat nové** a vložit na stejná místa: jinak přestanou chodit přihlašovací kódy i zprávy klientům.
+  - V Brevu **nezapínat** „Activate for API keys“ (blokování neznámých IP adres): server volá z proměnlivých adres.
+  - Tarif zdarma: 300 e-mailů denně dohromady. Stav účtu: Brevo → Deliverability Center.
 
 ## Co zbývá před prvním zákazníkem
 
 0. **Údaje provozovatele:** Open tennis group s.r.o. (IČO 04153235, neplátce DPH) je doplněná ve smlouvách a vzorech,
    e-mail hello@bookacek.cz a web https://bookacek.cz také. Zbývá telefon a číslo účtu provozovatele.
-1. **Brevo:**
-   - Účet a ověřená odesílací adresa nebo doména (DKIM).
-   - SMTP klíč do Supabase → Authentication → Emails → SMTP Settings
-     (`smtp-relay.brevo.com`, port 587).
-   - API klíč do Edge Functions → Secrets jako `BREVO_API_KEY`.
-   - Pak nastavit `MAIL_FROM` a `MAIL_FROM_NAME`, české šablony s kódem a vyšší limit e-mailů.
-   - Bez toho zákazníkům nepřijde pozvánka ani přihlašovací e-mail.
+1. ~~Brevo~~ – hotovo (viz E-maily výše). Zbývá jen schválení účtu Brevem („Pending validation“), pokud ještě trvá.
 2. ~~Tarif Supabase Pro~~ – hotovo (projekt `bookacek` v organizaci Sensotrix).
 3. ~~Vlastní doména~~ – hotovo: bookacek.cz (DNS u Webglobe na GitHub Pages). V GitHub → Settings → Pages
    po vydání certifikátu zapnout **Enforce HTTPS**.
