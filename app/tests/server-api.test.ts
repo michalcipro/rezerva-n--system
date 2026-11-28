@@ -7,7 +7,7 @@ import { devAuth } from '../server/auth';
 import { createApi, type LicenseDigestItem } from '../server/api';
 import { licenseDigestText } from '../server/digest';
 import { chunksToState } from '../server/core/state';
-import { decryptSecret } from '../server/core/secrets';
+import { decryptSecret, secretContext } from '../server/core/secrets';
 import { createEdgeHandler } from '../server/edge';
 import { tenantAppUrl, tenantInviteEmail } from '../server/invite';
 import { createAresClient } from '../server/providers/ares';
@@ -68,7 +68,9 @@ async function login(name: string, email: string): Promise<void> {
   tokens[name] = (await auth.issue(email)).token;
 }
 
-const cmd = (as: string, name: string, input: unknown, commandId = `t${String(++n).padStart(7, '0')}`, retry = false, tenant?: string) =>
+/** ID akce ve tvaru z prohlížeče (čas v base36 – podle hodin testu – a 8 znaků). */
+const cid = (tag = String(++n)): string => `${CLOCK.getTime().toString(36)}-${tag.toLowerCase().replace(/[^0-9a-z]/g, '').padStart(8, '0').slice(-8)}`;
+const cmd = (as: string, name: string, input: unknown, commandId = cid(), retry = false, tenant?: string) =>
   call<CommandResponse & { duplicate?: boolean }>('POST', '/command', { as, body: { name, input, commandId, retry }, tenant });
 
 async function staffState(as: string, tenant?: string): Promise<{ version: number; state: ClinicState }> {
@@ -298,8 +300,8 @@ describe('API platformy', () => {
     const s2 = freeSlot(state, jana.id, '2026-11-19', 12);
     const pay = { payment: { method: 'onsite' } };
 
-    const own = await cmd('jana', 'createBooking', { ...s1, ...pay, clientId: jana.id }, 'janabook01');
-    expect(own.body).toMatchObject({ ok: true, value: 'b_janabook01-0' });
+    const own = await cmd('jana', 'createBooking', { ...s1, ...pay, clientId: jana.id }, cid('janabook'));
+    expect(own.body).toMatchObject({ ok: true, value: `b_${cid('janabook')}-0` });
     expect(own.body.ok && 'changes' in own.body && own.body.changes).toBeFalsy(); // klient nedostává části stavu
 
     const foreign = await cmd('jana', 'createBooking', { ...s2, ...pay, clientId: petr.id });
@@ -321,12 +323,12 @@ describe('API platformy', () => {
     const jana = view.body.state.clients[0];
     const { state } = await staffState('owner');
     const input = { ...freeSlot(state, jana.id, '2026-11-20'), clientId: jana.id, payment: { method: 'onsite' } };
-    const first = await cmd('jana', 'createBooking', input, 'dupl000001');
+    const first = await cmd('jana', 'createBooking', input, cid('dupl0001'));
     expect(first.body.ok).toBe(true);
-    const retry = await cmd('jana', 'createBooking', input, 'dupl000001', true);
+    const retry = await cmd('jana', 'createBooking', input, cid('dupl0001'), true);
     expect(retry.body).toMatchObject({ ok: true, duplicate: true });
     const after = await staffState('owner');
-    expect(after.state.bookings.filter((b) => b.id === 'b_dupl000001-0')).toHaveLength(1);
+    expect(after.state.bookings.filter((b) => b.id === `b_${cid('dupl0001')}-0`)).toHaveLength(1);
   });
 
   it('personál dostane změněné části a dočte jen rozdíl', async () => {
@@ -465,7 +467,10 @@ describe('API platformy', () => {
     expect(r.body.map((x) => x.key)).toEqual(['fio_token']);
     const raw = await db.query<{ value: string }>('select value from app.clinic_secrets where key = $1', ['fio_token']);
     expect(raw.rows[0].value).not.toContain(token);
-    expect(await decryptSecret(SECRETS_KEY, raw.rows[0].value)).toBe(token);
+    expect(raw.rows[0].value.startsWith('v2.')).toBe(true);
+    expect(await decryptSecret(SECRETS_KEY, raw.rows[0].value, secretContext(tenantA.id, 'fio_token'))).toBe(token);
+    // šifra je vázaná na provozovnu: v jiné provozovně ji nejde rozšifrovat
+    await expect(decryptSecret(SECRETS_KEY, raw.rows[0].value, secretContext('00000000-0000-0000-0000-000000000000', 'fio_token'))).rejects.toThrow();
     const cleared = await call<{ key: string }[]>('PUT', `/platform/tenants/${tenantA.id}/secrets`, { as: 'platforma', tenant: null, body: { fioToken: null } });
     expect(cleared.body).toEqual([]);
   });
@@ -493,6 +498,19 @@ describe('API platformy', () => {
     const r = await call<{ ok: boolean; clinics: { slug: string }[] }>('POST', '/cron', { headers: { 'x-cron-secret': CRON }, tenant: null });
     expect(r.status).toBe(200);
     expect(r.body.clinics.map((c) => c.slug).sort()).toEqual([A, 'studio-b']);
+  });
+
+  it('ID akcí automatiky si klient nezabere předem (vyhrazený tvar s podtržítkem, minuta v UTC)', async () => {
+    // dřív: klient poslal libovolnou akci s ID „cron-<minuta>“ a automatika v tu minutu neproběhla (duplicitní ID)
+    const minute = CLOCK.toISOString().slice(0, 16).replace(/\D/g, '');
+    expect((await call('POST', '/command', { as: 'jana', body: { name: 'setConsent', input: {}, commandId: `cron_${minute}` } })).status).toBe(400);
+    expect((await call('POST', '/command', { as: 'jana', body: { name: 'setConsent', input: {}, commandId: 'fio_123456789' } })).status).toBe(400);
+    // ID akcí od klienta mají tvar z prohlížeče a čas nejvýš 30 dní od serveru – staré cizí ID nejde zopakovat
+    expect((await call('POST', '/command', { as: 'jana', body: { name: 'setConsent', input: {}, commandId: 'cron-202611170900' } })).status).toBe(400);
+    const old = `${(CLOCK.getTime() - 31 * 24 * 3600 * 1000).toString(36)}-abcdefgh`;
+    const tooOld = await call<{ error: string }>('POST', '/command', { as: 'jana', body: { name: 'setConsent', input: {}, commandId: old } });
+    expect(tooOld.status).toBe(400);
+    expect(tooOld.body.error).toContain('datum a čas');
   });
 
   it('CORS jen pro povolený původ (včetně hlaviček provozovny)', async () => {

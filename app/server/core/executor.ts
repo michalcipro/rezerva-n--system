@@ -28,8 +28,28 @@ export interface ExecFail {
 }
 export type ExecResult = ExecOk | ExecFail;
 
-/** Identifikátor příkazu od klienta: jen písmena, číslice a pomlčky (určuje ID nových záznamů). */
-export const isValidCommandId = (id: unknown): id is string => typeof id === 'string' && /^[a-z0-9-]{8,40}$/i.test(id);
+
+/**
+ * ID akce z prohlížeče: <čas vzniku v base36>-<8 náhodných znaků> (src/store/server.ts, newCommandId); určuje
+ * i ID nových záznamů. ID, která vytváří server (automatika cron_…, banka fio_…, doručení deliv_…, registrace
+ * reg_…), mají podtržítko – tento tvar ho nepřipustí, klient si je tak nemůže zabrat předem a automatiku zablokovat.
+ */
+const CLIENT_COMMAND_ID = /^([0-9a-z]{6,11})-[0-9a-z]{8}$/;
+/** Jak daleko smí být čas v ID akce od času serveru (akce čekající offline, nepřesné hodiny zařízení). */
+export const COMMAND_ID_WINDOW_MS = 30 * 24 * 3600 * 1000;
+
+/**
+ * Kontrola ID akce od klienta: tvar z prohlížeče a čas vzniku nejvýš 30 dní od času serveru. Starší ID nejde
+ * poslat znovu (záznamy o provedených akcích se drží 400 dní) – nikdo tak nezopakuje cizí akci se stejnými ID
+ * nových záznamů. `format` = špatný tvar, `time` = čas mimo okno (špatně nastavené hodiny v zařízení).
+ */
+export function checkClientCommandId(id: unknown, nowMs: number): 'ok' | 'format' | 'time' {
+  if (typeof id !== 'string') return 'format';
+  const m = CLIENT_COMMAND_ID.exec(id);
+  if (!m) return 'format';
+  const t = parseInt(m[1], 36);
+  return Number.isFinite(t) && Math.abs(t - nowMs) <= COMMAND_ID_WINDOW_MS ? 'ok' : 'time';
+}
 
 const MAX_ATTEMPTS = 4;
 

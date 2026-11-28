@@ -32,9 +32,9 @@ import { commandFor } from '../src/engine/registry';
 import { clientName, getClient } from '../src/engine/selectors';
 import { addDays, dateOf } from '../src/engine/time';
 import { safeEqual, type AuthService, type AuthUser, type DevAuth } from './auth';
-import { ClinicEngine, isValidCommandId } from './core/executor';
+import { checkClientCommandId, ClinicEngine } from './core/executor';
 import { projectForClient } from './core/projection';
-import { encryptSecret } from './core/secrets';
+import { encryptSecret, secretContext } from './core/secrets';
 import { stateToChunkJson } from './core/state';
 import { pragueNow } from './core/time';
 import { verifyUnsubscribe } from './core/unsubscribe';
@@ -432,7 +432,8 @@ export function createApi(deps: ApiDeps): (req: Request) => Promise<Response> {
   }
 
   function newCommandId(prefix: string): string {
-    return `${prefix}-${crypto.randomUUID()}`.slice(0, 40);
+    // podtržítko: ID od klienta ho mít nesmí (checkClientCommandId), takže si serverové ID nikdo nezabere předem
+    return `${prefix}_${crypto.randomUUID()}`.slice(0, 40);
   }
 
   function requireOwner(r: Resolved): asserts r is Extract<Resolved, { kind: 'staff' }> {
@@ -637,7 +638,9 @@ export function createApi(deps: ApiDeps): (req: Request) => Promise<Response> {
     const entry = commandFor(name, role);
     if (entry === 'unknown') throw new HttpError(400, 'Neznámá akce.');
     if (entry === 'forbidden') throw new HttpError(403, 'K této akci nemáte oprávnění.', 'forbidden');
-    if (!isValidCommandId(body.commandId)) throw new HttpError(400, 'Neplatné ID akce.');
+    const idCheck = checkClientCommandId(body.commandId, clock().getTime());
+    if (idCheck === 'time') throw new HttpError(400, 'Akci se nepodařilo ověřit – zkontrolujte prosím datum a čas v zařízení.');
+    if (idCheck !== 'ok') throw new HttpError(400, 'Neplatné ID akce.');
     const invalid = validateInput(name, role, body.input);
     if (invalid) throw new HttpError(400, invalid);
     const input = body.input as Record<string, unknown>;
@@ -915,7 +918,7 @@ export function createApi(deps: ApiDeps): (req: Request) => Promise<Response> {
         const token = String(b.fioToken).trim();
         if (!/^[A-Za-z0-9]{20,200}$/.test(token)) throw new HttpError(400, 'Token Fio má tvar dlouhého řetězce písmen a číslic.');
         if (!deps.secretsKey) throw new HttpError(500, 'Na serveru chybí klíč pro šifrování (SECRETS_KEY).', 'server_error');
-        await store.setClinicSecret(id, 'fio_token', await encryptSecret(deps.secretsKey, token));
+        await store.setClinicSecret(id, 'fio_token', await encryptSecret(deps.secretsKey, token, secretContext(id, 'fio_token')));
       } else {
         await store.setClinicSecret(id, 'fio_token', null);
       }
@@ -930,7 +933,8 @@ export function createApi(deps: ApiDeps): (req: Request) => Promise<Response> {
   async function cron(req: Request): Promise<Response> {
     checkSecret(req, 'x-cron-secret', deps.cronSecret);
     const holder = crypto.randomUUID();
-    if (!(await store.acquireLock('cron', holder, 240))) return json(req, 200, { ok: true, skipped: 'Automatika už běží.' });
+    // zámek déle, než smí běžet Edge Function (400 s): dva běhy se nepřekryjí ani při pomalém odesílání
+    if (!(await store.acquireLock('cron', holder, 450))) return json(req, 200, { ok: true, skipped: 'Automatika už běží.' });
     try {
       return json(req, 200, await runCron());
     } finally {
@@ -949,8 +953,9 @@ export function createApi(deps: ApiDeps): (req: Request) => Promise<Response> {
         report.push(item);
         continue;
       }
-      const minute = now().replace(/[^0-9]/g, '');
-      const processes = await engine.execute(clinic.id, runProcesses, {}, { actor: SYSTEM_ACTOR, now: now(), commandId: `cron-${minute}` });
+      // minuta v UTC (při změně času se neopakuje) a vyhrazený tvar ID, který klient poslat nemůže
+      const minute = clock().toISOString().slice(0, 16).replace(/\D/g, '');
+      const processes = await engine.execute(clinic.id, runProcesses, {}, { actor: SYSTEM_ACTOR, now: now(), commandId: `cron_${minute}` });
       item.processes = processes.ok ? { version: processes.version, changed: processes.changes.length } : { error: processes.error };
       for (const job of deps.cronJobs ?? []) {
         try {

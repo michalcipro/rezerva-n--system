@@ -1,6 +1,6 @@
 import { createApi, type CronContext } from './api';
 import { supabaseAuth } from './auth';
-import { decryptSecret } from './core/secrets';
+import { decryptSecret, secretContext } from './core/secrets';
 import { bankJob, deliveryJob } from './cron';
 import { licenseDigestMailer } from './digest';
 import { createBrevoMessenger } from './providers';
@@ -80,7 +80,7 @@ export function createEdgeHandler(env: Env): (req: Request) => Promise<Response>
     const secrets = await store.getClinicSecrets(clinicId);
     if (secrets.fio_token && secretsKey) {
       try {
-        return await decryptSecret(secretsKey, secrets.fio_token);
+        return await decryptSecret(secretsKey, secrets.fio_token, secretContext(clinicId, 'fio_token'));
       } catch {
         log('Token Fio provozovny nejde rozšifrovat (změněný SECRETS_KEY?)', { clinicId });
         return null;

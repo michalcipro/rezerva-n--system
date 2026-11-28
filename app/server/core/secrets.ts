@@ -1,6 +1,8 @@
 /**
  * Šifrování tajných údajů provozoven (např. token Fio) před uložením do databáze.
- * AES-GCM s klíčem odvozeným z proměnné SECRETS_KEY (mimo databázi). Formát: v1.<iv>.<šifra> (base64url).
+ * AES-GCM s klíčem odvozeným z proměnné SECRETS_KEY (mimo databázi). Formát: v2.<iv>.<šifra> (base64url);
+ * v2 váže šifru na provozovnu a název údaje (additional data „<clinicId>:<key>“) – šifru z jiného řádku
+ * databáze nejde podstrčit jiné provozovně. Starší v1 (bez vazby) se jen čte.
  */
 
 const enc = new TextEncoder();
@@ -23,15 +25,21 @@ async function keyFrom(material: string): Promise<CryptoKey> {
   return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
 }
 
-export async function encryptSecret(material: string, plaintext: string): Promise<string> {
+/** Vazba šifry na místo uložení: provozovna a název údaje (např. „<clinicId>:fio_token“). */
+export const secretContext = (clinicId: string, key: string): string => `${clinicId}:${key}`;
+
+export async function encryptSecret(material: string, plaintext: string, context: string): Promise<string> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await keyFrom(material), enc.encode(plaintext)));
-  return `v1.${b64url(iv)}.${b64url(data)}`;
+  const data = new Uint8Array(
+    await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(context) }, await keyFrom(material), enc.encode(plaintext)),
+  );
+  return `v2.${b64url(iv)}.${b64url(data)}`;
 }
 
-export async function decryptSecret(material: string, ciphertext: string): Promise<string> {
+export async function decryptSecret(material: string, ciphertext: string, context: string): Promise<string> {
   const [v, iv, data] = ciphertext.split('.');
-  if (v !== 'v1' || !iv || !data) throw new Error('Neznámý formát tajného údaje.');
-  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64url(iv) }, await keyFrom(material), fromB64url(data));
+  if ((v !== 'v1' && v !== 'v2') || !iv || !data) throw new Error('Neznámý formát tajného údaje.');
+  const params: AesGcmParams = v === 'v2' ? { name: 'AES-GCM', iv: fromB64url(iv), additionalData: enc.encode(context) } : { name: 'AES-GCM', iv: fromB64url(iv) };
+  const plain = await crypto.subtle.decrypt(params, await keyFrom(material), fromB64url(data));
   return dec.decode(plain);
 }

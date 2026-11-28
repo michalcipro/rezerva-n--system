@@ -59,7 +59,8 @@ export function supabaseAuth(cfg: SupabaseAuthConfig): AuthService {
       }
       const u = (await res.json()) as { id?: string; email?: string; email_confirmed_at?: string | null; confirmed_at?: string | null };
       if (!u.id || !u.email) return null;
-      const user: AuthUser = { id: u.id, email: u.email.toLowerCase(), emailVerified: !!(u.email_confirmed_at ?? u.confirmed_at) };
+      // jen ověřený e-mail (confirmed_at pokrývá i potvrzený telefon – na něm role ani vlastník platformy stát nesmí)
+      const user: AuthUser = { id: u.id, email: u.email.toLowerCase(), emailVerified: !!u.email_confirmed_at };
       if (verified.size > 2000) verified.clear();
       verified.set(token, { user, until: now + VERIFY_TTL_MS });
       return user;

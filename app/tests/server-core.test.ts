@@ -136,6 +136,29 @@ describe('server nad Postgresem', () => {
     await db.exec('reset role');
   });
 
+  it('funkce v public nespustí anon ani authenticated – ani nově přidané (výchozí oprávnění Supabase)', async () => {
+    // jako v Supabase: výchozí oprávnění dávají novým funkcím v public EXECUTE i rolím anon a authenticated
+    const db = new PGlite();
+    await db.exec(SUPABASE_ROLES_SQL);
+    await db.exec(`grant usage on schema public to anon, authenticated, service_role;
+      alter default privileges in schema public grant all on functions to anon, authenticated, service_role;`);
+    for (const m of MIGRATIONS) await db.exec(m);
+    const exposed = async (): Promise<string[]> =>
+      (
+        await db.query<{ fn: string }>(
+          `select p.oid::regprocedure::text as fn from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+            where n.nspname = 'public' and (has_function_privilege('anon', p.oid, 'EXECUTE') or has_function_privilege('authenticated', p.oid, 'EXECUTE'))`,
+        )
+      ).rows.map((r) => r.fn);
+    expect(await exposed()).toEqual([]);
+    // budoucí migrace zapomene REVOKE: nová funkce ani nové přetížení nesmí být volatelné přes /rest/v1/rpc
+    await db.exec(`create function public.app_new_helper(p uuid) returns int language sql security definer set search_path = app, public as 'select 1';
+      create function public.app_get_chunks(p_clinic uuid, p_since bigint, p_limit integer) returns int language sql security definer set search_path = app, public as 'select 1';`);
+    expect(await exposed()).toEqual([]);
+    const svc = await db.query<{ ok: boolean }>(`select has_function_privilege('service_role', 'public.app_new_helper(uuid)', 'EXECUTE') as ok`);
+    expect(svc.rows[0].ok).toBe(true);
+  });
+
   it('whoami vrátí roli personálu a propojeného klienta', async () => {
     const db = await freshDb();
     const store = createSqlStore((sql, params) => db.query(sql, params));

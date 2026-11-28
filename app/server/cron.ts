@@ -99,7 +99,7 @@ export function deliveryJob(cfg: DeliveryConfig): (ctx: CronContext) => Promise<
     }
     if (!results.length) return { messages: { sent: 0, failed: 0, stopped } };
     // náhodné ID: stejná zpráva se může zkoušet znovu i během stejné minuty
-    const saved = await engine.execute(clinicId, recordDeliveries, { results }, { actor: SYSTEM, now: now(), commandId: `deliv-${crypto.randomUUID()}`.slice(0, 40) });
+    const saved = await engine.execute(clinicId, recordDeliveries, { results }, { actor: SYSTEM, now: now(), commandId: `deliv_${crypto.randomUUID()}`.slice(0, 40) });
     if (!saved.ok) {
       log('Výsledek odeslání se nepodařilo zapsat', { error: saved.error });
       return { messages: { error: saved.error } };
@@ -145,7 +145,7 @@ export function bankJob(cfg: BankConfig): (ctx: CronContext) => Promise<Record<s
     let confirmed = 0;
     const overpaid: string[] = [];
     for (const m of matches) {
-      const r = await engine.execute(clinicId, confirmPaymentRequest, { requestId: m.requestId }, { actor: BANK, now: now(), commandId: `fio-${m.transactionId}`.slice(0, 40) });
+      const r = await engine.execute(clinicId, confirmPaymentRequest, { requestId: m.requestId }, { actor: BANK, now: now(), commandId: `fio_${m.transactionId}`.slice(0, 40) });
       if (r.ok && !r.duplicate) confirmed++;
       const req = pending.find((p) => p.id === m.requestId);
       if (req && m.amount > req.amount + 0.5) overpaid.push(req.vs);
