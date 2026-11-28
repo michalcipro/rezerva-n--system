@@ -3,3 +3,6 @@
 
 # vygenerovaný balík serveru pro Supabase Edge Function (npm run build:edge)
 supabase/functions/api/server.js
+
+# Supabase CLI – dočasné soubory propojení s projektem
+supabase/.temp/
