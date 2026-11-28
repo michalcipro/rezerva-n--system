@@ -5,6 +5,7 @@ import {
   BREVO_SMS_ENDPOINT,
   FIO_API_BASE,
   FioError,
+  ambiguousVs,
   createBrevoMessenger,
   createConsoleMessenger,
   fetchFioTransactions,
@@ -685,22 +686,24 @@ describe('Fio banka – párování plateb', () => {
     expect(matchBankPayments([request('r1', '5005', 700)], [tx('later', '5005', 700, '2026-11-05'), tx('first', '5005', 700, '2026-11-04')])).toEqual([
       { requestId: 'r1', transactionId: 'first', amount: 700 },
     ]);
-    // dvě čekající výzvy se stejným VS (nemělo by nastat) a jedna platba → starší výzva
-    expect(
-      matchBankPayments([request('newer', '6006', 700, { at: '2026-11-02T08:00' }), request('older', '6006', 700, { at: '2026-11-01T08:00' })], [tx('t', '6006', 700)]),
-    ).toEqual([{ requestId: 'older', transactionId: 't', amount: 700 }]);
+    // dvě čekající výzvy se stejným VS (nemělo by nastat) → automaticky nic, platbu potvrdí personál
+    // (dřív dostala platbu starší výzva – i cizího klienta)
+    const twins = [request('newer', '6006', 700, { at: '2026-11-02T08:00' }), request('older', '6006', 700, { at: '2026-11-01T08:00' })];
+    expect(matchBankPayments(twins, [tx('t', '6006', 700)])).toEqual([]);
+    expect(ambiguousVs(twins)).toEqual(['6006']);
     // stejný pohyb dvakrát (překrývající se stažení) se započítá jednou
-    expect(matchBankPayments([request('x', '7007', 100), request('y', '7007', 100)], [tx('dup', '7007', 100), tx('dup', '7007', 100)])).toEqual([
+    expect(matchBankPayments([request('x', '7007', 100)], [tx('dup', '7007', 100), tx('dup', '7007', 100)])).toEqual([
       { requestId: 'x', transactionId: 'dup', amount: 100 },
     ]);
   });
 
   it('napřed páruje přesné částky, výsledek nezávisí na pořadí vstupu a vstupy nemění', () => {
-    const requests = [request('small', '8008', 500, { at: '2026-11-01T08:00' }), request('big', '8008', 1000, { at: '2026-11-01T09:00' })];
-    const txs = [tx('t1000', '8008', 1000, '2026-11-02'), tx('t500', '8008', 500, '2026-11-03')];
+    const requests = [request('small', '8008', 500, { at: '2026-11-01T08:00' }), request('big', '8009', 1000, { at: '2026-11-01T09:00' })];
+    // k výzvě „small“ přišel napřed přeplatek a pak přesná částka → páruje se přesná
+    const txs = [tx('t1000', '8008', 1000, '2026-11-02'), tx('t500', '8008', 500, '2026-11-03'), tx('tbig', '8009', 1000, '2026-11-04')];
     const expected = [
-      { requestId: 'big', transactionId: 't1000', amount: 1000 },
       { requestId: 'small', transactionId: 't500', amount: 500 },
+      { requestId: 'big', transactionId: 'tbig', amount: 1000 },
     ];
     const frozenRequests = Object.freeze([...requests]);
     const frozenTxs = Object.freeze([...txs]);

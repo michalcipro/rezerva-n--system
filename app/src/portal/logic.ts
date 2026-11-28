@@ -21,6 +21,7 @@ import type {
 } from '../domain/types';
 import { availableSlots, workingIntervals, type Slot } from '../engine/availability';
 import { cardPaymentsOn } from '../engine/features';
+import { onlineOpen } from '../engine/launch';
 import { qrReady } from '../engine/qr';
 import {
   countLabel,
@@ -426,9 +427,9 @@ export function paymentOptions(
 /** Ikona QR platby (čtverce připomínají QR kód). */
 export const QR_ICON: IconName = 'grid';
 
-/** Nabízí klinika QR platbu (zapnutá a s platným účtem)? */
+/** Nabízí klinika QR platbu (zapnutá, s platným účtem a se spuštěnými online rezervacemi – do té doby platby zakládá jen personál)? */
 export function qrAvailable(s: ClinicState): boolean {
-  return qrReady(s.settings.payments);
+  return qrReady(s.settings.payments) && onlineOpen(s);
 }
 
 /** Jak může klient v portálu zaplatit nákup (permanentka, dobití kreditu): kartou online, QR platbou. */

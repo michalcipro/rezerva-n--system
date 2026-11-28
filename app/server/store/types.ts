@@ -118,7 +118,8 @@ export interface StateStore {
   listClinics(): Promise<ClinicRow[]>;
   /** ID uživatele přihlášení podle e-mailu (null = neexistuje). */
   userIdByEmail(email: string): Promise<string | null>;
-  linkClient(clinicId: string, userId: string, clientId: string): Promise<void>;
+  /** Propojí přihlášení s kartou klienta. false = karta je už propojená s jiným přihlášením (nic se nezměnilo). */
+  linkClient(clinicId: string, userId: string, clientId: string): Promise<boolean>;
   unlinkClient(clinicId: string, clientId: string): Promise<void>;
   logCommand(entry: CommandLogEntry): Promise<void>;
 

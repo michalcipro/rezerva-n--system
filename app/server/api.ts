@@ -363,18 +363,17 @@ export function createApi(deps: ApiDeps): (req: Request) => Promise<Response> {
     return loaded;
   }
 
-  /** Klienta s ověřeným e-mailem propojí s existující kartou v kartotéce provozovny. */
+  /**
+   * Klienta s ověřeným e-mailem propojí s nejstarší kartou se stejným e-mailem, kterou ještě nemá jiné přihlášení.
+   * Karty propojené s jiným účtem se přeskočí – dřív taková karta zablokovala propojení i registraci (409),
+   * stačilo, aby měla cizí e-mail. Bez volné karty se klient zaregistruje a dostane vlastní.
+   */
   async function linkByEmail(user: AuthUser, clinicId: string): Promise<string | null> {
     if (!user.emailVerified) return null;
     const { state } = await loadState(clinicId);
-    const match = state.clients.filter((c) => c.email === user.email && !c.anonymizedAt).sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
-    if (!match) return null;
-    try {
-      await store.linkClient(clinicId, user.id, match.id);
-    } catch {
-      throw new HttpError(409, 'Karta s tímto e-mailem je už propojená s jiným přihlášením. Ozvěte se prosím provozovně.', 'conflict');
-    }
-    return match.id;
+    const matches = state.clients.filter((c) => c.email === user.email && !c.anonymizedAt).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    for (const match of matches) if (await store.linkClient(clinicId, user.id, match.id)) return match.id;
+    return null;
   }
 
   async function sessionInfo(user: AuthUser, t: ClinicInfo | null, r: Resolved | null): Promise<SessionInfo> {
@@ -561,7 +560,7 @@ export function createApi(deps: ApiDeps): (req: Request) => Promise<Response> {
       );
       if (!result.ok) throw new HttpError(400, result.error);
       const clientId = String(result.value);
-      await store.linkClient(t.id, user.id, clientId);
+      if (!(await store.linkClient(t.id, user.id, clientId))) throw new HttpError(409, 'Registraci se nepodařilo dokončit. Zkuste to prosím znovu.', 'conflict');
       r = { kind: 'client', clinicId: t.id, clientId };
       void store.logCommand({ clinicId: t.id, userId: user.id, role: 'client', command: 'register', ok: true, version: result.version }).catch(() => undefined);
       return json(req, 200, (await sessionInfo(user, t, r)) as unknown as Json);

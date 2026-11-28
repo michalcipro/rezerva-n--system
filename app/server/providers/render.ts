@@ -53,8 +53,11 @@ const DARK_CSS = `
 [data-ogsc] .link { color: ${COLORS.dark.link} !important; }
 `;
 
-/** Odkazy https:// (bez mezer, uvozovek a lomených závorek). */
-const URL_PATTERN = /https:\/\/[^\s<>"'\u{201c}-\u{201f}\xab\xbb]+/gu;
+/**
+ * Odkazy https:// (bez mezer, uvozovek a lomených závorek). Odkaz končí i před neviditelnou mezerou U+200B:
+ * tou engine odděluje text od klienta (noAutoLink v src/engine/messages.ts) – klikací je jen text šablony.
+ */
+const URL_PATTERN = /https:\/\/[^\s<>"'\u{201c}-\u{201f}\xab\xbb\u{200b}]+/gu;
 
 /** Interpunkce za odkazem („viz https://…/rezervace.“) do odkazu nepatří. */
 function trimUrl(url: string): string {

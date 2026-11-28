@@ -138,6 +138,9 @@ function ArrivalRow({
 }): JSX.Element {
   const clinic = useClinic();
   const run = useCommand();
+  const actor = useActor();
+  // platby přijímá recepce nebo majitel – terapeut zapíše jen docházku (server mu platby nepovolí)
+  const finance = actor.role === 'owner' || actor.role === 'reception';
   const client = getClient(clinic, booking.clientId);
   const service = getService(clinic, booking.serviceId);
   const therapist = getTherapist(clinic, booking.therapistId);
@@ -239,12 +242,12 @@ function ArrivalRow({
           )}
         </span>
         <span className="st-arrival__badges">
-          {onsiteDue && !qrRequest && (
+          {finance && onsiteDue && !qrRequest && (
             <Badge tone="warning" size="sm" dot="square">
               Platba na místě {formatMoney(due)}
             </Badge>
           )}
-          {qrRequest && (
+          {finance && qrRequest && (
             <Badge tone="warning" size="sm" dot="ring">
               Čeká na QR platbu {formatMoney(qrRequest.amount)} · VS {qrRequest.vs}
             </Badge>
@@ -263,7 +266,7 @@ function ArrivalRow({
         </span>
       </div>
       <div className="st-arrival__actions">
-        {onsiteDue ? (
+        {onsiteDue && finance ? (
           <Menu
             label={`Proběhlo – ${name}`}
             trigger={

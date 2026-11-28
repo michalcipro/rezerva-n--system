@@ -1,4 +1,4 @@
-import { clinicRow } from './sql';
+import { clinicRow, UNIQUE_VIOLATION } from './sql';
 import type { ChunkChange, ChunksResult, ClinicInfo, ClinicRow, CommandLogEntry, PlatformClinicPatch, PlatformClinicRow, StateStore, StaffRole, Whoami } from './types';
 
 /**
@@ -15,6 +15,17 @@ export function serviceHeaders(serviceKey: string): Record<string, string> {
   return h;
 }
 
+/** Chyba volání databáze; `code` = kód chyby Postgresu z odpovědi PostgREST (např. 23505). */
+export class RpcError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code: string | null,
+  ) {
+    super(message);
+  }
+}
+
 export function createRestStore(cfg: { url: string; serviceKey: string; fetchImpl?: typeof fetch }): StateStore {
   const f = cfg.fetchImpl ?? fetch;
   const rpc = async <T>(fn: string, body: Record<string, unknown>): Promise<T> => {
@@ -25,7 +36,14 @@ export function createRestStore(cfg: { url: string; serviceKey: string; fetchImp
     });
     if (!res.ok) {
       const text = await res.text().catch(() => '');
-      throw new Error(`Databáze odmítla volání ${fn} (${res.status}). ${text.slice(0, 300)}`);
+      let code: string | null = null;
+      try {
+        const err = JSON.parse(text) as { code?: unknown };
+        if (typeof err.code === 'string') code = err.code;
+      } catch {
+        // tělo není JSON (např. stránka proxy)
+      }
+      throw new RpcError(`Databáze odmítla volání ${fn} (${res.status}). ${text.slice(0, 300)}`, res.status, code);
     }
     const text = await res.text();
     return (text ? JSON.parse(text) : null) as T;
@@ -84,7 +102,14 @@ export function createRestStore(cfg: { url: string; serviceKey: string; fetchImp
       return id ?? null;
     },
     async linkClient(clinicId, userId, clientId) {
-      await rpc('app_link_client', { p_clinic: clinicId, p_user: userId, p_client: clientId });
+      try {
+        await rpc('app_link_client', { p_clinic: clinicId, p_user: userId, p_client: clientId });
+        return true;
+      } catch (e) {
+        // unique (clinic_id, client_id): kartu už má jiné přihlášení (PostgREST vrací 409 s kódem 23505)
+        if (e instanceof RpcError && e.code === UNIQUE_VIOLATION) return false;
+        throw e;
+      }
     },
     async unlinkClient(clinicId, clientId) {
       await rpc('app_unlink_client', { p_clinic: clinicId, p_client: clientId });

@@ -236,19 +236,35 @@ const toCents = (amount: number): number => Math.round(amount * 100);
 const ROUNDING_CENTS = 50;
 
 /**
+ * Variabilní symboly, které má víc čekajících výzev najednou (nemělo by nastat – starší data, ručně zadaný VS).
+ * Platbu s takovým VS nejde přiřadit automaticky: mohla by se připsat jinému klientovi. Potvrdí ji personál.
+ */
+export function ambiguousVs(requests: readonly PaymentRequest[]): string[] {
+  const count = new Map<string, number>();
+  for (const r of requests) {
+    if (r.status !== 'pending') continue;
+    const vs = normalizeVs(r.vs);
+    if (vs) count.set(vs, (count.get(vs) ?? 0) + 1);
+  }
+  return [...count].filter(([, n]) => n > 1).map(([vs]) => vs);
+}
+
+/**
  * Spáruje čekající platební výzvy s příchozími platbami v CZK podle variabilního symbolu (bez úvodních nul).
  * Platba musí pokrýt částku výzvy (o nejvýše 0,50 Kč méně kvůli zaokrouhlení), přeplatek se páruje také.
  * Každá platba i výzva se použije nejvýše jednou: napřed se párují platby s přesnou částkou, potom přeplatky;
- * při shodě vyhrává starší výzva a dřívější platba. Výsledek je seřazený podle data a ID platby.
+ * při shodě vyhrává dřívější platba. VS, který má víc čekajících výzev (ambiguousVs), se nepáruje vůbec.
+ * Výsledek je seřazený podle data a ID platby.
  */
 export function matchBankPayments(requests: readonly PaymentRequest[], txs: readonly BankTransaction[]): BankMatch[] {
   const byVs = new Map<string, PaymentRequest[]>();
+  const ambiguous = new Set(ambiguousVs(requests));
   const pending = requests
     .filter((r) => r.status === 'pending' && Number.isFinite(r.amount))
     .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : compareIds(a.id, b.id)));
   for (const r of pending) {
     const vs = normalizeVs(r.vs);
-    if (!vs) continue;
+    if (!vs || ambiguous.has(vs)) continue;
     const list = byVs.get(vs);
     if (list) list.push(r);
     else byVs.set(vs, [r]);

@@ -129,23 +129,37 @@ export function qrMessage(p: PaymentSettings, label: string): string {
 /* Variabilní symbol                                                   */
 /* ------------------------------------------------------------------ */
 
-/** Další volný variabilní symbol: RRMM + pořadí v měsíci (26110007). */
+/** VS tak, jak ho porovnává banka (bez úvodních nul). */
+const vsKey = (vs: string | undefined): string => (vs ?? '').replace(/^0+/, '');
+
+/**
+ * Další volný variabilní symbol: RRMM + pořadí v měsíci (26110007). Pořadí má aspoň 4 číslice a po 9999
+ * pokračuje dál (261110000 – VS smí mít až 10 číslic). Dřív se delší VS přehlížely, takže od 10 000. výzvy
+ * v měsíci dostávaly všechny další stejný VS (a cizí platba se mohla spárovat s cizí výzvou).
+ */
 export function nextVs(s: ClinicState, now: LocalDateTime): string {
   const prefix = now.slice(2, 4) + now.slice(5, 7);
+  const key = vsKey(prefix);
   let max = 0;
   const consider = (vs: string | undefined): void => {
-    if (!vs || vs.length !== 8 || !vs.startsWith(prefix)) return;
-    const n = Number(vs.slice(4));
+    const v = vsKey(vs);
+    if (v.length < key.length + 4 || !/^\d+$/.test(v) || !v.startsWith(key)) return;
+    const n = Number(v.slice(key.length));
     if (Number.isFinite(n) && n > max) max = n;
   };
   for (const r of s.paymentRequests) consider(r.vs);
   for (const p of s.payments) consider(p.vs);
-  return prefix + String(max + 1).padStart(4, '0');
+  let n = max + 1;
+  let vs = prefix + String(n).padStart(4, '0');
+  // pojistka: VS zadaný ručně (recepce) v jiném tvaru se znovu nepoužije
+  while (!isVsFree(s, vs)) vs = prefix + String(++n).padStart(4, '0');
+  return vs;
 }
 
-/** Je variabilní symbol volný (nepoužitý žádnou výzvou ani platbou)? */
+/** Je variabilní symbol volný (nepoužitý žádnou výzvou ani platbou – i s úvodními nulami)? */
 export function isVsFree(s: ClinicState, vs: string): boolean {
-  return !s.paymentRequests.some((r) => r.vs === vs) && !s.payments.some((p) => p.vs === vs);
+  const k = vsKey(vs);
+  return !s.paymentRequests.some((r) => vsKey(r.vs) === k) && !s.payments.some((p) => !!p.vs && vsKey(p.vs) === k);
 }
 
 /* ------------------------------------------------------------------ */

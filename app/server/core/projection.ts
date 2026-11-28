@@ -1,6 +1,15 @@
-import type { Booking, ClinicState, Id, LocalDateTime } from '../../src/domain/types';
+import type { Booking, Client, ClinicState, Id, LocalDateTime } from '../../src/domain/types';
 import { isOccupying } from '../../src/engine/selectors';
 import { addDays, dateOf } from '../../src/engine/time';
+
+/** Karta klienta tak, jak ji vidí on sám: bez klinických a interních poznámek, štítků a značek automatiky. */
+function ownCard(c: Client): Client {
+  const card: Client = { ...c, tags: [], notes: [], internalNote: '' };
+  delete card.demo;
+  delete card.reactivationSentAt;
+  delete card.birthdaySentAt;
+  return card;
+}
 
 /**
  * Pohled na stav kliniky pro přihlášeného klienta. Obsahuje katalog a nastavení, jeho vlastní záznamy
@@ -38,7 +47,8 @@ export function projectForClient(s: ClinicState, clientId: Id, now: LocalDateTim
     settings: s.settings.business ? { ...s.settings, business: { ...s.settings.business, invoiceEmail: '' } } : s.settings,
     therapists: s.therapists.map((t) => ({ ...t, email: '' })),
     timeOff: s.timeOff.map((t) => ({ ...t, reason: '' })),
-    clients: s.clients.filter((c) => c.id === clientId).map((c) => ({ ...c, notes: [], internalNote: '' })),
+    // vlastní karta bez interních údajů personálu (poznámky, štítky, značky automatiky) – portál je nepotřebuje
+    clients: s.clients.filter((c) => c.id === clientId).map(ownCard),
     bookings,
     packages: own(s.packages),
     makeups: own(s.makeups),

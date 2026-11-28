@@ -20,6 +20,8 @@ const STAFF: readonly ActorRole[] = ['owner', 'reception', 'therapist'];
 const FRONT: readonly ActorRole[] = ['owner', 'reception'];
 const OWNER: readonly ActorRole[] = ['owner'];
 const ALL: readonly ActorRole[] = ['owner', 'reception', 'therapist', 'client'];
+/** Peníze (platby, kredit, permanentky): z personálu jen majitel a recepce, klient sám za sebe. Terapeut ne. */
+const FRONT_CLIENT: readonly ActorRole[] = ['owner', 'reception', 'client'];
 
 const entry = (run: AnyCommand, roles: readonly ActorRole[]): CommandEntry => ({ run, roles });
 
@@ -35,21 +37,21 @@ export const COMMANDS: Record<string, CommandEntry> = {
   rescheduleBooking: entry(C.rescheduleBooking, ALL),
   updateBookingNote: entry(C.updateBookingNote, ALL),
   markCompleted: entry(C.markCompleted, STAFF),
-  settleBooking: entry(C.settleBooking, STAFF),
+  settleBooking: entry(C.settleBooking, FRONT),
   markNoShow: entry(C.markNoShow, STAFF),
-  payFee: entry(C.payFee, STAFF),
+  payFee: entry(C.payFee, FRONT),
   waiveFee: entry(C.waiveFee, FRONT),
   // QR platby
-  createPaymentRequest: entry(C.createPaymentRequest, ALL),
-  cancelPaymentRequest: entry(C.cancelPaymentRequest, ALL),
-  notifyPaymentSent: entry(C.notifyPaymentSent, ALL),
-  receiveQrPayment: entry(C.receiveQrPayment, STAFF),
+  createPaymentRequest: entry(C.createPaymentRequest, FRONT_CLIENT),
+  cancelPaymentRequest: entry(C.cancelPaymentRequest, FRONT_CLIENT),
+  notifyPaymentSent: entry(C.notifyPaymentSent, FRONT_CLIENT),
+  receiveQrPayment: entry(C.receiveQrPayment, FRONT),
   confirmPaymentRequest: entry(C.confirmPaymentRequest, FRONT),
   // permanentky a kredit
-  sellPackage: entry(C.sellPackage, ALL),
-  topUpCredit: entry(C.topUpCredit, ALL),
+  sellPackage: entry(C.sellPackage, FRONT_CLIENT),
+  topUpCredit: entry(C.topUpCredit, FRONT_CLIENT),
   extendPackage: entry(C.extendPackage, FRONT),
-  withdrawFromPackage: entry(C.withdrawFromPackage, ALL),
+  withdrawFromPackage: entry(C.withdrawFromPackage, FRONT_CLIENT),
   markWithdrawalRefunded: entry(C.markWithdrawalRefunded, FRONT),
   cancelPackage: entry(C.cancelPackage, FRONT),
   adjustCredit: entry(C.adjustCredit, FRONT),

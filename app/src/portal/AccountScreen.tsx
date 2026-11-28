@@ -251,8 +251,6 @@ function ContactSection(): JSX.Element | null {
 /* Osobní údaje                                                        */
 /* ------------------------------------------------------------------ */
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 function ProfileView({ onBack }: { onBack: () => void }): JSX.Element {
   const run = useCommand();
   const words = useTerms();
@@ -260,7 +258,6 @@ function ProfileView({ onBack }: { onBack: () => void }): JSX.Element {
   const [form, setForm] = useState({
     firstName: client.firstName,
     lastName: client.lastName,
-    email: client.email,
     phone: client.phone,
     birthDate: client.birthDate ?? '',
   });
@@ -268,16 +265,14 @@ function ProfileView({ onBack }: { onBack: () => void }): JSX.Element {
   const dirty =
     form.firstName !== client.firstName ||
     form.lastName !== client.lastName ||
-    form.email !== client.email ||
     form.phone !== client.phone ||
     form.birthDate !== (client.birthDate ?? '');
   const errors = {
     firstName: !form.firstName.trim() ? 'Vyplňte jméno.' : undefined,
     lastName: !form.lastName.trim() ? 'Vyplňte příjmení.' : undefined,
-    email: form.email.trim() && !EMAIL_RE.test(form.email.trim()) ? 'E-mail nemá platný tvar.' : undefined,
-    contact: !form.email.trim() && !form.phone.trim() ? 'Nechte nám prosím e-mail nebo telefon.' : undefined,
+    contact: !client.email.trim() && !form.phone.trim() ? 'Nechte nám prosím telefon.' : undefined,
   };
-  const valid = !errors.firstName && !errors.lastName && !errors.email && !errors.contact;
+  const valid = !errors.firstName && !errors.lastName && !errors.contact;
   const set = (key: keyof typeof form) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
 
   const save = (e?: FormEvent): void => {
@@ -291,7 +286,6 @@ function ProfileView({ onBack }: { onBack: () => void }): JSX.Element {
         patch: {
           firstName: form.firstName,
           lastName: form.lastName,
-          email: form.email,
           phone: form.phone,
           birthDate: form.birthDate || null,
         },
@@ -321,10 +315,11 @@ function ProfileView({ onBack }: { onBack: () => void }): JSX.Element {
         <Field label="Příjmení" error={touched ? errors.lastName : undefined}>
           <Input size="lg" value={form.lastName} onValueChange={set('lastName')} autoComplete="family-name" />
         </Field>
-        <Field label="E-mail" error={touched ? errors.email ?? errors.contact : undefined} hint="Sem posíláme potvrzení a připomínky.">
-          <Input size="lg" type="email" inputMode="email" value={form.email} onValueChange={set('email')} autoComplete="email" />
+        {/* e-mail mění jen personál (kam chodí zprávy a podle čeho se propojuje přihlášení) */}
+        <Field label="E-mail" hint={`Sem posíláme potvrzení a připomínky. Změnu e-mailu vyřídíme na požádání – napište nebo zavolejte ${words.business.dat}.`}>
+          <Input size="lg" type="email" value={client.email || 'bez e-mailu'} readOnly sunken />
         </Field>
-        <Field label="Telefon" hint="Pro domluvu změn termínu.">
+        <Field label="Telefon" hint="Pro domluvu změn termínu." error={touched ? errors.contact : undefined}>
           <Input size="lg" type="tel" inputMode="tel" value={form.phone} onValueChange={set('phone')} autoComplete="tel" />
         </Field>
         <Field label="Datum narození" optional>
