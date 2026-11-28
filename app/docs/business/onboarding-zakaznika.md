@@ -1,6 +1,6 @@
 # Onboarding nového zákazníka – kontrolní seznam
 
-> **Interní postup provozovatele platformy** pro zavedení nové provozovny na platformu [NÁZEV PLATFORMY]. Stav k 15. 11. 2026.
+> **Interní postup provozovatele platformy** pro zavedení nové provozovny na platformu Bookáček. Stav k 15. 11. 2026.
 > Smlouvy: [`../legal/licencni-smlouva.md`](../legal/licencni-smlouva.md), [`../legal/smlouva-o-zpracovani.md`](../legal/smlouva-o-zpracovani.md). Ceny: [`cenik-a-licence.md`](cenik-a-licence.md). Technické kroky v účtech poskytovatelů: [`../DEPLOY.md`](../DEPLOY.md).
 >
 > **PP** = úkol provozovatele platformy, **Z** = úkol zákazníka (provozovny). Odhad celkového času provozovatele platformy: 4–8 hodin (základní onboarding), 8–16 hodin (s importem dat a vlastní doménou); počítejte i s čekáním na změny DNS.
@@ -21,7 +21,7 @@
 - [ ] **PP** Počet provozoven a Pracovníků s vlastním rozvrhem, počet lidí na recepci → tarif.
 - [ ] **PP** Moduly: skupinové lekce, permanentky, kredit, kampaně; platby (na místě, QR; platba kartou online se nenabízí); párování plateb Fio. Zprávy klientům jen e-mailem – SMS Platforma neposílá.
 - [ ] **PP** Odkud jsou data: stávající systém (Reservio, Reservanto, Excel…), formát exportu, počet klientů, permanentky a kredity v běhu.
-- [ ] **PP** Adresa: vlastní doména (např. `rezervace.provozovna.cz`), nebo `[DOMÉNA PLATFORMY]/<označení>`.
+- [ ] **PP** Adresa: vlastní doména (např. `rezervace.provozovna.cz`), nebo `bookacek.cz/<označení>`.
 - [ ] **PP** Varianta licence: A (měsíčně / ročně), nebo B (B1 / B2); zkouška – cesta A (ukázková data) nebo B (zkušební období ve smlouvě); cílové datum spuštění.
 - [ ] **PP** Nabídka s cenami bez DPH i s DPH (pro neplátce a pro zdravotní služby osvobozené od DPH je DPH náklad) – podle `cenik-a-licence.md`.
 
@@ -58,11 +58,11 @@
 - [ ] **Z** Logo: PNG, SVG, WebP nebo JPEG **do 200 kB**, nejlépe s průhledným pozadím.
 - [ ] **Z** Barva značky ve tvaru **#RRGGBB**; název a krátký podtitul provozovny.
 - [ ] **PP** Nastavit (`settings.branding`) a zkontrolovat na telefonu v portálu i v e-mailech; ověřit čitelnost textu na barvě značky.
-- [ ] **PP** Označení „Provozováno na platformě [NÁZEV PLATFORMY]“ podle tarifu.
+- [ ] **PP** Označení „Provozováno na platformě Bookáček“ podle tarifu.
 
 ## 6. Adresa
 
-**Varianta 1 – adresa platformy** `[DOMÉNA PLATFORMY]/<označení>`: nic dalšího se nenastavuje.
+**Varianta 1 – adresa platformy** `bookacek.cz/<označení>`: nic dalšího se nenastavuje.
 
 **Varianta 2 – vlastní doména zákazníka:**
 

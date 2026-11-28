@@ -103,3 +103,10 @@ export function applyBranding(branding: BrandingSettings | null | undefined, nam
   if (name) document.title = `${name} · online rezervace`;
   setFavicon(branding?.logo ?? letterIcon(name || 'R', accent ?? '#0B6E6E'));
 }
+
+/** Stránky platformy bez provozovny (/prihlaseni, /platforma): název v záložce a ikona platformy. */
+export function applyPlatformBranding(title: string, icon: string): void {
+  if (typeof document === 'undefined') return;
+  document.title = title;
+  setFavicon(icon || letterIcon(title, '#0B6E6E'));
+}

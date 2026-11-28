@@ -1,9 +1,10 @@
 import { produce } from 'immer';
-import { applyBranding } from '../app/branding';
+import { applyBranding, applyPlatformBranding } from '../app/branding';
+import { PLATFORM_ICON, PLATFORM_NAME } from '../api/config';
 import { forgetAuth, getAuth, signOut, subscribeAuth } from '../api/auth';
-import { isPlatformRoute, loadPublicTenant, TenantNotFound } from '../api/tenant';
+import { isLoginRoute, isPlatformRoute, loadPublicTenant, TenantNotFound, tenantUrl } from '../api/tenant';
 import { api, ApiError } from '../api/client';
-import type { ChunkData, CommandResponse, RegisterRequest, SessionInfo, StatePayload } from '../api/protocol';
+import type { ChunkData, CommandResponse, MeResponse, RegisterRequest, SessionInfo, StatePayload } from '../api/protocol';
 import type { Actor, ClinicState, Command, CommandResult, LocalDateTime } from '../domain/types';
 import { sequentialIds, withIdGenerator } from '../engine/ids';
 import { commandName } from '../engine/registry';
@@ -201,6 +202,12 @@ function startPolling(): void {
 async function loadTenant(): Promise<boolean> {
   if (isPlatformRoute()) {
     setStore({ platform: true, tenant: null });
+    applyPlatformBranding(`Správa platformy · ${PLATFORM_NAME}`, PLATFORM_ICON);
+    return true;
+  }
+  if (isLoginRoute()) {
+    setStore({ hub: true, tenant: null });
+    applyPlatformBranding(`Přihlášení · ${PLATFORM_NAME}`, PLATFORM_ICON);
     return true;
   }
   if (getStoreState().tenant) return true;
@@ -226,6 +233,17 @@ export async function initServerStore(): Promise<void> {
   }
   setStore({ status: 'loading', error: null });
   try {
+    if (getStoreState().hub) {
+      const me = await api<MeResponse>('GET', '/me');
+      // jediná provozovna: rovnou do ní (správa platformy má vlastní volbu)
+      const only = me.tenants.length === 1 && !me.platformAdmin ? me.tenants[0] : null;
+      if (only && typeof location !== 'undefined') {
+        location.replace(tenantUrl(only.slug));
+        return;
+      }
+      setStore({ status: 'hub', me, error: null });
+      return;
+    }
     const session = await api<SessionInfo>('GET', '/session');
     if (getStoreState().platform) {
       setStore({ session, status: session.platformAdmin ? 'platform' : 'error', error: session.platformAdmin ? null : 'Správa platformy je jen pro jejího vlastníka.' });

@@ -16,6 +16,9 @@ interface ImportMetaEnv {
   readonly VITE_TERMS_URL?: string;
   /** Název platformy (správa platformy). */
   readonly VITE_PLATFORM_NAME?: string;
+  readonly VITE_SUPPORT_EMAIL?: string;
+  readonly VITE_PLATFORM_LOGO?: string;
+  readonly VITE_PLATFORM_ICON?: string;
   /**
    * Podadresář webu (jen ostrý provoz a live), např. /rezerva-n--system/app/ – nastavuje Vite `base`.
    * V kódu se nečte přímo: adresy se počítají z import.meta.env.BASE_URL (BASE_PATH v api/config.ts).

@@ -1,7 +1,7 @@
 # Všeobecné obchodní podmínky rezervací a služeb
 
 > **PRACOVNÍ NÁVRH K PRÁVNÍ KONTROLE – NEZVEŘEJŇOVAT BEZ POSOUZENÍ ADVOKÁTEM.**
-> Vzor připravil provozovatel platformy [NÁZEV PLATFORMY] jako podklad pro provozovny, které platformu používají (fyzioterapie, masáže a wellness, fitness, kosmetika…). Nejde o právní radu. Podmínky vydává provozovna svým jménem a odpovídá za ně; před zveřejněním je musí posoudit její advokát.
+> Vzor připravil provozovatel platformy Bookáček jako podklad pro provozovny, které platformu používají (fyzioterapie, masáže a wellness, fitness, kosmetika…). Nejde o právní radu. Podmínky vydává provozovna svým jménem a odpovídá za ně; před zveřejněním je musí posoudit její advokát.
 > Stav právních předpisů ověřován k 13. 11. 2026; úpravy pro platformní model 15. 11. 2026.
 >
 > - Údaje v [hranatých závorkách] doplní nebo potvrdí provozovna.

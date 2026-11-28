@@ -1,7 +1,7 @@
 # Informace o zpracování osobních údajů
 
 > **PRACOVNÍ NÁVRH K PRÁVNÍ KONTROLE – NEZVEŘEJŇOVAT BEZ POSOUZENÍ ADVOKÁTEM.**
-> Vzor připravil provozovatel platformy [NÁZEV PLATFORMY] jako podklad pro provozovny, které platformu používají. Nejde o právní radu. Správcem osobních údajů Klientů je provozovna; informace vydává svým jménem a odpovídá za ně.
+> Vzor připravil provozovatel platformy Bookáček jako podklad pro provozovny, které platformu používají. Nejde o právní radu. Správcem osobních údajů Klientů je provozovna; informace vydává svým jménem a odpovídá za ně.
 > Stav právních předpisů a podmínek poskytovatelů ověřován k 13. 11. 2026; úpravy pro platformní model 15. 11. 2026.
 >
 > - Údaje v [hranatých závorkách] doplní nebo potvrdí provozovna – zejména doby uchování.

@@ -3,7 +3,7 @@
 uzavřená podle čl. 28 odst. 3 nařízení Evropského parlamentu a Rady (EU) 2016/679, obecného nařízení o ochraně osobních údajů („GDPR“)
 
 > **PRACOVNÍ NÁVRH K PRÁVNÍ KONTROLE – NEPODEPISOVAT BEZ POSOUZENÍ ADVOKÁTEM.**
-> Návrh připravil provozovatel platformy [NÁZEV PLATFORMY]. Jde o vzor pro všechny zákazníky platformy (provozovny) bez ohledu na obor; místa, která se liší podle druhu služeb, jsou označena **[VARIANTA Z]** (provozovna poskytuje zdravotní služby, např. fyzioterapii) a **[VARIANTA N]** (jen nezdravotní služby, např. masáže, wellness, fitness, kosmetika). Nejde o právní radu.
+> Návrh připravil provozovatel platformy Bookáček. Jde o vzor pro všechny zákazníky platformy (provozovny) bez ohledu na obor; místa, která se liší podle druhu služeb, jsou označena **[VARIANTA Z]** (provozovna poskytuje zdravotní služby, např. fyzioterapii) a **[VARIANTA N]** (jen nezdravotní služby, např. masáže, wellness, fitness, kosmetika). Nejde o právní radu.
 > Stav právních předpisů a smluvních podmínek poskytovatelů ověřován k 13. 11. 2026; úpravy pro platformní model 15. 11. 2026.
 >
 > - Údaje v [hranatých závorkách] doplní smluvní strany.
@@ -24,14 +24,14 @@ a
 IČO 04153235, není plátcem DPH, se sídlem Majerského 2047/1, Chodov, 149 00 Praha 4,\
 zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 243336,\
 zastoupená Michalem Ciprem, jednatelem,\
-e-mail [E-MAIL PROVOZOVATELE PLATFORMY], telefon [TELEFON PROVOZOVATELE PLATFORMY]\
+e-mail hello@bookacek.cz, telefon [TELEFON PROVOZOVATELE PLATFORMY]\
 (dále jen „**Zpracovatel**“; v Hlavní smlouvě „Poskytovatel“)
 
 (Správce a Zpracovatel společně dále jen „smluvní strany“)
 
 ## Preambule
 
-(A) Smluvní strany uzavřely dne [DATUM] Licenční smlouvu a smlouvu o poskytování služeb platformy [NÁZEV PLATFORMY] č. [ČÍSLO SMLOUVY] (dále jen „**Hlavní smlouva**“), na jejímž základě Zpracovatel Správci poskytuje a provozuje webovou platformu pro rezervace a správu klientů Správce, zahrnující administraci pro personál a klientský portál (dále jen „**Platforma**“).
+(A) Smluvní strany uzavřely dne [DATUM] Licenční smlouvu a smlouvu o poskytování služeb platformy Bookáček č. [ČÍSLO SMLOUVY] (dále jen „**Hlavní smlouva**“), na jejímž základě Zpracovatel Správci poskytuje a provozuje webovou platformu pro rezervace a správu klientů Správce, zahrnující administraci pro personál a klientský portál (dále jen „**Platforma**“).
 
 (B) Zpracovatel provozuje Platformu pro více správců (provozoven různých oborů) na společné infrastruktuře. Data každého správce jsou logicky oddělena a Zpracovatel je jiným správcům nezpřístupňuje.
 
@@ -339,7 +339,7 @@ Fio banka, a.s. v seznamu není záměrně – viz Poznámka k článku 7.
 
 | Role | Jméno | E-mail | Telefon |
 |---|---|---|---|
-| odpovědná osoba za zpracování | [JMÉNO] | [E-MAIL PROVOZOVATELE PLATFORMY] | [TELEFON] |
+| odpovědná osoba za zpracování | [JMÉNO] | hello@bookacek.cz | [TELEFON] |
 | kontakt pro bezpečnostní incidenty | [JMÉNO] | [E-MAIL] | [TELEFON] |
 
 ---

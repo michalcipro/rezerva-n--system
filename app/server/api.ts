@@ -11,7 +11,9 @@ import type {
   LoginLinkResponse,
   InviteStatus,
   LegalDocument,
+  MeResponse,
   MemberView,
+  MyTenant,
   PlatformTenant,
   PublicTenant,
   RegisterRequest,
@@ -505,6 +507,23 @@ export function createApi(deps: ApiDeps): (req: Request) => Promise<Response> {
       if (clientId) r = { kind: 'client', clinicId: t.id, clientId };
     }
     return json(req, 200, (await sessionInfo(user, t, r)) as unknown as Json);
+  }
+
+  /** Centrální přihlášení (<base>prihlaseni): provozovny, kde je přihlášený v týmu nebo jako klient. */
+  async function getMe(req: Request): Promise<Response> {
+    const user = await authenticate(req);
+    const who = await store.whoami(user.id);
+    const roles = new Map<string, MyTenant['role']>();
+    for (const m of who.members) roles.set(m.clinicId, m.role);
+    for (const c of who.clients) if (!roles.has(c.clinicId)) roles.set(c.clinicId, 'client');
+    const infos = await Promise.all([...roles.keys()].map((id) => store.clinicInfo(id)));
+    const order: Record<MyTenant['role'], number> = { owner: 0, reception: 1, therapist: 2, client: 3 };
+    const tenants: MyTenant[] = infos
+      .filter((t): t is ClinicInfo => t !== null)
+      .map((t) => ({ slug: t.slug, name: t.name, role: roles.get(t.id) ?? 'client' }))
+      .sort((a, b) => order[a.role] - order[b.role] || a.name.localeCompare(b.name, 'cs'));
+    const body: MeResponse = { email: user.email, platformAdmin: isPlatformAdmin(user), tenants };
+    return json(req, 200, body as unknown as Json);
   }
 
   async function register(req: Request, url: URL): Promise<Response> {
@@ -1025,6 +1044,8 @@ export function createApi(deps: ApiDeps): (req: Request) => Promise<Response> {
           return await getLegal(req, url);
         case 'GET /session':
           return await getSession(req, url);
+        case 'GET /me':
+          return await getMe(req);
         case 'GET /ares':
           return await aresLookup(req, url);
         case 'POST /register':

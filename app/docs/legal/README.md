@@ -1,4 +1,4 @@
-# Právní dokumenty platformy [NÁZEV PLATFORMY] – pracovní návrhy
+# Právní dokumenty platformy Bookáček – pracovní návrhy
 
 > **PRACOVNÍ NÁVRHY K PRÁVNÍ KONTROLE.** Všechny dokumenty v této složce jsou podklady, které připravil provozovatel platformy jako její vlastník. Nejde o právní radu. Před podpisem nebo zveřejněním je musí posoudit a upravit advokát – smlouvy provozovatele platformy se zákazníky jeho advokát, texty provozoven pro jejich klienty advokát provozovny. Stav právních předpisů a podmínek poskytovatelů byl ověřován k 13. 11. 2026 a pro platformní model (licenční smlouva, Data Act) k 15. 11. 2026, a to z výňatků konsolidovaných znění, komentářů a oficiálních stránek. Plné znění zákonů na zakonyprolidi.cz a e-sbirka.cz ani EUR-Lex nebylo možné v tomto prostředí otevřít, proto je potřeba citovaná ustanovení zkontrolovat v aktuálním znění.
 
@@ -93,10 +93,10 @@ Interní podklady pro provozovatele platformy (nejsou právní texty) jsou ve sl
 
 | Zástupný text | Co doplnit |
 |---|---|
-| [NÁZEV PLATFORMY], [DOMÉNA PLATFORMY] | obchodní název platformy a doména pro adresy `/<označení>` |
+| Název a doména platformy – **doplněno** | Bookáček, bookacek.cz (adresy provozoven bookacek.cz/`<označení>`) |
 | Provozovatel platformy – **doplněno** | Open tennis group s.r.o., IČO 04153235, sídlo Majerského 2047/1, Chodov, 149 00 Praha 4, zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 243336, jednatel Michal Cipro; **není plátcem DPH** (ARES, 28. 11. 2026). Smluvní strana licenční smlouvy a smlouvy o zpracování, zpracovatel ve vzorech pro provozovny (obchodní podmínky čl. 1.4, informace o zpracování část 2 a 7). |
-| [E-MAIL PROVOZOVATELE PLATFORMY], [TELEFON PROVOZOVATELE PLATFORMY], [ČÍSLO ÚČTU PROVOZOVATELE PLATFORMY], [WEB PROVOZOVATELE PLATFORMY] | kontakty a účet provozovatele platformy do smluv (zbývá doplnit) |
-| [WEB PROVOZOVATELE PLATFORMY] | kde je informace o zpracování údajů kontaktních osob zákazníků (provozovatel platformy jako správce) |
+| Kontakty provozovatele – **e-mail a web doplněné** (hello@bookacek.cz, https://bookacek.cz); zbývá [TELEFON PROVOZOVATELE PLATFORMY] a [ČÍSLO ÚČTU PROVOZOVATELE PLATFORMY] | kontakty a účet provozovatele platformy do smluv |
+| Web provozovatele – https://bookacek.cz | licenční smlouva čl. 13.5 odkazuje na informaci o zpracování údajů kontaktních osob zákazníků (provozovatel platformy jako správce) – **před podpisem první smlouvy ji na webu zveřejnit** |
 | [ADRESA DOKUMENTACE] | veřejný popis exportovaných dat, formátů a postupu přechodu (Data Act; licenční smlouva čl. 18.1) |
 | [E-MAIL PODPORY], [TELEFON PODPORY] | kanály podpory (Příloha 3) |
 | ceny v Příloze 1 | podle [`../business/cenik-a-licence.md`](../business/cenik-a-licence.md) |

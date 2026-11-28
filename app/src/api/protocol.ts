@@ -24,6 +24,22 @@ export interface SessionInfo {
   needsRegistration: boolean;
 }
 
+/** Provozovna přihlášeného uživatele (centrální přihlášení <base>prihlaseni). */
+export interface MyTenant {
+  slug: string;
+  name: string;
+  /** Role v provozovně: personál, nebo klient (propojená karta v kartotéce). */
+  role: ActorRole;
+}
+
+/** GET /me – kdo je přihlášený a do kterých provozoven smí. */
+export interface MeResponse {
+  email: string;
+  platformAdmin: boolean;
+  /** Nejdřív personál (majitel, recepce, terapeut), potom klient; v rámci role podle názvu. */
+  tenants: MyTenant[];
+}
+
 export interface ChunkData {
   key: string;
   /** null = část byla smazána */

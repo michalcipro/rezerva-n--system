@@ -26,3 +26,8 @@ export const PRIVACY_URL = staticUrl(env.VITE_PRIVACY_URL || 'ochrana-osobnich-u
 export const TERMS_URL = staticUrl(env.VITE_TERMS_URL || 'obchodni-podminky.html');
 /** Název platformy (správa platformy, stránky bez provozovny). */
 export const PLATFORM_NAME = env.VITE_PLATFORM_NAME || 'Rezervační platforma';
+/** Logo a ikona platformy (stránky bez provozovny); cesta na webu, např. /img/logo.svg. Prázdné = jen název. */
+export const PLATFORM_LOGO = env.VITE_PLATFORM_LOGO?.trim() ? staticUrl(env.VITE_PLATFORM_LOGO.trim()) : '';
+export const PLATFORM_ICON = env.VITE_PLATFORM_ICON?.trim() ? staticUrl(env.VITE_PLATFORM_ICON.trim()) : '';
+/** Kontakt na provozovatele platformy (centrální přihlášení, stránky bez provozovny); prázdné = nezobrazovat. */
+export const SUPPORT_EMAIL = (env.VITE_SUPPORT_EMAIL || '').trim();

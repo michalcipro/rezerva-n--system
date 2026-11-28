@@ -19,6 +19,8 @@ export type AppPath =
   | { kind: 'tenant'; slug: string }
   /** <base>platforma */
   | { kind: 'platform' }
+  /** <base>prihlaseni – centrální přihlášení s výběrem provozovny */
+  | { kind: 'login' }
   /** Bez provozovny v adrese – server ji určí podle domény, případně je na platformě jediná. */
   | { kind: 'none' }
   /** Mimo podadresář aplikace (cizí nebo neexistující stránka webu). */
@@ -37,6 +39,7 @@ export function parseAppPath(pathname: string, base = '/', search = ''): AppPath
   if (prefix === '/' && parts[0] === 'app') parts.shift();
   const seg = parts[0] ?? '';
   if (seg === 'platforma') return { kind: 'platform' };
+  if (seg === 'prihlaseni' || seg === 'login') return { kind: 'login' };
   if (SLUG_RE.test(seg) && !RESERVED.has(seg)) return { kind: 'tenant', slug: seg };
   const q = (new URLSearchParams(search).get('provozovna') ?? '').trim().toLowerCase();
   return SLUG_RE.test(q) && !RESERVED.has(q) ? { kind: 'tenant', slug: q } : { kind: 'none' };
@@ -52,6 +55,9 @@ const slug = initial.kind === 'tenant' ? initial.slug : null;
 
 /** Správa platformy (<base>platforma). */
 export const isPlatformRoute = (): boolean => here().kind === 'platform';
+
+/** Centrální přihlášení (<base>prihlaseni): po přihlášení výběr provozovny. */
+export const isLoginRoute = (): boolean => here().kind === 'login';
 
 export function tenantSlug(): string | null {
   return slug;

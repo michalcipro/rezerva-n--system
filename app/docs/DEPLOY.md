@@ -258,6 +258,29 @@ Authentication → URL Configuration → *Site URL*: `https://michalcipro.github
 - Jeden `404.html` na celý web projektu: i překlep mimo `app/` ukáže ostrou aplikaci s hláškou „Provozovna nenalezena“.
 - Vlastní domény provozoven tu nejdou – provozovny běží jen na `…/app/<slug>`.
 
+**Vlastní doména přímo na GitHub Pages (`--domain`)** – takhle běží Bookáček na `bookacek.cz`:
+
+| Adresa | Co tam je |
+|---|---|
+| `https://<doména>/` | úvodní stránka platformy ze složky `app/landing` (statické HTML, CSS, obrázky, písmo) |
+| `https://<doména>/prihlaseni` | centrální přihlášení: e-mail → odkaz a kód → výběr provozovny (jediná se otevře rovnou) |
+| `https://<doména>/<slug>` | provozovna |
+| `https://<doména>/platforma` | správa platformy |
+| `https://<doména>/demo/` | testovací verze (data v prohlížeči), při každém nasazení sestavená znovu |
+
+1. DNS u registrátora: `A @` → 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153 a
+   `CNAME www` → `<účet>.github.io`.
+2. `node scripts/deploy-pages.mjs --domain <doména> --push` – sestaví ostrou verzi s `VITE_BASE=/`, testovací
+   verzi do `/demo/`, do kořene nahraje úvodní stránku (`app/landing`) a soubor `CNAME`. `404.html` je aplikace,
+   takže `/prihlaseni`, `/platforma` i `/<slug>` obsluhuje ona (se stavem 404, viz omezení výše).
+3. GitHub → Settings → Pages: doména se převezme z `CNAME`; po vydání certifikátu (minuty až hodiny) zapnout
+   **Enforce HTTPS**.
+4. Server: `PUBLIC_APP_URL=https://<doména>`, `SUPPORT_EMAIL`, v `ALLOWED_ORIGINS` doména i `www`. Supabase →
+   Authentication → URL Configuration: *Site URL* `https://<doména>/prihlaseni`, v povolených adresách
+   `https://<doména>/**`. Odkaz z e-mailu, který přesto skončí na úvodní stránce, ta předá na `/prihlaseni`.
+5. Web: v `app/.env.prod.local` `VITE_PLATFORM_NAME`, `VITE_SUPPORT_EMAIL`, `VITE_PLATFORM_LOGO=/img/…svg` a
+   `VITE_PLATFORM_ICON=/img/…png` (logo a ikona z `app/landing/img` na stránkách bez provozovny).
+
 **Přechod na vlastní doménu**
 1. Web podle kroku 8 (Cloudflare Pages) bez `VITE_BASE` – aplikace běží z kořene domény a platí `_headers`.
 2. Secrets: `PUBLIC_APP_URL=https://app.vase-platforma.cz`; do `ALLOWED_ORIGINS` přidejte novou doménu

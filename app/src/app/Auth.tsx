@@ -1,7 +1,9 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { AuthError, devLogin, requestCode, takeRedirectError, verifyCode } from '../api/auth';
 import { ApiError } from '../api/client';
-import { DEV_LOGIN, PLATFORM_NAME, SUPABASE_URL } from '../api/config';
+import { BASE_PATH, DEV_LOGIN, PLATFORM_LOGO, PLATFORM_NAME, SUPABASE_URL, SUPPORT_EMAIL } from '../api/config';
+import type { MyTenant } from '../api/protocol';
+import { tenantUrl } from '../api/tenant';
 import { SMS_ENABLED } from '../engine/channels';
 import { useStore } from '../store/hooks';
 import { logout, registerClient } from '../store/server';
@@ -19,17 +21,43 @@ function message(e: unknown): string {
   return 'Něco se nepovedlo. Zkuste to prosím znovu.';
 }
 
-/** Logo nebo název provozovny podle adresy; na /platforma název platformy. */
+/** Logo nebo název provozovny podle adresy; na /platforma a /prihlaseni název platformy. */
 function Brand(): JSX.Element {
   const tenant = useStore((s) => s.tenant);
   const platform = useStore((s) => s.platform);
-  const name = platform ? PLATFORM_NAME : tenant?.name || '';
+  const hub = useStore((s) => s.hub);
+  const name = platform || hub ? PLATFORM_NAME : tenant?.name || '';
   return (
     <div className="auth__brand">
-      {tenant?.branding.logo && !platform ? <img src={tenant.branding.logo} alt={name} className="auth__logo" /> : <span className="auth__wordmark">{name}</span>}
-      <span className="auth__tagline">{platform ? 'správa platformy' : 'online rezervace'}</span>
+      {(platform || hub) && PLATFORM_LOGO ? (
+        <img src={PLATFORM_LOGO} alt={name} className="auth__logo auth__logo--platform" />
+      ) : tenant?.branding.logo && !platform && !hub ? (
+        <img src={tenant.branding.logo} alt={name} className="auth__logo" />
+      ) : (
+        <span className="auth__wordmark">{name}</span>
+      )}
+      <span className="auth__tagline">{platform ? 'správa platformy' : hub ? 'rezervační systém' : 'online rezervace'}</span>
     </div>
   );
+}
+
+/** E-mail zadaný na úvodní stránce platformy – přihlášení na /prihlaseni pošle kód rovnou. */
+const LOGIN_EMAIL_KEY = 'prihlaseni-email';
+
+function takeLandingEmail(): string | null {
+  try {
+    const v = sessionStorage.getItem(LOGIN_EMAIL_KEY);
+    if (v !== null) sessionStorage.removeItem(LOGIN_EMAIL_KEY);
+    const normalized = (v ?? '').trim().toLowerCase();
+    return EMAIL_RE.test(normalized) ? normalized : null;
+  } catch {
+    return null;
+  }
+}
+
+function SupportLink(): JSX.Element | null {
+  if (!SUPPORT_EMAIL) return null;
+  return <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>;
 }
 
 const DEV_USERS: { email: string; label: string }[] = [
@@ -43,6 +71,7 @@ const DEV_USERS: { email: string; label: string }[] = [
 
 export function LoginScreen(): JSX.Element {
   const platform = useStore((s) => s.platform);
+  const hub = useStore((s) => s.hub);
   const licenseState = useStore((s) => s.tenant?.license.state);
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
@@ -58,9 +87,9 @@ export function LoginScreen(): JSX.Element {
     return () => clearTimeout(id);
   }, [cooldown]);
 
-  const send = async (e?: FormEvent): Promise<void> => {
+  const send = async (e?: FormEvent, preset?: string): Promise<void> => {
     e?.preventDefault();
-    const normalized = email.trim().toLowerCase();
+    const normalized = (preset ?? email).trim().toLowerCase();
     if (!EMAIL_RE.test(normalized)) {
       setError('Zadejte prosím platný e-mail.');
       return;
@@ -84,6 +113,15 @@ export function LoginScreen(): JSX.Element {
       setBusy(false);
     }
   };
+
+  // e-mail z úvodní stránky platformy: kód poslat hned (jen jednou – hodnota se při čtení smaže)
+  useEffect(() => {
+    if (!hub) return;
+    const landing = takeLandingEmail();
+    if (!landing) return;
+    setEmail(landing);
+    void send(undefined, landing);
+  }, [hub]);
 
   const verify = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
@@ -126,7 +164,9 @@ export function LoginScreen(): JSX.Element {
             <p className="auth__lead">
               {platform
                 ? 'Správa provozoven a licencí. Přihlaste se e-mailem vlastníka platformy – pošleme vám jednorázový kód.'
-                : 'Zadejte svůj e-mail. Pošleme vám jednorázový kód – žádné heslo si nemusíte pamatovat.'}
+                : hub
+                  ? 'Pro provozovny, jejich týmy i klienty. Zadejte e-mail – pošleme vám odkaz a jednorázový kód, žádné heslo.'
+                  : 'Zadejte svůj e-mail. Pošleme vám jednorázový kód – žádné heslo si nemusíte pamatovat.'}
             </p>
             {!platform && (licenseState === 'blocked' || licenseState === 'readonly') && (
               <Callout tone="warning" icon="info">
@@ -150,7 +190,18 @@ export function LoginScreen(): JSX.Element {
             <Button type="submit" variant="primary" size="lg" full loading={busy} icon="mail">
               Poslat přihlašovací kód
             </Button>
-            <p className="auth__note">Jste u nás poprvé? Stačí zadat e-mail – účet se založí po ověření kódu.</p>
+            {hub ? (
+              <p className="auth__note">
+                Přístup pro novou provozovnu zakládáme na požádání{SUPPORT_EMAIL ? ' – napište na ' : '.'}
+                {SUPPORT_EMAIL && (
+                  <>
+                    <SupportLink />.
+                  </>
+                )}
+              </p>
+            ) : (
+              <p className="auth__note">Jste u nás poprvé? Stačí zadat e-mail – účet se založí po ověření kódu.</p>
+            )}
           </form>
         ) : (
           <form className="auth__form" onSubmit={(e) => void verify(e)} noValidate>
@@ -207,6 +258,83 @@ export function LoginScreen(): JSX.Element {
         <LegalLink doc="terms">Obchodní podmínky</LegalLink>
       </p>
       <TenantIdentity />
+    </main>
+  );
+}
+
+const ROLE_LABEL: Record<MyTenant['role'], string> = {
+  owner: 'Majitel – správa provozovny',
+  reception: 'Recepce',
+  therapist: 'Člen týmu',
+  client: 'Moje rezervace',
+};
+
+/** Centrální přihlášení: výběr provozovny po přihlášení (jediná provozovna se otevře rovnou). */
+export function HubScreen(): JSX.Element {
+  const me = useStore((s) => s.me);
+  const titleId = useId();
+  const tenants = me?.tenants ?? [];
+  const any = tenants.length > 0 || !!me?.platformAdmin;
+  const host = typeof location !== 'undefined' ? location.host : '';
+  return (
+    <main className="auth">
+      <section className="auth__card" aria-labelledby={titleId}>
+        <Brand />
+        <div className="auth__form">
+          <h1 id={titleId} className="auth__title">
+            {any ? 'Kam chcete pokračovat?' : 'Žádná provozovna'}
+          </h1>
+          <p className="auth__lead">
+            Přihlášeno jako <strong>{me?.email}</strong>.
+          </p>
+          {any ? (
+            <ul className="hub__list">
+              {tenants.map((t) => (
+                <li key={t.slug}>
+                  <a className="hub__item" href={tenantUrl(t.slug)}>
+                    <span className="hub__text">
+                      <span className="hub__name">{t.name}</span>
+                      <span className="hub__meta">
+                        {ROLE_LABEL[t.role]} · {host}
+                        {BASE_PATH}
+                        {t.slug}
+                      </span>
+                    </span>
+                    <Icon name="chevronRight" size={16} />
+                  </a>
+                </li>
+              ))}
+              {me?.platformAdmin && (
+                <li>
+                  <a className="hub__item" href={tenantUrl('platforma')}>
+                    <span className="hub__text">
+                      <span className="hub__name">Správa platformy</span>
+                      <span className="hub__meta">Provozovny, licence a přístupy majitelů</span>
+                    </span>
+                    <Icon name="chevronRight" size={16} />
+                  </a>
+                </li>
+              )}
+            </ul>
+          ) : (
+            <Callout tone="info" icon="info">
+              K tomuto e-mailu zatím nemáme žádnou provozovnu. Přihlaste se e-mailem, na který vám přišla pozvánka
+              {SUPPORT_EMAIL ? (
+                <>
+                  , nebo napište na <SupportLink />.
+                </>
+              ) : (
+                '.'
+              )}
+            </Callout>
+          )}
+          <div className="auth__row">
+            <Button type="button" variant="ghost" size="sm" icon="logout" onClick={() => void logout()}>
+              Odhlásit se
+            </Button>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

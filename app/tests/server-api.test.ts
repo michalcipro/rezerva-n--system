@@ -1,6 +1,6 @@
 import { PGlite } from '@electric-sql/pglite';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { ApiError, AresCompany, CommandResponse, CreateTenantResponse, InviteResponse, LoginLinkResponse, MemberView, PlatformTenant, PublicTenant, SessionInfo, StatePayload } from '../src/api/protocol';
+import type { ApiError, AresCompany, CommandResponse, CreateTenantResponse, InviteResponse, LoginLinkResponse, MeResponse, MemberView, PlatformTenant, PublicTenant, SessionInfo, StatePayload } from '../src/api/protocol';
 import type { ClinicState } from '../src/domain/types';
 import { availableSlots } from '../src/engine/availability';
 import { devAuth } from '../server/auth';
@@ -396,6 +396,21 @@ describe('API platformy', () => {
     const byHost = await call<PublicTenant>('GET', '/tenant', { tenant: null, headers: { 'x-tenant-host': 'rezervace.studio-b.cz' } });
     expect(byHost.body.slug).toBe('studio-b');
     expect((await call('PUT', `/platform/tenants/${tenantA.id}/domains`, { as: 'platforma', tenant: null, body: { domains: ['rezervace.studio-b.cz'] } })).status).toBe(409);
+  });
+
+  it('centrální přihlášení (/me): provozovny přihlášeného – personál i klient, vlastník platformy', async () => {
+    const owner = await call<MeResponse>('GET', '/me', { as: 'owner', tenant: null });
+    expect(owner.status).toBe(200);
+    expect(owner.body).toEqual({ email: 'majitelka@example.cz', platformAdmin: false, tenants: [{ slug: A, name: 'Klinika Test', role: 'owner' }] });
+    expect((await call<MeResponse>('GET', '/me', { as: 'ownerB', tenant: null })).body.tenants).toEqual([{ slug: 'studio-b', name: 'Studio B', role: 'owner' }]);
+    expect((await call<MeResponse>('GET', '/me', { as: 'recepce', tenant: null })).body.tenants).toEqual([{ slug: A, name: 'Klinika Test', role: 'reception' }]);
+    // klientka propojená podle e-mailu; v provozovně B se zatím nezaregistrovala
+    expect((await call<MeResponse>('GET', '/me', { as: 'jana', tenant: null })).body.tenants).toEqual([{ slug: A, name: 'Klinika Test', role: 'client' }]);
+    // nezáleží na adrese provozovny, ze které se ptá
+    expect((await call<MeResponse>('GET', '/me', { as: 'jana', tenant: 'studio-b' })).body.tenants.map((t) => t.slug)).toEqual([A]);
+    expect((await call<MeResponse>('GET', '/me', { as: 'platforma', tenant: null })).body).toEqual({ email: 'platforma@example.cz', platformAdmin: true, tenants: [] });
+    expect((await call<MeResponse>('GET', '/me', { as: 'cizi', tenant: null })).body).toEqual({ email: 'nekdo@example.cz', platformAdmin: false, tenants: [] });
+    expect((await call('GET', '/me', { tenant: null })).status).toBe(401);
   });
 
   it('licence: po vypršení lhůty jen čtení, pozastavení zavře přístup; podpora platformy může vždy', async () => {

@@ -242,6 +242,10 @@
   max-width: 220px;
   object-fit: contain;
 }
+.auth__logo--platform {
+  height: 36px;
+  width: auto;
+}
 .tbrand {
   display: flex;
   flex-direction: column;
@@ -283,4 +287,56 @@
   text-align: center;
   font-size: var(--text-xs);
   color: var(--text-muted);
+}
+
+/* ---------------- Centrální přihlášení: výběr provozovny ---------------- */
+.hub__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.hub__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 12px 14px;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.hub__item:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-subtle);
+}
+.hub__item:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.hub__item > svg {
+  flex: none;
+  color: var(--text-muted);
+}
+.hub__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.hub__name {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: var(--weight-semibold);
+}
+.hub__meta {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

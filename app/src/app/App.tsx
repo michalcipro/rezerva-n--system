@@ -8,7 +8,7 @@ import { logout } from '../store/server';
 import { PlatformConsole } from '../platform/PlatformConsole';
 import { AdminApp } from './AdminApp';
 import { applyBranding } from './branding';
-import { LoginScreen, RegisterScreen } from './Auth';
+import { HubScreen, LoginScreen, RegisterScreen } from './Auth';
 import { ClientApp } from './ClientApp';
 import { Onboarding } from './Onboarding';
 
@@ -58,6 +58,8 @@ export function App(): JSX.Element {
     );
   } else if (status === 'platform') {
     body = <PlatformConsole />;
+  } else if (status === 'hub') {
+    body = <HubScreen />;
   } else if (status === 'signed-out') {
     body = <LoginScreen />;
   } else if (status === 'register') {

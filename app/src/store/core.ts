@@ -1,10 +1,10 @@
-import type { PublicTenant, SessionInfo } from '../api/protocol';
+import type { MeResponse, PublicTenant, SessionInfo } from '../api/protocol';
 import type { ClinicState } from '../domain/types';
 import type { StorageKind } from './persistence';
 
 /** Globální stav aplikace (data kliniky + stav načítání a ukládání). */
 
-export type StoreStatus = 'loading' | 'empty' | 'ready' | 'error' | 'signed-out' | 'register' | 'platform';
+export type StoreStatus = 'loading' | 'empty' | 'ready' | 'error' | 'signed-out' | 'register' | 'platform' | 'hub';
 export type SyncStatus = 'idle' | 'saving' | 'saved' | 'error' | 'offline';
 
 export interface StoreState {
@@ -24,6 +24,10 @@ export interface StoreState {
   tenant: PublicTenant | null;
   /** Ostrý provoz: adresa správy platformy (/platforma). */
   platform: boolean;
+  /** Ostrý provoz: centrální přihlášení (/prihlaseni) – po přihlášení výběr provozovny. */
+  hub: boolean;
+  /** Ostrý provoz, centrální přihlášení: provozovny přihlášeného uživatele. */
+  me: MeResponse | null;
   /** Ostrý provoz: na adrese není žádná provozovna. */
   notFound: boolean;
 }
@@ -40,6 +44,8 @@ let state: StoreState = {
   pending: 0,
   tenant: null,
   platform: false,
+  hub: false,
+  me: null,
   notFound: false,
 };
 const listeners = new Set<() => void>();

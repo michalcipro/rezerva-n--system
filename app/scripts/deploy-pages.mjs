@@ -9,10 +9,12 @@
 //   node scripts/deploy-pages.mjs                    sestaví, připraví pracovní kopii gh-pages, vypíše, co by nahrál
 //   node scripts/deploy-pages.mjs --push             … a nahraje na origin gh-pages
 //   node scripts/deploy-pages.mjs --base /rezerva-n--system/beta/    jiný podadresář (výchozí /rezerva-n--system/app/)
+//   node scripts/deploy-pages.mjs --domain bookacek.cz --push        vlastní doména: v kořeni úvodní stránka
+//        (app/landing), aplikace přes 404.html na /prihlaseni, /platforma a /<slug>, testovací verze v /demo/
 //
 // VITE_API_URL, VITE_SUPABASE_URL a VITE_SUPABASE_ANON_KEY se berou z prostředí nebo z app/.env.prod.local.
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,7 +39,8 @@ function usage() {
 
   --base <cesta>  podadresář webu (VITE_BASE), výchozí ${DEFAULT_BASE}
   --push          nahrát na origin gh-pages (bez něj jen připraví pracovní kopii a vypíše změny)
-  --domain <doména>  vlastní doména: aplikace v kořeni webu (CNAME), testovací verze do /demo/
+  --domain <doména>  vlastní doména (CNAME): úvodní stránka z app/landing v kořeni, aplikace na všech
+                     ostatních adresách (404.html), čerstvě sestavená testovací verze v /demo/
 
 VITE_API_URL, VITE_SUPABASE_URL a VITE_SUPABASE_ANON_KEY: z prostředí nebo z app/.env.prod.local.`);
 }
@@ -111,6 +114,18 @@ const dist = join(appDir, 'dist-prod');
 const indexHtml = readFileSync(join(dist, 'index.html'), 'utf8');
 if (!indexHtml.includes(`src="${base}assets/`)) fail(`dist-prod/index.html neodkazuje na ${base}assets/ – sestavení nemá podadresář.`);
 
+/** Vlastní doména: úvodní stránka platformy (statické soubory) a testovací verze (jeden HTML soubor). */
+const landingDir = join(appDir, 'landing');
+const hasLanding = !!domain && existsSync(join(landingDir, 'index.html'));
+let demoHtml = null;
+if (domain) {
+  console.log('▸ Sestavuji testovací verzi (data v prohlížeči) pro /demo/');
+  const demo = spawnSync(process.execPath, [join(appDir, 'node_modules', 'vite', 'bin', 'vite.js'), 'build'], { cwd: appDir, stdio: 'inherit' });
+  if (demo.status !== 0) fail('Sestavení testovací verze selhalo.');
+  demoHtml = readFileSync(join(appDir, 'dist', 'index.html'), 'utf8');
+  if (/src="\/assets\//.test(demoHtml)) fail('Testovací verze není v jednom souboru (dist/index.html odkazuje na /assets/).');
+}
+
 /* ---------------------------- pracovní kopie gh-pages ---------------------------- */
 
 console.log('▸ Stahuji větev gh-pages z origin');
@@ -126,17 +141,17 @@ const cleanup = () => {
 
 const target = join(work, ...segments.slice(1));
 if (domain) {
-  // vlastní doména: testovací verze (jeden soubor) z kořene do /demo/, ostrá aplikace do kořene
-  const rootIndex = join(work, 'index.html');
-  const isLive = (html) => /src="\/(?:[^"]*\/)?assets\//.test(html);
-  if (existsSync(rootIndex) && !isLive(readFileSync(rootIndex, 'utf8')) && !existsSync(join(work, 'demo', 'index.html'))) {
-    mkdirSync(join(work, 'demo'), { recursive: true });
-    renameSync(rootIndex, join(work, 'demo', 'index.html'));
-    console.log('▸ Testovací verze přesunuta do /demo/');
-  }
   // staré sestavení v podadresáři i staré assety v kořeni pryč (starší odkazy …/app/<slug> zvládne aplikace sama)
   for (const old of ['app', 'assets']) rmSync(join(work, old), { recursive: true, force: true });
   cpSync(dist, work, { recursive: true, filter: (src) => relative(dist, src) !== '_headers' });
+  // úvodní stránka v kořeni (přepíše index.html aplikace – ta běží přes 404.html na všech ostatních adresách)
+  if (hasLanding) {
+    cpSync(landingDir, work, { recursive: true });
+    console.log('▸ Úvodní stránka z app/landing v kořeni webu');
+  }
+  // testovací verze (jeden soubor) v /demo/
+  mkdirSync(join(work, 'demo'), { recursive: true });
+  writeFileSync(join(work, 'demo', 'index.html'), demoHtml);
   writeFileSync(join(work, 'CNAME'), domain + '\n');
 } else {
   if (existsSync(target) && !statSync(target).isDirectory()) fail(`Ve větvi gh-pages je ${dir} soubor, ne adresář – zvolte jiné --base.`);
@@ -160,7 +175,7 @@ const message = [
     : `Ostrý provoz v ${dir}/: build z ${branch} @ ${commit}${dirty ? ' (s necommitnutými změnami)' : ''}`,
   '',
   domain
-    ? `Aplikace v kořeni vlastní domény (CNAME), 404.html je kopie index.html. Testovací verze je v /demo/.`
+    ? `${hasLanding ? 'Úvodní stránka v kořeni, aplikace' : 'Aplikace v kořeni'} vlastní domény (CNAME), 404.html je aplikace. Testovací verze je v /demo/.`
     : `Sestaveno s VITE_BASE=${base}. 404.html je kopie ${dir}/index.html – GitHub Pages tak`,
   ...(domain ? [] : ['vrací aplikaci i pro hluboké odkazy. Testovací verze v kořeni zůstává beze změny.']),
   '',
@@ -173,7 +188,7 @@ if (push) {
   console.log('▸ Nahrávám na origin gh-pages');
   git(['push', 'origin', 'HEAD:refs/heads/gh-pages'], { cwd: work, inherit: true });
   cleanup();
-  console.log(`✓ Nahráno. GitHub Pages stránku obnoví zhruba do minuty: ${publicUrl}platforma`);
+  console.log(`✓ Nahráno. GitHub Pages stránku obnoví zhruba do minuty: ${publicUrl}${domain ? 'prihlaseni' : 'platforma'}`);
 } else {
   console.log(`Připraveno (commit jen lokálně) v pracovní kopii: ${work}`);
   console.log(`Nahrát:  node scripts/deploy-pages.mjs --push   (nebo git -C ${work} push origin HEAD:refs/heads/gh-pages)`);

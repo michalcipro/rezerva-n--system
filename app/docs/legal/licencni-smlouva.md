@@ -1,4 +1,4 @@
-# Licenční smlouva a smlouva o poskytování služeb platformy [NÁZEV PLATFORMY]
+# Licenční smlouva a smlouva o poskytování služeb platformy Bookáček
 
 uzavřená podle § 1746 odst. 2 a § 2358 a násl. zákona č. 89/2012 Sb., občanský zákoník, ve znění pozdějších předpisů („OZ“)
 
@@ -32,7 +32,7 @@ IČO 04153235, není plátcem DPH, se sídlem Majerského 2047/1, Chodov, 149 00
 zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 243336,\
 zastoupená Michalem Ciprem, jednatelem,\
 bankovní spojení [ČÍSLO ÚČTU PROVOZOVATELE PLATFORMY],\
-e-mail [E-MAIL PROVOZOVATELE PLATFORMY], telefon [TELEFON PROVOZOVATELE PLATFORMY]\
+e-mail hello@bookacek.cz, telefon [TELEFON PROVOZOVATELE PLATFORMY]\
 (dále jen „**Poskytovatel**“)
 
 a
@@ -50,7 +50,7 @@ e-mail pro fakturaci [E-MAIL PRO FAKTURACI], kontaktní e-mail [E-MAIL], telefon
 
 ## Preambule
 
-(A) Poskytovatel vyvinul a provozuje webovou platformu [NÁZEV PLATFORMY] pro online rezervace a správu klientů, plateb, předplacených služeb a komunikace provozoven služeb. Platformu poskytuje přes internet jako službu (software jako služba, SaaS) více zákazníkům na společné infrastruktuře a každému ji nastaví pod jeho názvem a v jeho vzhledu.
+(A) Poskytovatel vyvinul a provozuje webovou platformu Bookáček pro online rezervace a správu klientů, plateb, předplacených služeb a komunikace provozoven služeb. Platformu poskytuje přes internet jako službu (software jako služba, SaaS) více zákazníkům na společné infrastruktuře a každému ji nastaví pod jeho názvem a v jeho vzhledu.
 
 (B) Zákazník podniká v oboru [OBOR] a chce Platformu užívat pro své Provozovny a své Klienty.
 
@@ -60,7 +60,7 @@ e-mail pro fakturaci [E-MAIL PRO FAKTURACI], kontaktní e-mail [E-MAIL], telefon
 
 1.1 Pojmy s velkým počátečním písmenem mají ve Smlouvě tento význam:
 
-- **Platforma** – software [NÁZEV PLATFORMY] Poskytovatele v aktuální verzi: webová aplikace pro personál (administrace), klientský portál, serverová část, automatické procesy (např. připomínky, čekací listina, párování plateb), rozhraní a dokumentace, včetně Aktualizací a Úprav na zakázku. Platforma nezahrnuje Obsah Zákazníka ani služby třetích osob, které si Zákazník sjedná sám (např. bankovní účet, doména, webové stránky, platební brána).
+- **Platforma** – software Bookáček Poskytovatele v aktuální verzi: webová aplikace pro personál (administrace), klientský portál, serverová část, automatické procesy (např. připomínky, čekací listina, párování plateb), rozhraní a dokumentace, včetně Aktualizací a Úprav na zakázku. Platforma nezahrnuje Obsah Zákazníka ani služby třetích osob, které si Zákazník sjedná sám (např. bankovní účet, doména, webové stránky, platební brána).
 - **Provozovna** – podnik nebo místo, kde Zákazník pod určitým názvem poskytuje služby Klientům a pro které je v Platformě zřízeno samostatné prostředí (vlastní název, vzhled, nabídka služeb, ceník, tým a nastavení). Provozovny jsou uvedeny v Příloze 1.
 - **Klient** – osoba, která u Zákazníka rezervuje nebo využívá služby, kupuje předplacené služby nebo je zapsána na čekací listině, včetně jejího zákonného zástupce; Klient může používat klientský portál.
 - **Uživatel** – fyzická osoba na straně Zákazníka, které Zákazník zřídil přístup do administrace Platformy (role např. majitel, recepce, terapeut, trenér, lektor).
@@ -124,7 +124,7 @@ f) užívat Platformu v rozporu s právními předpisy, zejména k rozesílání
 
 g) užívat Platformu nebo nezveřejněné informace o ní k vývoji konkurenčního produktu;
 
-h) odstraňovat označení Poskytovatele jako provozovatele Platformy z míst, kde ho Platforma zobrazuje (např. patička, informace o zpracování osobních údajů). [VOLITELNÉ: U Tarifu „bez označení“ podle Přílohy 1 se označení „Provozováno na platformě [NÁZEV PLATFORMY]“ Klientům nezobrazuje.]
+h) odstraňovat označení Poskytovatele jako provozovatele Platformy z míst, kde ho Platforma zobrazuje (např. patička, informace o zpracování osobních údajů). [VOLITELNÉ: U Tarifu „bez označení“ podle Přílohy 1 se označení „Provozováno na platformě Bookáček“ Klientům nezobrazuje.]
 
 3.5 **Doba trvání Licence**
 
@@ -198,7 +198,7 @@ a oznámí to Zákazníkovi v textové podobě nejméně [30] dní předem, je-l
 
 ## Článek 6 – Zřízení, onboarding a Úpravy na zakázku
 
-6.1 Poskytovatel do [10] Pracovních dnů od podpisu Smlouvy [a zaplacení faktury za onboarding] zřídí pro každou Provozovnu prostředí v Platformě a provede onboarding v rozsahu Přílohy 1, zejména: nastavení podle šablony oboru, vzhled (název, logo, barva), adresu Platformy [vlastní doména Zákazníka / adresa ve tvaru [DOMÉNA PLATFORMY]/[OZNAČENÍ PROVOZOVNY]], založení Uživatele s rolí majitel, základní nastavení služeb, týmu a pravidel, import dat ze stávající evidence ve formátu podle pokynů Poskytovatele a zaškolení Uživatelů v rozsahu [N] hodin.
+6.1 Poskytovatel do [10] Pracovních dnů od podpisu Smlouvy [a zaplacení faktury za onboarding] zřídí pro každou Provozovnu prostředí v Platformě a provede onboarding v rozsahu Přílohy 1, zejména: nastavení podle šablony oboru, vzhled (název, logo, barva), adresu Platformy [vlastní doména Zákazníka / adresa ve tvaru bookacek.cz/[OZNAČENÍ PROVOZOVNY]], založení Uživatele s rolí majitel, základní nastavení služeb, týmu a pravidel, import dat ze stávající evidence ve formátu podle pokynů Poskytovatele a zaškolení Uživatelů v rozsahu [N] hodin.
 
 6.2 Zákazník poskytne včas součinnost: podklady (služby, ceník, tým, rozvrh, storno pravidla, logo), data k importu, nastavení DNS své domény, ověření odesílací domény a případně token k bance. Lhůty Poskytovatele se prodlužují o dobu prodlení Zákazníka se součinností.
 
@@ -364,7 +364,7 @@ Poskytovatel Zákazníka o pozastavení a jeho důvodu bez zbytečného odkladu 
 
 13.4 Ve vztahu k osobním údajům Klientů a Uživatelů je Zákazník správcem a Poskytovatel jeho zpracovatelem. Podmínky zpracování upravuje Smlouva o zpracování (Příloha 2), která se uzavírá současně se Smlouvou a v otázkách ochrany osobních údajů má přednost.
 
-13.5 Osobní údaje kontaktních osob Zákazníka a údaje o Uživatelích v rozsahu potřebném pro vedení smluvního vztahu, fakturaci, podporu a provozní oznámení zpracovává Poskytovatel jako samostatný správce. Informace o tomto zpracování zveřejňuje na [WEB PROVOZOVATELE PLATFORMY].
+13.5 Osobní údaje kontaktních osob Zákazníka a údaje o Uživatelích v rozsahu potřebném pro vedení smluvního vztahu, fakturaci, podporu a provozní oznámení zpracovává Poskytovatel jako samostatný správce. Informace o tomto zpracování zveřejňuje na https://bookacek.cz.
 
 13.6 Poskytovatel neodpovídá za zabezpečení zařízení, sítí a účtů Zákazníka a Uživatelů (např. vyzrazené heslo nebo cizí přístup k e-mailové schránce, na kterou chodí přihlašovací kódy).
 
@@ -481,7 +481,7 @@ c) udržuje vysokou úroveň zabezpečení a informuje Zákazníka o známých r
 
 18.6 **Výmaz.** Po uplynutí Exportní lhůty Poskytovatel do [30] dní vymaže Obsah Zákazníka z Platformy a ze záloh nejpozději uplynutím doby jejich uchování (nejvýše [30] dní) a vydá Zákazníkovi potvrzení o výmazu. Požádá-li o to Zákazník dříve (např. po předání exportu), provede Poskytovatel výmaz do [30] dní od žádosti. Ponechat smí jen údaje, jejichž uchování mu ukládá právní předpis, a údaje o smluvním vztahu podle článku 13.5.
 
-18.7 Po skončení Smlouvy Poskytovatel odstraní vlastní doménu Zákazníka ze svého nastavení; záznamy DNS upraví Zákazník. Adresu ve tvaru [DOMÉNA PLATFORMY]/[OZNAČENÍ PROVOZOVNY] nepřidělí Poskytovatel jinému zákazníkovi dříve než po [12] měsících.
+18.7 Po skončení Smlouvy Poskytovatel odstraní vlastní doménu Zákazníka ze svého nastavení; záznamy DNS upraví Zákazník. Adresu ve tvaru bookacek.cz/[OZNAČENÍ PROVOZOVNY] nepřidělí Poskytovatel jinému zákazníkovi dříve než po [12] měsících.
 
 18.8 [VARIANTA B: Skončí-li jen Služby a Licence trvá (článek 17.3 písm. d)), použije se tento článek obdobně. Po výmazu lze Služby obnovit jen s prázdným prostředím, případně s importem dat, která si Zákazník exportoval.]
 
@@ -578,7 +578,7 @@ Stav k [DATUM]. Doporučené ceny a jejich zdůvodnění jsou v interním podkla
 | Uživatelské účty personálu | [bez omezení / do [N]] |
 | Moduly | rezervace a klientský portál, čekací listina, QR platby [, skupinové lekce] [, permanentky] [, kredit] [, kampaně a obchodní sdělení] [, párování plateb (Fio)] |
 | E-maily v ceně | do [N] měsíčně |
-| Adresa Platformy | [vlastní doména Zákazníka: rezervace.[DOMÉNA].cz] / [[DOMÉNA PLATFORMY]/[OZNAČENÍ PROVOZOVNY]] |
+| Adresa Platformy | [vlastní doména Zákazníka: rezervace.[DOMÉNA].cz] / [bookacek.cz/[OZNAČENÍ PROVOZOVNY]] |
 | Označení Platformy v patičce | [ano / ne – Tarif bez označení] |
 | Úroveň podpory | [Základní / Prioritní] podle Přílohy 3 |
 | Předpokládané Spuštění | [DATUM] |

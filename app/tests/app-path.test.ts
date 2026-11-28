@@ -15,6 +15,9 @@ describe('rozbor adresy aplikace (parseAppPath)', () => {
     expect(parseAppPath('/Pohyb/cokoli/dal', '/')).toEqual({ kind: 'tenant', slug: 'pohyb' });
     expect(parseAppPath('/platforma', '/')).toEqual({ kind: 'platform' });
     expect(parseAppPath('/platforma/', '/')).toEqual({ kind: 'platform' });
+    expect(parseAppPath('/prihlaseni', '/')).toEqual({ kind: 'login' });
+    expect(parseAppPath('/Prihlaseni/', '/')).toEqual({ kind: 'login' });
+    expect(parseAppPath('/login', '/')).toEqual({ kind: 'login' });
     // vyhrazené cesty a neplatný tvar nejsou provozovna – rozhodne server (doména, jediná provozovna)
     expect(parseAppPath('/assets/index.js', '/')).toEqual({ kind: 'none' });
     expect(parseAppPath('/app', '/')).toEqual({ kind: 'none' });
@@ -29,6 +32,7 @@ describe('rozbor adresy aplikace (parseAppPath)', () => {
     expect(parseAppPath('/rezerva-n--system/app/pohyb', SUB)).toEqual({ kind: 'tenant', slug: 'pohyb' });
     expect(parseAppPath('/rezerva-n--system/app/pohyb/', SUB)).toEqual({ kind: 'tenant', slug: 'pohyb' });
     expect(parseAppPath('/rezerva-n--system/app/platforma', SUB)).toEqual({ kind: 'platform' });
+    expect(parseAppPath('/rezerva-n--system/app/prihlaseni', SUB)).toEqual({ kind: 'login' });
     // „app“ je v kořeni vyhrazené, v podadresáři je to jen část base
     expect(parseAppPath('/rezerva-n--system/app/app', SUB)).toEqual({ kind: 'none' });
     // base bez koncového lomítka a jiná velikost písmen v adrese
