@@ -46,7 +46,19 @@ function securityHeaders(env: Record<string, string>): Plugin {
     },
     transformIndexHtml: (html) => {
       if (!html.includes('<meta charset="utf-8">')) throw new Error('index.html: CSP patří hned za <meta charset="utf-8">, ten chybí.');
-      return html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n${securityMetaTags(env)}`);
+      let out = html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n${securityMetaTags(env)}`);
+      // ostrý provoz: titulek a popis s názvem platformy (náhled odkazu, záložka před načtením aplikace)
+      const platform = (env.VITE_PLATFORM_NAME ?? '').trim();
+      if (platform) {
+        const esc = (t: string): string => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
+        const title = `${esc(platform)} – online rezervace`;
+        const description = 'Online rezervace termínů, správa vlastních rezervací, plateb a permanentek.';
+        out = out.replace(
+          /<title>[^<]*<\/title>/,
+          `<title>${title}</title>\n<meta name="description" content="${description}">\n<meta property="og:title" content="${title}">\n<meta property="og:description" content="${description}">`,
+        );
+      }
+      return out;
     },
     closeBundle: () => {
       const file = join(outDir, '_headers');
