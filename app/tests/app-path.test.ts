@@ -87,3 +87,14 @@ describe('statické soubory a právní stránky (BASE_PATH)', () => {
     expect(staticUrl('mailto:info@example.cz', SUB)).toBe('mailto:info@example.cz');
   });
 });
+
+describe('aplikace v kořeni vlastní domény', () => {
+  it('starší odkazy z provizorní adresy …/app/<slug> vedou na stejnou provozovnu i konzoli', () => {
+    expect(parseAppPath('/app/pohyb', '/')).toEqual({ kind: 'tenant', slug: 'pohyb' });
+    expect(parseAppPath('/app/platforma', '/')).toEqual({ kind: 'platform' });
+    expect(parseAppPath('/pohyb', '/')).toEqual({ kind: 'tenant', slug: 'pohyb' });
+    // v podadresáři se nic nemění
+    expect(parseAppPath('/rezerva-n--system/app/app', '/rezerva-n--system/app/')).toEqual({ kind: 'none' });
+  });
+});
+

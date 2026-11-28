@@ -12,7 +12,7 @@
 //
 // VITE_API_URL, VITE_SUPABASE_URL a VITE_SUPABASE_ANON_KEY se berou z prostředí nebo z app/.env.prod.local.
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,6 +37,7 @@ function usage() {
 
   --base <cesta>  podadresář webu (VITE_BASE), výchozí ${DEFAULT_BASE}
   --push          nahrát na origin gh-pages (bez něj jen připraví pracovní kopii a vypíše změny)
+  --domain <doména>  vlastní doména: aplikace v kořeni webu (CNAME), testovací verze do /demo/
 
 VITE_API_URL, VITE_SUPABASE_URL a VITE_SUPABASE_ANON_KEY: z prostředí nebo z app/.env.prod.local.`);
 }
@@ -45,24 +46,30 @@ VITE_API_URL, VITE_SUPABASE_URL a VITE_SUPABASE_ANON_KEY: z prostředí nebo z a
 
 let base = DEFAULT_BASE;
 let push = false;
+/** Vlastní doména (aplikace v kořeni webu, testovací verze v /demo/). */
+let domain = '';
 const args = process.argv.slice(2);
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '--push') push = true;
   else if (a === '--base') base = args[++i] ?? fail('Za --base chybí cesta, např. --base /rezerva-n--system/app/.');
   else if (a.startsWith('--base=')) base = a.slice('--base='.length);
+  else if (a === '--domain') domain = (args[++i] ?? fail('Za --domain chybí doména, např. --domain rezervace.cz.')).trim().toLowerCase();
+  else if (a.startsWith('--domain=')) domain = a.slice('--domain='.length).trim().toLowerCase();
   else if (a === '--help' || a === '-h') {
     usage();
     process.exit(0);
   } else fail(`Neznámý parametr ${a} (nápověda: --help).`);
 }
 
+if (domain && !/^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(domain)) fail(`Neplatná doména ${domain} (např. rezervace.cz).`);
+if (domain) base = '/';
 const segments = base.split('/').filter(Boolean);
 if (segments.some((s) => !/^[A-Za-z0-9_~-][A-Za-z0-9._~-]*$/.test(s))) fail(`Neplatná cesta --base ${base} (písmena, číslice, - _ ~ a tečka uvnitř názvu).`);
-if (segments.length < 2) fail(`--base musí mít podadresář pod adresou projektu, např. ${DEFAULT_BASE} – kořen webu patří testovací verzi.`);
-base = `/${segments.join('/')}/`;
-/** Adresář ve větvi gh-pages: base bez názvu projektu (/rezerva-n--system/app/ → app). */
-const dir = segments.slice(1).join('/');
+if (!domain && segments.length < 2) fail(`--base musí mít podadresář pod adresou projektu, např. ${DEFAULT_BASE} – kořen webu patří testovací verzi.`);
+base = segments.length ? `/${segments.join('/')}/` : '/';
+/** Adresář ve větvi gh-pages: base bez názvu projektu (/rezerva-n--system/app/ → app); u vlastní domény kořen. */
+const dir = domain ? '' : segments.slice(1).join('/');
 
 /* ---------------------------- git ---------------------------- */
 
@@ -75,8 +82,8 @@ function git(gitArgs, { cwd = repoRoot, inherit = false } = {}) {
 const repoRoot = git(['rev-parse', '--show-toplevel'], { cwd: appDir });
 const remote = git(['remote', 'get-url', 'origin']);
 const gh = /github\.com[:/]([^/]+)\/([^/]+?)(?:\.git)?\/?$/.exec(remote);
-if (gh && gh[2] !== segments[0]) fail(`--base musí začínat názvem repozitáře /${gh[2]}/ – GitHub Pages projektu běží na https://${gh[1]}.github.io/${gh[2]}/.`);
-const publicUrl = gh ? `https://${gh[1].toLowerCase()}.github.io${base}` : base;
+if (!domain && gh && gh[2] !== segments[0]) fail(`--base musí začínat názvem repozitáře /${gh[2]}/ – GitHub Pages projektu běží na https://${gh[1]}.github.io/${gh[2]}/.`);
+const publicUrl = domain ? `https://${domain}/` : gh ? `https://${gh[1].toLowerCase()}.github.io${base}` : base;
 const branch = git(['rev-parse', '--abbrev-ref', 'HEAD']);
 const commit = git(['rev-parse', '--short', 'HEAD']);
 const dirty = git(['status', '--porcelain', '--', relative(repoRoot, appDir) || '.']) !== '';
@@ -118,11 +125,26 @@ const cleanup = () => {
 };
 
 const target = join(work, ...segments.slice(1));
-if (existsSync(target) && !statSync(target).isDirectory()) fail(`Ve větvi gh-pages je ${dir} soubor, ne adresář – zvolte jiné --base.`);
-if (!existsSync(join(work, 'index.html'))) console.warn('! V kořeni gh-pages chybí index.html (testovací verze).');
-// celý adresář znovu (staré assety s jiným otiskem zmizí); _headers GitHub Pages nepoužívá
-rmSync(target, { recursive: true, force: true });
-cpSync(dist, target, { recursive: true, filter: (src) => relative(dist, src) !== '_headers' });
+if (domain) {
+  // vlastní doména: testovací verze (jeden soubor) z kořene do /demo/, ostrá aplikace do kořene
+  const rootIndex = join(work, 'index.html');
+  const isLive = (html) => /src="\/(?:[^"]*\/)?assets\//.test(html);
+  if (existsSync(rootIndex) && !isLive(readFileSync(rootIndex, 'utf8')) && !existsSync(join(work, 'demo', 'index.html'))) {
+    mkdirSync(join(work, 'demo'), { recursive: true });
+    renameSync(rootIndex, join(work, 'demo', 'index.html'));
+    console.log('▸ Testovací verze přesunuta do /demo/');
+  }
+  // staré sestavení v podadresáři i staré assety v kořeni pryč (starší odkazy …/app/<slug> zvládne aplikace sama)
+  for (const old of ['app', 'assets']) rmSync(join(work, old), { recursive: true, force: true });
+  cpSync(dist, work, { recursive: true, filter: (src) => relative(dist, src) !== '_headers' });
+  writeFileSync(join(work, 'CNAME'), domain + '\n');
+} else {
+  if (existsSync(target) && !statSync(target).isDirectory()) fail(`Ve větvi gh-pages je ${dir} soubor, ne adresář – zvolte jiné --base.`);
+  if (!existsSync(join(work, 'index.html'))) console.warn('! V kořeni gh-pages chybí index.html (testovací verze).');
+  // celý adresář znovu (staré assety s jiným otiskem zmizí); _headers GitHub Pages nepoužívá
+  rmSync(target, { recursive: true, force: true });
+  cpSync(dist, target, { recursive: true, filter: (src) => relative(dist, src) !== '_headers' });
+}
 writeFileSync(join(work, '404.html'), indexHtml);
 if (!existsSync(join(work, '.nojekyll'))) writeFileSync(join(work, '.nojekyll'), '');
 
@@ -133,10 +155,14 @@ if (!git(['status', '--porcelain'], { cwd: work })) {
   process.exit(0);
 }
 const message = [
-  `Ostrý provoz v ${dir}/: build z ${branch} @ ${commit}${dirty ? ' (s necommitnutými změnami)' : ''}`,
+  domain
+    ? `Ostrý provoz na ${domain}: build z ${branch} @ ${commit}${dirty ? ' (s necommitnutými změnami)' : ''}`
+    : `Ostrý provoz v ${dir}/: build z ${branch} @ ${commit}${dirty ? ' (s necommitnutými změnami)' : ''}`,
   '',
-  `Sestaveno s VITE_BASE=${base}. 404.html je kopie ${dir}/index.html – GitHub Pages tak`,
-  'vrací aplikaci i pro hluboké odkazy. Testovací verze v kořeni zůstává beze změny.',
+  domain
+    ? `Aplikace v kořeni vlastní domény (CNAME), 404.html je kopie index.html. Testovací verze je v /demo/.`
+    : `Sestaveno s VITE_BASE=${base}. 404.html je kopie ${dir}/index.html – GitHub Pages tak`,
+  ...(domain ? [] : ['vrací aplikaci i pro hluboké odkazy. Testovací verze v kořeni zůstává beze změny.']),
   '',
   ...TRAILER,
 ].join('\n');

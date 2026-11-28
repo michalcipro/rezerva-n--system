@@ -32,7 +32,10 @@ export function parseAppPath(pathname: string, base = '/', search = ''): AppPath
   if (path.startsWith(prefix)) rest = path.slice(prefix.length);
   else if (path === prefix.slice(0, -1)) rest = '';
   else return { kind: 'outside' };
-  const seg = rest.split('/').filter(Boolean)[0] ?? '';
+  const parts = rest.split('/').filter(Boolean);
+  // aplikace v kořeni vlastní domény: starší odkazy z provizorní adresy …/app/<slug> vedou na totéž
+  if (prefix === '/' && parts[0] === 'app') parts.shift();
+  const seg = parts[0] ?? '';
   if (seg === 'platforma') return { kind: 'platform' };
   if (SLUG_RE.test(seg) && !RESERVED.has(seg)) return { kind: 'tenant', slug: seg };
   const q = (new URLSearchParams(search).get('provozovna') ?? '').trim().toLowerCase();
