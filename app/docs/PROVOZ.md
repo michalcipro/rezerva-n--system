@@ -28,20 +28,30 @@ GitHub přesměruje na doménu a aplikace je obslouží.
   `supabase_migrations.schema_migrations`, takže na ni navazuje i `supabase db push`. Tabulky jsou ve
   schématu `app`, které API nevystavuje.
 - **Server:** Edge Function `api` (bez kontroly JWT na bráně, ověřuje sám server).
+- **Klíče Supabase:** nové klíče – web `sb_publishable_…` (`VITE_SUPABASE_ANON_KEY`), server `sb_secret_…`
+  (`APP_SERVICE_KEY`, k tomu `APP_ANON_KEY` = publishable). Uživatelské tokeny podepisuje asymetrický klíč ES256.
+  Starý JWT klíč (HS256) je od 28. 11. 2026 **zneplatněný** a staré klíče `anon` / `service_role` jsou
+  **vypnuté** (při auditu se omylem objevil ve výpisu relace).
 - **Tajné hodnoty (nastavené):** `PLATFORM_ADMIN_EMAILS`, `SECRETS_KEY`, `CRON_SECRET`, `UNSUBSCRIBE_SECRET`,
-  `ALLOWED_ORIGINS` (bookacek.cz, www.bookacek.cz, provizorní github.io), `PUBLIC_API_URL`,
-  `PUBLIC_APP_URL` = https://bookacek.cz, `SUPPORT_EMAIL` = hello@bookacek.cz, `PLATFORM_NAME` = Bookáček
+  `ALLOWED_ORIGINS` (jen bookacek.cz a www.bookacek.cz), `PUBLIC_API_URL`, `PUBLIC_APP_URL` = https://bookacek.cz,
+  `SUPPORT_EMAIL` = hello@bookacek.cz, `PLATFORM_NAME` = Bookáček, `APP_ANON_KEY`, `APP_SERVICE_KEY`
   (web: `VITE_PLATFORM_NAME`, `VITE_SUPPORT_EMAIL`, `VITE_PLATFORM_LOGO`, `VITE_PLATFORM_ICON`).
-  - `SECRETS_KEY` se nesmí měnit: šifruje tokeny bank provozoven.
+  - `SECRETS_KEY` se nesmí měnit: šifruje tokeny bank provozoven (AES-GCM vázané na provozovnu).
   - **Chybí:** `BREVO_API_KEY`, `MAIL_FROM`, `MAIL_FROM_NAME`.
 - **Automatika:** `pg_cron` úloha `rezervace-automatika` každých 5 minut volá `/api/cron`. Tajemství a adresa
-  jsou ve Vault (`rezervace_cron_secret`, `rezervace_cron_url`).
+  jsou ve Vault (`rezervace_cron_secret`, `rezervace_cron_url`). Výsledky posledních volání: tabulka
+  `net._http_response` (drží se asi 6 hodin).
 - **Přihlašovací odkaz pro majitele:** konzole → Upravit → Přístup pro majitele → Vytvořit přihlašovací odkaz
-  (Supabase admin `generate_link`, bez odesílání e-mailu). Platnost odkazů a kódů je 24 hodin.
+  (Supabase admin `generate_link`, bez odesílání e-mailu). **Platí 1 hodinu** – vytvořte ho, až ho majitel
+  hned použije.
 - **Přihlašování:**
-  - E-mail s jednorázovým přihlášením (česká šablona s kódem i odkazem). Povolené návratové adresy:
-    `https://bookacek.cz/**`, `https://www.bookacek.cz/**` a provizorní `…/rezerva-n--system/app/**`,
-    *Site URL* `https://bookacek.cz/prihlaseni`; kód má 6 číslic, kód i odkaz platí 24 hodin.
+  - **E-mail a heslo** na úvodní stránce i na `/prihlaseni`. Heslo: aspoň 10 znaků, písmena i číslice, hesla
+    z úniků dat Supabase odmítne. Heslo si uživatel nastaví po prvním přihlášení kódem nebo odkazem
+    (aplikace to nabídne sama), později v účtu („Heslo“).
+  - **Kód nebo odkaz e-mailem** (první přihlášení, zapomenuté heslo): česká šablona s kódem i odkazem,
+    **kód má 8 číslic, kód i odkaz platí 1 hodinu**. Povolené návratové adresy `https://bookacek.cz/**`
+    a `https://www.bookacek.cz/**`, *Site URL* `https://bookacek.cz/prihlaseni`.
+  - **Odhlášení po 7 dnech nečinnosti** (Supabase: sessions inactivity timeout 168 h).
   - **Do nastavení vlastního SMTP (Brevo):** Supabase posílá e-maily jen členům organizace (vlastníkovi
     platformy), nejvýš pár za hodinu. Majitelé provozoven se zatím přihlašují odkazem z konzole.
 
