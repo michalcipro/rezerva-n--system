@@ -51,7 +51,11 @@ GitHub přesměruje na doménu a aplikace je obslouží.
   - **Kód nebo odkaz e-mailem** (první přihlášení, zapomenuté heslo): česká šablona s kódem i odkazem,
     **kód má 8 číslic, kód i odkaz platí 1 hodinu**. Povolené návratové adresy `https://bookacek.cz/**`
     a `https://www.bookacek.cz/**`, *Site URL* `https://bookacek.cz/prihlaseni`.
-  - **Odhlášení po 7 dnech nečinnosti** (Supabase: sessions inactivity timeout 168 h).
+  - **Odhlášení po 7 dnech nečinnosti** (Supabase: sessions inactivity timeout 168 h). Změna hesla vyžaduje
+    přihlášení mladší 24 hodin (jinak se uživatel přihlásí znovu kódem).
+  - **Heslo zadané před ověřením e-mailu se zahodí** (spouštěč `app_clear_unverified_password` na `auth.users`,
+    migrace `20261128000000_security`): nikdo si nemůže předem zaregistrovat cizí e-mail s vlastním heslem a po
+    prvním přihlášení majitele schránky se dostat do jeho účtu. Proto se heslo nastavuje až po přihlášení.
   - **Do nastavení vlastního SMTP (Brevo):** Supabase posílá e-maily jen členům organizace (vlastníkovi
     platformy), nejvýš pár za hodinu. Majitelé provozoven se zatím přihlašují odkazem z konzole.
 

@@ -22,7 +22,8 @@ import { loadEnv } from 'vite';
 
 const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_BASE = '/rezerva-n--system/app/';
-const TRAILER = ['Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>', 'Claude-Session: https://claude.ai/code/session_01KEVDW3zVswovxaJ3Rf4JSr'];
+/** Volitelné řádky na konec zprávy commitu na gh-pages (např. Co-Authored-By) – z proměnné prostředí DEPLOY_COMMIT_TRAILER. */
+const TRAILER = (process.env.DEPLOY_COMMIT_TRAILER ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
 /** Dočasná pracovní kopie větve gh-pages (git worktree). */
 let work = null;
 
@@ -184,8 +185,7 @@ const message = [
     ? `${hasLanding ? 'Úvodní stránka v kořeni, aplikace' : 'Aplikace v kořeni'} vlastní domény (CNAME), 404.html je aplikace. Testovací verze je v /demo/.`
     : `Sestaveno s VITE_BASE=${base}. 404.html je kopie ${dir}/index.html – GitHub Pages tak`,
   ...(domain ? [] : ['vrací aplikaci i pro hluboké odkazy. Testovací verze v kořeni zůstává beze změny.']),
-  '',
-  ...TRAILER,
+  ...(TRAILER.length ? ['', ...TRAILER] : []),
 ].join('\n');
 git(['commit', '-q', '-m', message], { cwd: work });
 
