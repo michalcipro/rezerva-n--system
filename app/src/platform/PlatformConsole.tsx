@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import { PLATFORM_NAME } from '../api/config';
 import { LICENSE_PLAN_LABEL, type LicensePlan, type LicenseState, type LicenseStatus } from '../api/license';
-import type { CreateTenantRequest, CreateTenantResponse, InviteResponse, InviteStatus, PlatformTenant, UpdateTenantRequest } from '../api/protocol';
+import type { CreateTenantRequest, CreateTenantResponse, InviteResponse, InviteStatus, LoginLinkResponse, PlatformTenant, UpdateTenantRequest } from '../api/protocol';
+import { copyText } from '../app/clipboard';
 import { tenantUrl } from '../api/tenant';
 import { countLabel, formatDate } from '../engine/format';
 import { PRESETS } from '../engine/presets';
@@ -233,6 +234,7 @@ export function PlatformConsole(): JSX.Element {
           onCreated={(t) => {
             replace(t);
             setCreating(false);
+            setEditing(t);
           }}
         />
       )}
@@ -287,10 +289,10 @@ function CreateTenantDialog({ onClose, onCreated }: { onClose: () => void; onCre
       const url = tenantUrl(t.slug);
       if (invite === 'sent') toast('Provozovna založená', { tone: 'success', description: `Pozvánka odešla na ${body.ownerEmail}. Majitel se přihlásí na ${url}.` });
       else
-        toast('Provozovna založená, pozvánka neodešla', {
-          tone: 'warning',
+        toast('Provozovna založená', {
+          tone: 'success',
           duration: 12_000,
-          description: `${INVITE_PROBLEM[invite]} Pošlete majiteli adresu ${url} sami (přihlásí se e-mailem ${body.ownerEmail}), nebo to zkuste znovu v Upravit → Poslat pozvánku znovu.`,
+          description: `Pozvánka e-mailem neodešla: ${INVITE_PROBLEM[invite]} Vytvořte majiteli přihlašovací odkaz níže a pošlete mu ho sami.`,
         });
       onCreated(t);
     } catch (e) {
@@ -378,6 +380,28 @@ function EditTenantDialog({ tenant, onClose, onSaved }: { tenant: PlatformTenant
   const [error, setError] = useState<string | null>(null);
   const [inviting, setInviting] = useState(false);
   const [inviteResult, setInviteResult] = useState<{ tone: 'success' | 'warning' | 'danger'; text: string } | null>(null);
+  const [link, setLink] = useState<LoginLinkResponse | null>(null);
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [linkError, setLinkError] = useState<string | null>(null);
+
+  const createLink = async (): Promise<void> => {
+    setLinkBusy(true);
+    setLinkError(null);
+    try {
+      setLink(await api<LoginLinkResponse>('POST', `/platform/tenants/${tenant.id}/login-link`, {}));
+    } catch (e) {
+      setLink(null);
+      setLinkError(message(e));
+    } finally {
+      setLinkBusy(false);
+    }
+  };
+
+  const copyLink = async (): Promise<void> => {
+    if (!link) return;
+    if (await copyText(link.url)) toast('Odkaz zkopírovaný', { tone: 'success', description: 'Pošlete ho majiteli e-mailem nebo zprávou.' });
+    else toast('Odkaz se nepodařilo zkopírovat – označte ho a zkopírujte ručně.', { tone: 'warning' });
+  };
 
   useEffect(() => {
     void api<{ key: string }[]>('GET', `/platform/tenants/${tenant.id}/secrets`)
@@ -515,6 +539,30 @@ function EditTenantDialog({ tenant, onClose, onSaved }: { tenant: PlatformTenant
         <Field label="Vlastní domény" optional hint="Každou na samostatný řádek, např. rezervace.klinika.cz. U domény nastavte CNAME na web aplikace a přidejte ji v Cloudflare Pages.">
           <Textarea rows={2} value={domains} onValueChange={setDomains} />
         </Field>
+
+        <h3 className="plt__section">Přístup pro majitele</h3>
+        <p className="plt__muted">
+          Přihlašovací odkaz přihlásí majitele{tenant.owners[0] ? ` (${tenant.owners[0].email})` : ''} do provozovny bez hesla a bez čekání na e-mail.
+          Pošlete mu ho sami, e-mailem nebo zprávou. Platí 24 hodin a dá se použít jen jednou, pak si vytvořte nový.
+        </p>
+        <div className="plt__invite">
+          <Button size="sm" variant="primary" icon="link" onClick={() => void createLink()} loading={linkBusy} disabled={!tenant.owners.length}>
+            {link ? 'Vytvořit nový odkaz' : 'Vytvořit přihlašovací odkaz'}
+          </Button>
+        </div>
+        {link && (
+          <div className="plt__link">
+            <Input value={link.url} readOnly onFocus={(e) => e.currentTarget.select()} aria-label={`Přihlašovací odkaz pro ${link.email}`} />
+            <Button size="sm" variant="secondary" icon="copy" onClick={() => void copyLink()}>
+              Kopírovat
+            </Button>
+          </div>
+        )}
+        {linkError && (
+          <Callout tone="danger" icon="alertCircle">
+            {linkError}
+          </Callout>
+        )}
 
         <h3 className="plt__section">Pozvánka majitele</h3>
         <p className="plt__muted">

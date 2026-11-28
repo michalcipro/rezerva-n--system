@@ -1,6 +1,6 @@
 import { PGlite } from '@electric-sql/pglite';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { ApiError, AresCompany, CommandResponse, CreateTenantResponse, InviteResponse, MemberView, PlatformTenant, PublicTenant, SessionInfo, StatePayload } from '../src/api/protocol';
+import type { ApiError, AresCompany, CommandResponse, CreateTenantResponse, InviteResponse, LoginLinkResponse, MemberView, PlatformTenant, PublicTenant, SessionInfo, StatePayload } from '../src/api/protocol';
 import type { ClinicState } from '../src/domain/types';
 import { availableSlots } from '../src/engine/availability';
 import { devAuth } from '../server/auth';
@@ -603,6 +603,22 @@ describe('Pozvánka majitele nové provozovny', () => {
     // neexistující provozovna, jiná metoda
     expect((await call('POST', '/platform/tenants/00000000-0000-4000-8000-000000000000/invite', { as: 'platforma', tenant: null })).status).toBe(404);
     expect((await call('GET', path, { as: 'platforma', tenant: null })).status).toBe(405);
+  });
+
+  it('přihlašovací odkaz pro majitele: jen vlastník platformy, odkaz přihlásí majitele do jeho provozovny', async () => {
+    const path = `/platform/tenants/${await tenantId('studio-chyba')}/login-link`;
+    expect((await call('POST', path, { as: 'chyba', tenant: null, body: {} })).status).toBe(403);
+    const r = await call<LoginLinkResponse>('POST', path, { as: 'platforma', tenant: null, body: {} });
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ email: 'chyba@example.cz', validHours: 24 });
+    expect(r.body.url.startsWith(`${APP_URL}/studio-chyba#access_token=`)).toBe(true);
+    // token z odkazu je platné přihlášení majitele v jeho provozovně
+    const token = new URLSearchParams(r.body.url.split('#')[1]).get('access_token') ?? '';
+    const s = await handle(new Request('http://localhost/api/session', { headers: { authorization: `Bearer ${token}`, 'x-tenant': 'studio-chyba' } }));
+    expect(((await s.json()) as SessionInfo).role).toBe('owner');
+    // konkrétní majitel; e-mail, který majitelem není, ne
+    expect((await call<LoginLinkResponse>('POST', path, { as: 'platforma', tenant: null, body: { email: 'spolumajitel@example.cz' } })).body.email).toBe('spolumajitel@example.cz');
+    expect((await call('POST', path, { as: 'platforma', tenant: null, body: { email: 'nekdo@example.cz' } })).status).toBe(409);
   });
 
   it('provozovna bez majitele: pozvánku není komu poslat', async () => {

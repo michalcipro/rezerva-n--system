@@ -28,10 +28,13 @@ export function tenantInviteEmail(i: TenantInvite): OutgoingEmail {
   const url = tenantAppUrl(i.appUrl, i.slug);
   const support = i.supportEmail?.trim();
   const subject = `Pozvánka do rezervačního systému: ${i.tenantName}`;
+  // název platformy je nepovinný (PLATFORM_NAME); bez něj zní věta i podpis neutrálně
+  const brand = i.platformName.trim();
+  const sender = brand || 'Rezervační systém';
   const text = [
     'Dobrý den,',
     '',
-    `v rezervačním systému ${i.platformName} jsme pro vás založili provozovnu „${i.tenantName}“ s právy majitele. ` +
+    `v rezervačním systému${brand ? ` ${brand}` : ''} jsme pro vás založili provozovnu „${i.tenantName}“ s právy majitele. ` +
       'Než ji otevřete klientům, nastavíte v ní služby, tým a pravidla.',
     '',
     'Adresa provozovny:',
@@ -53,15 +56,15 @@ export function tenantInviteEmail(i: TenantInvite): OutgoingEmail {
     ...(support ? ['', `S nastavením rádi pomůžeme: ${support} (stačí odpovědět na tento e-mail).`] : []),
     '',
     'S pozdravem',
-    i.platformName,
+    sender,
   ].join('\n');
   return {
     to: i.owner.email,
     toName: i.owner.name || undefined,
     subject,
     text,
-    html: renderEmailHtml({ clinicName: i.platformName, subject, body: text }),
-    fromName: i.platformName,
+    html: renderEmailHtml({ clinicName: sender, subject, body: text }),
+    fromName: sender,
     replyTo: support || undefined,
   };
 }

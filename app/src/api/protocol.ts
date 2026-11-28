@@ -99,6 +99,14 @@ export interface PublicTenant {
   identity?: string[];
 }
 
+/** Jednorázový přihlašovací odkaz pro majitele provozovny (POST /platform/tenants/:id/login-link). */
+export interface LoginLinkResponse {
+  url: string;
+  email: string;
+  /** Jak dlouho odkaz platí (hodiny) – podle nastavení přihlašování. */
+  validHours: number;
+}
+
 export interface LegalDocument {
   doc: 'terms' | 'privacy';
   title: string;

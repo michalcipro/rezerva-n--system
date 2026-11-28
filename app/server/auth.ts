@@ -18,6 +18,11 @@ export interface AuthService {
   verify(token: string): Promise<AuthUser | null>;
   /** Vrátí ID uživatele s daným e-mailem; když neexistuje, založí ho (bez odeslání e-mailu). */
   ensureUser(email: string): Promise<string>;
+  /**
+   * Jednorázový přihlašovací odkaz pro e-mail (bez odeslání e-mailu) – vlastník platformy ho předá
+   * majiteli provozovny sám. Po otevření se uživatel vrátí na `redirectTo` přihlášený.
+   */
+  loginLink?(email: string, redirectTo: string): Promise<string>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -41,7 +46,7 @@ export function supabaseAuth(cfg: SupabaseAuthConfig): AuthService {
   const f = cfg.fetchImpl ?? fetch;
   const base = cfg.url.replace(/\/$/, '');
   const verified = new Map<string, { user: AuthUser; until: number }>();
-  return {
+  const service: AuthService = {
     async verify(token) {
       if (!token) return null;
       const now = Date.now();
@@ -79,7 +84,23 @@ export function supabaseAuth(cfg: SupabaseAuthConfig): AuthService {
       if (!id) throw new Error('Přihlašovací služba nevrátila ID uživatele.');
       return id;
     },
+    async loginLink(email, redirectTo) {
+      const normalized = email.trim().toLowerCase();
+      // uživatel s ověřeným e-mailem (odkaz pak nevyžaduje potvrzení registrace)
+      await service.ensureUser(normalized);
+      const res = await f(`${base}/auth/v1/admin/generate_link`, {
+        method: 'POST',
+        headers: serviceHeaders(cfg.serviceKey),
+        body: JSON.stringify({ type: 'magiclink', email: normalized, redirect_to: redirectTo }),
+      });
+      if (!res.ok) throw new Error(`Přihlašovací odkaz se nepodařilo vytvořit (${res.status}).`);
+      const d = (await res.json()) as { action_link?: string; properties?: { action_link?: string } };
+      const link = d.action_link ?? d.properties?.action_link;
+      if (!link) throw new Error('Přihlašovací služba nevrátila odkaz.');
+      return link;
+    },
   };
+  return service;
 }
 
 /* ------------------------------------------------------------------ */
@@ -128,7 +149,7 @@ export interface DevAuth extends AuthService {
 
 export function devAuth(secret: string, nowSec: () => number = () => Math.floor(Date.now() / 1000)): DevAuth {
   if (secret.length < 16) throw new Error('Vývojový klíč musí mít aspoň 16 znaků.');
-  return {
+  const dev: DevAuth = {
     async issue(email) {
       const normalized = email.trim().toLowerCase();
       const user: AuthUser = { id: await devUserId(normalized), email: normalized, emailVerified: true };
@@ -153,5 +174,11 @@ export function devAuth(secret: string, nowSec: () => number = () => Math.floor(
     async ensureUser(email) {
       return devUserId(email.trim().toLowerCase());
     },
+    async loginLink(email, redirectTo) {
+      // stejný tvar jako návrat z odkazu Supabase (tokeny za #), aplikace ho převezme
+      const { token } = await dev.issue(email);
+      return `${redirectTo}#access_token=${token}&expires_in=${12 * 3600}&token_type=bearer&type=magiclink`;
+    },
   };
+  return dev;
 }

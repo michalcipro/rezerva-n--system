@@ -8,6 +8,7 @@ import type {
   CreateTenantRequest,
   CreateTenantResponse,
   InviteResponse,
+  LoginLinkResponse,
   InviteStatus,
   LegalDocument,
   MemberView,
@@ -141,6 +142,9 @@ const SLUG_RE = /^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$/;
 const DOMAIN_RE = /^(?=.{4,253}$)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Adresy, které nemohou být identifikátorem provozovny (cesty aplikace). */
+/** Platnost přihlašovacího odkazu v hodinách – shodná s nastavením Supabase Auth (Email OTP Expiration 86 400 s). */
+export const LOGIN_LINK_HOURS = 24;
+
 export const RESERVED_SLUGS = new Set(['api', 'app', 'admin', 'platforma', 'assets', 'static', 'www', 'login', 'prihlaseni', 'registrace', 'podminky', 'gdpr', 'demo']);
 const PLANS: readonly LicensePlan[] = ['trial', 'monthly', 'yearly', 'lifetime'];
 const STATUSES: readonly LicenseStatus[] = ['active', 'suspended', 'cancelled'];
@@ -751,7 +755,7 @@ export function createApi(deps: ApiDeps): (req: Request) => Promise<Response> {
     const noAddresses = (text: string): string => text.replace(/[^\s@<>"']+@[^\s@<>"']+/g, '[e-mail]');
     let status: InviteStatus = 'sent';
     for (const owner of owners) {
-      const email = tenantInviteEmail({ tenantName: t.name, slug: t.slug, owner, appUrl, platformName: deps.platformName || 'Rezervační platforma', supportEmail: deps.supportEmail });
+      const email = tenantInviteEmail({ tenantName: t.name, slug: t.slug, owner, appUrl, platformName: deps.platformName || '', supportEmail: deps.supportEmail });
       let error: string;
       try {
         const r = await deps.messenger.sendEmail(email);
@@ -768,7 +772,7 @@ export function createApi(deps: ApiDeps): (req: Request) => Promise<Response> {
 
   async function platformTenants(req: Request, path: string): Promise<Response> {
     await platformUser(req);
-    const m = /^\/platform\/tenants(?:\/([0-9a-f-]{36})(?:\/(domains|secrets|invite))?)?$/.exec(path);
+    const m = /^\/platform\/tenants(?:\/([0-9a-f-]{36})(?:\/(domains|secrets|invite|login-link))?)?$/.exec(path);
     if (!m) throw new HttpError(404, 'Nenalezeno.', 'not_found');
     const [, id, sub] = m;
 
@@ -805,6 +809,27 @@ export function createApi(deps: ApiDeps): (req: Request) => Promise<Response> {
       // provozovna už je založená – nepovedená pozvánka se jen ohlásí (konzole ji umí poslat znovu)
       const invite = await sendInvite(created, [{ name: ownerName, email: ownerEmail }]);
       return json(req, 200, { ...created, invite } satisfies CreateTenantResponse as unknown as Json);
+    }
+
+    // přihlašovací odkaz pro majitele – vlastník platformy ho předá sám (bez odesílání e-mailu)
+    if (id && sub === 'login-link' && req.method === 'POST') {
+      const t = await tenantRow(id);
+      const b = await readJson<{ email?: unknown }>(req, 2_000);
+      const wanted = typeof b?.email === 'string' ? b.email.trim().toLowerCase() : '';
+      const owner = wanted ? t.owners.find((o) => o.email.toLowerCase() === wanted) : t.owners[0];
+      if (!owner) throw new HttpError(409, wanted ? 'Tento e-mail nepatří majiteli provozovny.' : 'Provozovna nemá majitele s přístupem.', 'conflict');
+      const appUrl = (deps.publicAppUrl ?? '').trim().replace(/\/+$/, '');
+      if (!/^https?:\/\/[^/\s]+/i.test(appUrl)) throw new HttpError(409, 'Na serveru chybí adresa aplikace (PUBLIC_APP_URL).', 'conflict');
+      if (!deps.auth.loginLink) throw new HttpError(501, 'Přihlašovací odkazy tu nejsou k dispozici.', 'server_error');
+      let url: string;
+      try {
+        url = await deps.auth.loginLink(owner.email, `${appUrl}/${t.slug}`);
+      } catch (e) {
+        log('Přihlašovací odkaz se nepodařilo vytvořit', { slug: t.slug, error: e instanceof Error ? e.message : String(e) });
+        throw new HttpError(502, 'Přihlašovací odkaz se nepodařilo vytvořit. Zkuste to prosím znovu.', 'server_error');
+      }
+      log('Vytvořen přihlašovací odkaz pro majitele', { slug: t.slug });
+      return json(req, 200, { url, email: owner.email, validHours: LOGIN_LINK_HOURS } satisfies LoginLinkResponse as unknown as Json);
     }
 
     if (id && sub === 'invite' && req.method === 'POST') {
