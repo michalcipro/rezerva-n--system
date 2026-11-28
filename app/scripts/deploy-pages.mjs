@@ -147,6 +147,12 @@ if (domain) {
   // úvodní stránka v kořeni (přepíše index.html aplikace – ta běží přes 404.html na všech ostatních adresách)
   if (hasLanding) {
     cpSync(landingDir, work, { recursive: true });
+    // přihlášení heslem na úvodní stránce: adresa a veřejný klíč Supabase (nejsou tajné) + adresa do CSP
+    const supabaseUrl = env.VITE_SUPABASE_URL.trim().replace(/\/$/, '');
+    writeFileSync(join(work, 'config.js'), `window.BOOKACEK = ${JSON.stringify({ supabaseUrl, anonKey: env.VITE_SUPABASE_ANON_KEY.trim() })};\n`);
+    const landingHtml = readFileSync(join(work, 'index.html'), 'utf8');
+    if (!landingHtml.includes('__SUPABASE_URL__')) fail('app/landing/index.html nemá v CSP zástupný text __SUPABASE_URL__.');
+    writeFileSync(join(work, 'index.html'), landingHtml.replaceAll('__SUPABASE_URL__', supabaseUrl));
     console.log('▸ Úvodní stránka z app/landing v kořeni webu');
   }
   // testovací verze (jeden soubor) v /demo/
