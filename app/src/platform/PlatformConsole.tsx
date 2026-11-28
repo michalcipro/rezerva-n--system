@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import { PLATFORM_NAME } from '../api/config';
 import { LICENSE_PLAN_LABEL, type LicensePlan, type LicenseState, type LicenseStatus } from '../api/license';
-import type { CreateTenantRequest, CreateTenantResponse, InviteResponse, InviteStatus, LoginLinkResponse, PlatformTenant, UpdateTenantRequest } from '../api/protocol';
+import type { CreateTenantRequest, CreateTenantResponse, InviteResponse, InviteStatus, LoginLinkResponse, MailStatus, PlatformTenant, UpdateTenantRequest } from '../api/protocol';
 import { copyText } from '../app/clipboard';
 import { tenantUrl } from '../api/tenant';
 import { countLabel, formatDate } from '../engine/format';
@@ -81,6 +81,8 @@ export function PlatformConsole(): JSX.Element {
   const [query, setQuery] = useState('');
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<PlatformTenant | null>(null);
+  /** Stav odesílání e-mailů z aplikace (klíč poskytovatele) – varování, když pozvánky a zprávy neodcházejí. */
+  const [mail, setMail] = useState<MailStatus | null>(null);
 
   const load = useCallback(async (): Promise<void> => {
     try {
@@ -94,6 +96,13 @@ export function PlatformConsole(): JSX.Element {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    // nepovedený dotaz na stav e-mailů správu neblokuje (starší server ho nezná)
+    api<MailStatus>('GET', '/platform/mail')
+      .then(setMail)
+      .catch(() => setMail(null));
+  }, []);
 
   const replace = (t: PlatformTenant): void => setTenants((list) => (list ? (list.some((x) => x.id === t.id) ? list.map((x) => (x.id === t.id ? t : x)) : [...list, t]) : [t]));
 
@@ -130,6 +139,13 @@ export function PlatformConsole(): JSX.Element {
       </header>
 
       <main className="plt__main">
+        {mail && !mail.ok && (
+          <Callout tone={mail.transient ? 'warning' : 'danger'} icon="mail">
+            <strong>{mail.configured ? (mail.transient ? 'Stav e-mailů se nepodařilo ověřit.' : 'E-maily z aplikace teď neodcházejí.') : 'E-maily z aplikace nejsou nastavené.'}</strong>{' '}
+            {mail.detail}
+            {!mail.transient && ' Majitelé se mezitím přihlásí odkazem z úpravy provozovny (Přístup pro majitele).'}
+          </Callout>
+        )}
         <div className="plt__stats" role="list" aria-label="Přehled licencí">
           {[
             { label: 'Provozovny', value: stats.total, tone: '' },

@@ -121,6 +121,49 @@ function extractMessageId(body: string): string | undefined {
   }
 }
 
+/** Levný dotaz, kterým se ověřuje API klíč (statistika transakčních e-mailů za poslední den). */
+export const BREVO_CHECK_ENDPOINT = `${BREVO_API_BASE}/smtp/statistics/aggregatedReport?days=1`;
+
+export interface MailCheck {
+  ok: boolean;
+  /** Co je špatně a co s tím (česky, bez tajných údajů); u ok prázdné. */
+  detail: string;
+  /** Dočasná potíž (výpadek, limit) – klíč může být v pořádku. */
+  transient?: boolean;
+  httpStatus?: number;
+}
+
+/**
+ * Ověří, že Brevo API klíč pořád platí – bez odeslání e-mailu. Automatika ho volá jednou denně: klíč tím
+ * zároveň zůstává „používaný“ (Brevo ruší klíče po 90 dnech bez použití) a správa platformy ukáže varování,
+ * když klíč vypršel, někdo ho smazal, nebo Brevo začalo blokovat neznámé IP adresy.
+ */
+export async function checkBrevoKey(cfg: { apiKey: string; fetchImpl?: typeof fetch; timeoutMs?: number }): Promise<MailCheck> {
+  const apiKey = (cfg.apiKey ?? '').trim();
+  if (!apiKey) return { ok: false, detail: 'Na serveru chybí API klíč Brevo (BREVO_API_KEY).' };
+  const doFetch = cfg.fetchImpl ?? defaultFetch;
+  let res: Response;
+  try {
+    res = await doFetch(BREVO_CHECK_ENDPOINT, { method: 'GET', headers: { accept: 'application/json', 'api-key': apiKey }, signal: timeoutSignal(cfg.timeoutMs ?? 15_000) });
+  } catch (e) {
+    const why = isTimeoutError(e) ? 'Brevo neodpovědělo včas' : `nepodařilo se spojit s Brevo (${describeError(e, apiKey)})`;
+    return { ok: false, transient: true, detail: `Klíč se teď nepodařilo ověřit: ${why}.` };
+  }
+  const body = await readText(res);
+  if (res.ok) return { ok: true, detail: '', httpStatus: res.status };
+  const tech = scrub(errorDetail(res.status, body), apiKey);
+  if (res.status === 401)
+    return {
+      ok: false,
+      httpStatus: 401,
+      detail: `Brevo odmítlo API klíč: vypršel, byl smazán, nebo Brevo blokuje neznámé IP adresy (v Brevu Security → Authorized IPs má být blokování pro API klíče vypnuté). Vygenerujte nový klíč a vložte ho na server jako BREVO_API_KEY. (${tech})`,
+    };
+  if (res.status === 402) return { ok: false, httpStatus: 402, detail: `Účet Brevo není aktivní nebo došel kredit. (${tech})` };
+  if (res.status === 403) return { ok: false, httpStatus: 403, detail: `API klíč Brevo nemá oprávnění „Transactional email“. (${tech})` };
+  if (res.status === 429 || res.status >= 500) return { ok: false, transient: true, httpStatus: res.status, detail: `Klíč se teď nepodařilo ověřit, Brevo je dočasně nedostupné. (${tech})` };
+  return { ok: false, httpStatus: res.status, detail: `Brevo kontrolu klíče odmítlo. (${tech})` };
+}
+
 export function createBrevoMessenger(cfg: BrevoConfig): Messenger {
   const apiKey = (cfg.apiKey ?? '').trim();
   if (!apiKey) throw new Error('Brevo: chybí API klíč (BREVO_API_KEY).');

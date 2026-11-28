@@ -9,6 +9,7 @@ import type {
   CreateTenantResponse,
   InviteResponse,
   LoginLinkResponse,
+  MailStatus,
   InviteStatus,
   LegalDocument,
   MeResponse,
@@ -115,6 +116,8 @@ export interface ApiDeps {
   ares?: AresClient;
   /** Odesílání e-mailů mimo frontu provozovny – pozvánka majitele nové provozovny (bez něj se neposílá). */
   messenger?: Messenger;
+  /** Ověření klíče poskytovatele e-mailů bez odeslání zprávy (automatika jednou denně, správa platformy). */
+  mailCheck?: () => Promise<{ ok: boolean; detail: string; transient?: boolean }>;
   /** Veřejná adresa aplikace i s podadresářem (PUBLIC_APP_URL), např. https://…github.io/rezerva-n--system/app. */
   publicAppUrl?: string;
   /** Kontakt na podporu platformy v pozvánce (SUPPORT_EMAIL); nepovinný. */
@@ -971,7 +974,40 @@ export function createApi(deps: ApiDeps): (req: Request) => Promise<Response> {
       log('Přehled licencí se nepodařilo odeslat', { error: String(e) });
       return 'chyba';
     });
-    return { ok: true, at: now(), clinics: report, licenseDigest: digest };
+    const mail = await dailyMailCheck().catch((e: unknown) => {
+      log('Kontrolu odesílání e-mailů se nepodařilo provést', { error: String(e) });
+      return 'chyba';
+    });
+    return { ok: true, at: now(), clinics: report, licenseDigest: digest, mail };
+  }
+
+  /**
+   * Jednou denně ověří klíč poskytovatele e-mailů (zámek v databázi). Klíč tím zůstává používaný – Brevo ruší
+   * klíče po 90 dnech nečinnosti – a neplatný klíč se objeví v logu i ve správě platformy.
+   */
+  async function dailyMailCheck(): Promise<string> {
+    if (!deps.mailCheck) return 'vypnuto';
+    if (!(await store.acquireLock(`mail-check-${today()}`, crypto.randomUUID(), 26 * 3600))) return 'dnes už ověřeno';
+    const r = await deps.mailCheck();
+    if (r.ok) return 'v pořádku';
+    log('Odesílání e-mailů: kontrola klíče selhala', { detail: r.detail, transient: !!r.transient });
+    return `chyba: ${r.detail}`;
+  }
+
+  /** Stav odesílání e-mailů pro správu platformy (živá kontrola klíče, nejvýš jednou za minutu). */
+  let mailStatusCache: { at: number; status: MailStatus } | null = null;
+  async function platformMail(req: Request): Promise<Response> {
+    await platformUser(req);
+    if (req.method !== 'GET') throw new HttpError(405, 'Nepodporovaná metoda.');
+    if (!deps.mailCheck || !deps.messenger) {
+      const none: MailStatus = { configured: false, ok: false, transient: false, detail: 'Odesílání e-mailů není na serveru nastavené – pozvánky ani zprávy klientům neodcházejí.' };
+      return json(req, 200, none as unknown as Json);
+    }
+    if (!mailStatusCache || Date.now() - mailStatusCache.at > 60_000) {
+      const r = await deps.mailCheck().catch(() => ({ ok: false, transient: true, detail: 'Stav odesílání e-mailů se teď nepodařilo ověřit.' }));
+      mailStatusCache = { at: Date.now(), status: { configured: true, ok: r.ok, transient: !!r.transient, detail: r.ok ? '' : r.detail } };
+    }
+    return json(req, 200, mailStatusCache.status as unknown as Json);
   }
 
   /** Jednou denně přehled licencí, které končí nebo skončily (zámek v databázi = nejvýš jeden e-mail za den). */
@@ -1037,6 +1073,7 @@ export function createApi(deps: ApiDeps): (req: Request) => Promise<Response> {
         throw new HttpError(429, 'Příliš mnoho pokusů.', 'rate_limited');
       if ((path === '/tenant' || path === '/legal') && !publicLimiter.allow('ip:' + ip, Date.now()))
         throw new HttpError(429, 'Příliš mnoho požadavků.', 'rate_limited');
+      if (path === '/platform/mail') return await platformMail(req);
       if (path.startsWith('/platform/')) return await platformTenants(req, path);
       const route = `${req.method} ${path}`;
       switch (route) {

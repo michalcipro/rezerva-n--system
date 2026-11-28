@@ -24,6 +24,18 @@ export interface SessionInfo {
   needsRegistration: boolean;
 }
 
+/** GET /platform/mail – stav odesílání e-mailů z aplikace (pozvánky, potvrzení, připomínky). */
+export interface MailStatus {
+  /** Server má klíč a adresu odesílatele. */
+  configured: boolean;
+  /** Poskytovatel e-mailů klíč přijal (u nenastaveného odesílání false). */
+  ok: boolean;
+  /** Co je špatně a co s tím; u ok prázdné. */
+  detail: string;
+  /** Dočasná potíž – stačí zkusit později. */
+  transient: boolean;
+}
+
 /** Provozovna přihlášeného uživatele (centrální přihlášení <base>prihlaseni). */
 export interface MyTenant {
   slug: string;

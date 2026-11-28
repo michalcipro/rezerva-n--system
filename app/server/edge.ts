@@ -3,7 +3,7 @@ import { supabaseAuth } from './auth';
 import { decryptSecret, secretContext } from './core/secrets';
 import { bankJob, deliveryJob } from './cron';
 import { licenseDigestMailer } from './digest';
-import { createBrevoMessenger } from './providers';
+import { checkBrevoKey, createBrevoMessenger } from './providers';
 import { createRestStore } from './store/rest';
 
 /**
@@ -104,6 +104,8 @@ export function createEdgeHandler(env: Env): (req: Request) => Promise<Response>
     licenseDigest,
     // pozvánka majitele při založení provozovny (bez Brevo nebo PUBLIC_APP_URL se neposílá)
     messenger: messenger ?? undefined,
+    // denní kontrola klíče (a varování ve správě platformy, když přestane platit)
+    mailCheck: messenger && env.BREVO_API_KEY ? () => checkBrevoKey({ apiKey: env.BREVO_API_KEY ?? '' }) : undefined,
     publicAppUrl: env.PUBLIC_APP_URL || undefined,
     supportEmail: env.SUPPORT_EMAIL || undefined,
     platformName: env.PLATFORM_NAME || undefined,
