@@ -207,6 +207,19 @@ describe('kontrolní seznam spuštění', () => {
     expect(launchMissing(draft).map((x) => x.id)).toEqual(['legal']);
   });
 
+  it('služba s online rezervací, kterou nikdo z týmu neposkytuje, se nepočítá', () => {
+    const empty = productionState('prazdna', { businessName: 'Prázdná', ownerName: 'Bořek Test', today: '2026-10-01' });
+    const s = produce(empty, (d) => {
+      d.services.push({ ...(createBaseState('2026-01-01').services.find((x) => x.id === 's_fyzio45') as (typeof d.services)[number]), id: 's_bez', therapistIds: [] });
+    });
+    const step = launchChecklist(s).find((x) => x.id === 'services');
+    expect(step).toMatchObject({ done: false, hint: expect.stringMatching(/nikdo z týmu/) });
+    const withStaff = produce(s, (d) => {
+      d.services.find((x) => x.id === 's_bez')!.therapistIds = [d.therapists[0].id];
+    });
+    expect(launchChecklist(withStaff).find((x) => x.id === 'services')?.done).toBe(true);
+  });
+
   it('bez aktivní služby s online rezervací, bez pracovní doby a bez e-mailu odesílatele', () => {
     // ostrý provoz: e-mail odesílatele je prázdný, dokud ho majitel nevyplní
     const empty = productionState('prazdna', { businessName: 'Prázdná', ownerName: 'Bořek Test', today: '2026-10-01' });

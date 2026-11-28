@@ -13,6 +13,7 @@ import type {
   LocalDateTime,
   MakeupRight,
 } from '../../domain/types';
+import { isAutoSettled } from '../../engine/commands';
 import { formatMoney, formatPercent } from '../../engine/format';
 import {
   bookingsOfClient,
@@ -179,7 +180,7 @@ export function noShowConsequence(s: ClinicState, b: Booking, now: LocalDateTime
     parts.push(`Vstup z permanentky${p ? ' ' + p.name : ''} propadne.`);
   } else if (b.payment.method === 'makeup') {
     parts.push('Náhradní termín propadne.');
-  } else if (b.payment.paid && b.payment.paidAmount > 0) {
+  } else if (b.payment.paid && b.payment.paidAmount > 0 && !isAutoSettled(s, b)) {
     const fee = Math.round((b.payment.paidAmount * pctFee) / 100);
     const back = b.payment.paidAmount - fee;
     parts.push(
@@ -188,6 +189,7 @@ export function noShowConsequence(s: ClinicState, b: Booking, now: LocalDateTime
     );
   } else {
     const fee = Math.round((b.price * pctFee) / 100);
+    if (isAutoSettled(s, b)) parts.push('Platba kartou zapsaná automatickou docházkou se zruší.');
     if (fee <= 0) parts.push('Bez poplatku.');
     else if (clientCredit(s, b.clientId) >= fee)
       parts.push(`Poplatek ${formatMoney(fee)} (${formatPercent(pctFee)}) se strhne z kreditu klienta.`);

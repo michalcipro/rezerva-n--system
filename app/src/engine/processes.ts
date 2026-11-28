@@ -1,5 +1,5 @@
 import type { Command, Ctx, MoneyMethod } from '../domain/types';
-import { deliverCampaign, offerFreedSlot, ok } from './commands';
+import { AUTO_PAYMENT_NOTE, deliverCampaign, offerFreedSlot, ok } from './commands';
 import { countLabel, formatDate, formatDayShort } from './format';
 import { newId } from './ids';
 import { bookingVars, queueTemplateMessage } from './messages';
@@ -36,11 +36,12 @@ export const runProcesses: Command<Record<string, never>, ProcessReport> = (d, _
       report.completed++;
       if (b.payment.method === 'onsite' && !b.payment.paid) {
         const method: MoneyMethod = 'card';
-        d.payments.push({ id: newId('p'), clientId: b.clientId, at: b.end, amount: b.price, method, purpose: 'booking', bookingId: b.id, note: 'Úhrada na recepci (automaticky)' });
+        d.payments.push({ id: newId('p'), clientId: b.clientId, at: b.end, amount: b.price, method, purpose: 'booking', bookingId: b.id, note: AUTO_PAYMENT_NOTE, auto: true });
         b.payment.paid = true;
         b.payment.paidAmount = b.price;
         b.payment.paidAt = b.end;
         b.payment.settledBy = method;
+        b.payment.autoSettled = true;
       }
     }
   }

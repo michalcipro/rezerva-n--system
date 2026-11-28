@@ -88,12 +88,19 @@ export function launchChecklist(s: ClinicState): LaunchStep[] {
     });
   }
 
-  const services = s.services.filter((x) => x.active && x.onlineBookable).length;
+  // služba bez aktivního terapeuta se klientům nenabízí – takovou nepočítat
+  const activeStaff = new Set(s.therapists.filter((t) => t.active).map((t) => t.id));
+  const online = s.services.filter((x) => x.active && x.onlineBookable);
+  const services = online.filter((x) => x.therapistIds.some((id) => activeStaff.has(id))).length;
   steps.push({
     id: 'services',
     title: 'Aspoň jedna aktivní služba',
     label: 'aktivní služba s online rezervací',
-    hint: services ? `${countLabel(services, ['služba', 'služby', 'služeb'])} s online rezervací` : 'Přidejte službu a povolte u ní online rezervaci.',
+    hint: services
+      ? `${countLabel(services, ['služba', 'služby', 'služeb'])} s online rezervací`
+      : online.length
+        ? 'Službám s online rezervací není přiřazený nikdo z týmu – klienti si je nezarezervují. Doplňte to ve Službách a ceníku.'
+        : 'Přidejte službu a povolte u ní online rezervaci.',
     done: services > 0,
     optional: false,
     target: { screen: 'sluzby' },

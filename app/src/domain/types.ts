@@ -228,6 +228,11 @@ export interface BookingPayment {
   paidAt?: LocalDateTime;
   /** Jak byla cena zaplacena na místě. */
   settledBy?: MoneyMethod;
+  /**
+   * Zaplaceno jen předpokladem automatické docházky (platba na místě kartou), recepce platbu nezapsala.
+   * Když se ukáže, že klient nepřišel, předpokládaná platba se zruší (markNoShow).
+   */
+  autoSettled?: boolean;
 }
 
 export type FeeStatus = 'due' | 'paid' | 'waived';
@@ -330,6 +335,8 @@ export interface PaymentRecord {
   /** Variabilní symbol (u plateb QR / převodem). */
   vs?: string;
   note: string;
+  /** Zapsala automatická docházka (předpoklad platby na místě kartou), ne recepce. */
+  auto?: boolean;
 }
 
 export type PaymentRequestStatus = 'pending' | 'paid' | 'cancelled';

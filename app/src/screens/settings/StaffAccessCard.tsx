@@ -15,7 +15,7 @@ const roleLabels = (words: Terms): Record<StaffRole, string> => ({ owner: 'Majit
 const ROLE_HINT: Record<StaffRole, string> = {
   owner: 'Vše včetně nastavení, statistik a přístupů.',
   reception: 'Kalendář, klienti, platby, komunikace. Bez statistik a nastavení.',
-  therapist: 'Svůj kalendář, klienti a vstupy. Bez plateb a nastavení.',
+  therapist: 'Kalendář týmu, klienti a vstupy. Bez plateb, statistik a nastavení.',
 };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

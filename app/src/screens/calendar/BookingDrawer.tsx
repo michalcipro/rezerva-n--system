@@ -3,6 +3,7 @@ import type { Booking, ClinicState, Id, LocalDate, LocalDateTime, MoneyMethod } 
 import {
   cancelSession,
   confirmPaymentRequest,
+  isAutoSettled,
   markCompleted,
   markNoShow,
   payFee,
@@ -459,12 +460,14 @@ function noShowConsequence(clinic: ClinicState, b: Booking): string {
   let text: string;
   if (b.payment.method === 'package') text = 'Vstup z permanentky propadne.';
   else if (b.payment.method === 'makeup') text = 'Náhradní termín propadne.';
-  else if (b.payment.paid && b.payment.paidAmount > 0) {
+  else if (b.payment.paid && b.payment.paidAmount > 0 && !isAutoSettled(clinic, b)) {
     const fee = Math.round((b.payment.paidAmount * pct) / 100);
     text = `Poplatek ${formatMoney(fee)} (${formatPercent(pct)}) se ponechá z platby` + (b.payment.paidAmount - fee > 0 ? `, zbytek se vrátí na kredit.` : '.');
   } else {
     const fee = Math.round((b.price * pct) / 100);
-    text = fee > 0 ? `Poplatek ${formatMoney(fee)} (${formatPercent(pct)}) se strhne z kreditu, pokud stačí; jinak zůstane k úhradě.` : 'Bez poplatku.';
+    // platbu kartou předpokládala jen automatická docházka – klient nepřišel, takže se zruší
+    text = isAutoSettled(clinic, b) ? 'Platba kartou zapsaná automatickou docházkou se zruší. ' : '';
+    text += fee > 0 ? `Poplatek ${formatMoney(fee)} (${formatPercent(pct)}) se strhne z kreditu, pokud stačí; jinak zůstane k úhradě.` : 'Bez poplatku.';
   }
   if (limit > 0) text += ` Po ${countLabel(limit, ['nedostavení', 'nedostaveních', 'nedostaveních'])} za 90 dní se klientovi pozastaví online rezervace.`;
   return text;

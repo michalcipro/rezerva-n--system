@@ -839,6 +839,32 @@ export const settleBooking: Command<{ bookingId: Id; method: MoneyMethod | 'cred
   return ok(undefined);
 };
 
+/** Poznámka u platby, kterou zapsala automatická docházka (předpoklad platby na místě kartou). */
+export const AUTO_PAYMENT_NOTE = 'Úhrada na recepci (automaticky)';
+
+/** Zaplaceno jen předpokladem automatické docházky? (i starší data bez příznaku – podle poznámky u platby) */
+export function isAutoSettled(d: Pick<ClinicState, 'payments'>, b: Booking): boolean {
+  if (!b.payment.paid || b.payment.method !== 'onsite') return false;
+  if (b.payment.autoSettled) return true;
+  return b.payment.settledBy === 'card' && d.payments.some((p) => p.bookingId === b.id && p.note === AUTO_PAYMENT_NOTE && p.method === 'card');
+}
+
+/**
+ * Automatická docházka předpokládala, že klient zaplatil na místě kartou. Když nepřišel, platba neproběhla –
+ * nesmí zůstat v tržbách ani se z ní nesmí „platit“ poplatek nebo vracet kredit. Vrátí true, když platbu zrušila.
+ */
+function revertAutoSettlement(d: ClinicState, b: Booking): boolean {
+  if (!isAutoSettled(d, b)) return false;
+  const i = d.payments.findIndex((p) => p.bookingId === b.id && (p.auto || p.note === AUTO_PAYMENT_NOTE) && p.method === 'card');
+  if (i >= 0) d.payments.splice(i, 1);
+  b.payment.paid = false;
+  b.payment.paidAmount = 0;
+  delete b.payment.paidAt;
+  delete b.payment.settledBy;
+  delete b.payment.autoSettled;
+  return true;
+}
+
 export const markNoShow: Command<{ bookingId: Id }, { message: string }> = (d, input, ctx) => {
   if (!isStaff(ctx)) return fail('Docházku zapisuje personál.');
   const b = findBooking(d, input.bookingId);
@@ -846,6 +872,8 @@ export const markNoShow: Command<{ bookingId: Id }, { message: string }> = (d, i
   if (b.status !== 'confirmed' && b.status !== 'completed') return fail('Nedostavení lze zapsat jen u potvrzeného termínu.');
   if (b.start > ctx.now) return fail('Termín ještě nezačal.');
   const pct = bookingPolicy(d, b).noShowFeePct;
+  // termín už prošel automatickou docházkou: předpokládaná platba kartou neproběhla
+  const reverted = b.status === 'completed' && revertAutoSettlement(d, b);
   b.status = 'no_show';
   let message: string;
   if (b.payment.method === 'package') {
@@ -866,7 +894,7 @@ export const markNoShow: Command<{ bookingId: Id }, { message: string }> = (d, i
   }
   closeRequests(d, ctx, b.id, 'booking', 'cancelled');
   queueTemplateMessage(d, { key: 'no_show', clientId: b.clientId, now: ctx.now, bookingId: b.id, vars: { ...bookingVars(d, b), poplatek: message } });
-  const notices: string[] = [];
+  const notices: string[] = reverted ? ['Platba kartou zapsaná automatickou docházkou je zrušená – klient nepřišel, nic nezaplatil.'] : [];
   const limit = d.settings.policy.blockAfterNoShows;
   if (limit > 0) {
     const since = addDays(ctx.now, -90);
