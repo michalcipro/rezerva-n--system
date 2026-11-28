@@ -2,17 +2,19 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://bnhsgyhchrcrzyshodzz.supabase.co; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bookáček – online rezervační systém pro služby</title>
-<meta name="description" content="Bookáček je online rezervační systém pro fyzioterapie, masáže, fitness, kosmetiku a další služby. Klienti si rezervují sami z mobilu, vy máte kalendář, permanentky a platby na jednom místě.">
+<title>Bookáček – rezervační systém pro služby</title>
+<meta name="description" content="Bookáček je online rezervační systém pro fyzioterapie, masáže, fitness, kosmetiku a další služby na termín: online rezervace, kalendář týmu, kartotéka klientů, permanentky a platby.">
 <link rel="canonical" href="https://bookacek.cz/">
 <meta name="theme-color" content="#102239">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="cs_CZ">
 <meta property="og:site_name" content="Bookáček">
 <meta property="og:url" content="https://bookacek.cz/">
-<meta property="og:title" content="Bookáček – online rezervační systém pro služby">
-<meta property="og:description" content="Online rezervace, kalendář týmu, permanentky, QR platby a připomínky e-mailem. Pro fyzioterapie, masáže, fitness i kosmetiku.">
+<meta property="og:title" content="Bookáček – rezervační systém pro služby">
+<meta property="og:description" content="Online rezervace, kalendář týmu, kartotéka klientů, permanentky, QR platby a připomínky e-mailem.">
 <meta property="og:image" content="https://bookacek.cz/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -23,12 +25,13 @@
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preload" href="/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/instrument-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/auth-forward.js"></script>
 <link rel="stylesheet" href="/landing.css">
-<script>/* přihlašovací odkaz z e-mailu, který skončil na úvodní stránce: předat aplikaci */if(/[#&](access_token|error_code|error)=/.test(location.hash))location.replace('/prihlaseni'+location.hash);document.documentElement.classList.add('js');</script>
+<script src="/config.js" defer></script>
 <script src="/landing.js" defer></script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<svg class="sprite" width="0" height="0" aria-hidden="true">
   <defs>
     <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/><path d="m9 15 2 2 4-4"/></symbol>
     <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
@@ -42,10 +45,8 @@
     <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11.5" r="1.2"/><circle cx="10" cy="7.3" r="1.2"/><circle cx="14.8" cy="7.3" r="1.2"/></symbol>
     <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4.5"/><path d="m11.3 12.2 9.2-9.2M17 6.5l2.5 2.5M14.5 9l2 2"/></symbol>
     <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.4 3.1 8.2 7.5 9.5 4.4-1.3 7.5-5.1 7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></symbol>
   </defs>
 </svg>
 
@@ -57,13 +58,11 @@
       <img src="/img/bookacek-logo.svg" alt="Bookáček" width="190" height="55">
     </a>
     <nav class="top__nav" aria-label="Hlavní navigace">
-      <a href="#dashboard">Dashboard</a>
       <a href="#funkce">Co umí</a>
       <a href="#ukazky">Ukázky</a>
-      <a href="#jak-zacit">Jak začít</a>
-      <a href="#kontakt">Kontakt</a>
+      <a href="#moznosti">Možnosti</a>
     </nav>
-    <a class="btn btn--dark top__login" href="/prihlaseni">Přihlásit se</a>
+    <a class="btn btn--dark top__login" href="#prihlaseni">Přihlásit se</a>
   </div>
 </header>
 
@@ -71,15 +70,11 @@
   <section class="hero">
     <div class="wrap hero__grid">
       <div class="hero__text">
-        <p class="eyebrow">Rezervační systém pro služby</p>
+        <p class="eyebrow">Rezervační systém</p>
         <h1>Rezervace, klienti a&nbsp;platby na jednom místě</h1>
-        <p class="hero__lead">Bookáček je online rezervační systém pro fyzioterapie, masáže, fitness, kosmetiku a&nbsp;další služby na termín. Klienti si rezervují sami z&nbsp;mobilu. Vy máte kalendář týmu, permanentky a&nbsp;platby pod kontrolou.</p>
-        <div class="hero__actions">
-          <a class="btn btn--primary btn--lg" href="/demo/"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>Vyzkoušet ukázku</a>
-          <a class="btn btn--ghost btn--lg" href="#kontakt">Chci Bookáček</a>
-        </div>
-        <ul class="ticks" aria-label="Výhody">
-          <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Bez instalace, v&nbsp;prohlížeči i&nbsp;na mobilu</li>
+        <p class="hero__lead">Bookáček je online rezervační systém pro služby na termín: fyzioterapie, masáže, fitness, kosmetiku a&nbsp;další. Klienti si rezervují sami z&nbsp;mobilu, provozovna má kalendář týmu, kartotéku, permanentky a&nbsp;platby pohromadě.</p>
+        <ul class="ticks" aria-label="V kostce">
+          <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>V prohlížeči i&nbsp;na mobilu, bez instalace</li>
           <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Data v&nbsp;EU, denní zálohy</li>
           <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Česky, včetně e-mailů klientům</li>
         </ul>
@@ -87,36 +82,17 @@
 
       <div class="login" id="prihlaseni">
         <h2 class="login__title">Přihlášení</h2>
-        <p class="login__lead">Pro provozovny, jejich týmy i&nbsp;klienty.</p>
+        <p class="login__lead">Do administrace provozovny i&nbsp;do klientského účtu.</p>
         <form class="login__form" action="/prihlaseni" method="get" data-login novalidate>
           <label class="login__label" for="login-email">E-mail</label>
-          <input class="login__input" id="login-email" type="email" inputmode="email" autocomplete="email" placeholder="jmeno@example.cz" required aria-describedby="login-hint login-error">
-          <p class="login__error" id="login-error" role="alert" hidden>Zadejte prosím platný e-mail.</p>
-          <button class="btn btn--primary btn--block btn--lg" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg>Poslat přihlašovací odkaz</button>
+          <input class="login__input" id="login-email" type="email" inputmode="email" autocomplete="username" placeholder="jmeno@example.cz" required>
+          <label class="login__label" for="login-heslo">Heslo</label>
+          <input class="login__input" id="login-heslo" type="password" autocomplete="current-password" required>
+          <p class="login__error" id="login-error" role="alert" hidden></p>
+          <button class="btn btn--primary btn--block btn--lg" type="submit" data-submit>Přihlásit se</button>
         </form>
-        <p class="login__hint" id="login-hint">Pošleme vám odkaz a&nbsp;jednorázový kód. Žádné heslo si nemusíte pamatovat.</p>
-        <p class="login__new">Nemáte ještě přístup? <a href="#kontakt">Napište nám</a></p>
+        <p class="login__alt">Zapomněli jste heslo, nebo se přihlašujete poprvé?<br><button class="link" type="button" data-code>Pošleme vám přihlašovací kód e-mailem</button></p>
       </div>
-    </div>
-  </section>
-
-  <section class="section dash" id="dashboard" aria-labelledby="dash-title">
-    <div class="wrap">
-      <div class="head">
-        <p class="eyebrow">Dashboard</p>
-        <h2 id="dash-title">Celý den na jedné obrazovce</h2>
-        <p class="head__lead">Ráno otevřete Přehled a&nbsp;víte, kdo dnes přijde, co je zaplacené a&nbsp;kde je volno.</p>
-      </div>
-      <figure class="browser browser--hero">
-        <div class="browser__bar" aria-hidden="true"><span></span><span></span><span></span><em>bookacek.cz/vase-provozovna</em></div>
-        <img src="/img/prehled.webp" width="1920" height="1200" alt="Přehled dne v Bookáčku: počet dnešních rezervací, obsazenost, probíhající termíny, příchody v příštích dvou hodinách a čekající QR platby.">
-      </figure>
-      <ul class="points">
-        <li><strong>Kdo je tu a&nbsp;kdo přijde</strong><span>Probíhající termíny a&nbsp;příchody v&nbsp;příštích dvou hodinách. Jedním klikem označíte „Proběhlo“ nebo „Nedostavil/a se“.</span></li>
-        <li><strong>Čísla dne</strong><span>Rezervace, obsazenost, skupinové lekce, nedostavení a&nbsp;přijaté platby za dnešek.</span></li>
-        <li><strong>Čekající platby</strong><span>QR platby s&nbsp;variabilním symbolem. Po připsání na účet stačí potvrdit „Přijato“.</span></li>
-        <li><strong>Vše po ruce</strong><span>Nová rezervace, nový klient i&nbsp;kalendář jsou vždy o&nbsp;jedno kliknutí.</span></li>
-      </ul>
     </div>
   </section>
 
@@ -124,22 +100,21 @@
     <div class="wrap">
       <div class="head">
         <p class="eyebrow">Co Bookáček umí</p>
-        <h2 id="funkce-title">Všechno, co provozovna služeb potřebuje</h2>
-        <p class="head__lead">Od první rezervace po statistiky na konci měsíce. Nastavíte si vše sami, bez programátora.</p>
+        <h2 id="funkce-title">Od rezervace po statistiky</h2>
       </div>
       <ul class="features">
-        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-phone"/></svg></span><h3>Online rezervace 24/7</h3><p>Klient si vybere službu, člena týmu a&nbsp;volný čas. Funguje na mobilu, bez instalace a&nbsp;bez hesla.</p></li>
+        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-phone"/></svg></span><h3>Online rezervace 24/7</h3><p>Klient si vybere službu, člena týmu a&nbsp;volný čas. Funguje na mobilu, bez instalace.</p></li>
         <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span><h3>Kalendář týmu</h3><p>Denní i&nbsp;týdenní rozvrh všech, směny, pauzy, místnosti a&nbsp;volná okna. Rezervaci zapíšete i&nbsp;za klienta.</p></li>
-        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-users"/></svg></span><h3>Kartotéka klientů</h3><p>Historie návštěv, permanentky, kredit, štítky a&nbsp;souhlasy. Rychlé hledání podle jména, e-mailu i&nbsp;telefonu.</p></li>
-        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-ticket"/></svg></span><h3>Permanentky a&nbsp;kredit</h3><p>Vstupy, platnost, omluvenky i&nbsp;dobíjení kreditu. Zůstatky hlídá systém sám a&nbsp;klient je vidí ve svém účtu.</p></li>
-        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-qr"/></svg></span><h3>QR platby</h3><p>Ke každé rezervaci QR kód pro platbu převodem. Přehled, co je zaplacené, na místě, předem nebo po splatnosti.</p></li>
-        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-group"/></svg></span><h3>Skupinové lekce a&nbsp;čekací listina</h3><p>Kapacita lekcí a&nbsp;přihlašování. Když se místo uvolní, systém ho sám nabídne klientům na čekací listině.</p></li>
-        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-mail"/></svg></span><h3>Připomínky e-mailem</h3><p>Potvrzení rezervace, připomínka před termínem, zrušení i&nbsp;omluvenky. Texty zpráv si upravíte podle sebe.</p></li>
-        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-clock"/></svg></span><h3>Storno podmínky</h3><p>Zrušení zdarma do zvolené lhůty, poplatky za pozdní zrušení a&nbsp;nedostavení. Klient je vidí předem.</p></li>
-        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-chart"/></svg></span><h3>Statistiky</h3><p>Rezervace, obsazenost, tržby podle kategorií, noví a&nbsp;vracející se klienti, storna. Srovnání s&nbsp;minulým obdobím.</p></li>
-        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-palette"/></svg></span><h3>Váš vzhled a&nbsp;názvosloví</h3><p>Logo, barva a&nbsp;slova podle oboru: terapeut, masér, trenér či kosmetička. Klienti vidí vaši značku.</p></li>
-        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-key"/></svg></span><h3>Tým a&nbsp;přístupy</h3><p>Majitel, recepce a&nbsp;členové týmu. Každý vidí jen to, co potřebuje ke své práci.</p></li>
-        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-doc"/></svg></span><h3>Fakturační údaje z&nbsp;ARES</h3><p>Zadáte IČO a&nbsp;údaje firmy se načtou samy. Export dat do CSV, kdykoli je potřebujete.</p></li>
+        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-users"/></svg></span><h3>Kartotéka klientů</h3><p>Historie návštěv, permanentky, kredit, štítky a&nbsp;souhlasy. Hledání podle jména, e-mailu i&nbsp;telefonu.</p></li>
+        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-ticket"/></svg></span><h3>Permanentky a&nbsp;kredit</h3><p>Vstupy, platnost, omluvenky i&nbsp;dobíjení kreditu. Zůstatky hlídá systém a&nbsp;klient je vidí ve svém účtu.</p></li>
+        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-qr"/></svg></span><h3>QR platby</h3><p>Ke každé rezervaci QR kód pro platbu převodem a&nbsp;přehled, co je zaplacené a&nbsp;co po splatnosti.</p></li>
+        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-group"/></svg></span><h3>Skupinové lekce</h3><p>Kapacita lekcí a&nbsp;čekací listina. Uvolněné místo systém sám nabídne dalším zájemcům.</p></li>
+        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-mail"/></svg></span><h3>E-maily a&nbsp;připomínky</h3><p>Potvrzení rezervace, připomínka před termínem, zrušení i&nbsp;omluvenky. Texty si provozovna upraví.</p></li>
+        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-clock"/></svg></span><h3>Storno podmínky</h3><p>Zrušení zdarma do zvolené lhůty, poplatky za pozdní zrušení a&nbsp;nedostavení.</p></li>
+        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-chart"/></svg></span><h3>Statistiky</h3><p>Rezervace, obsazenost, tržby podle kategorií, noví a&nbsp;vracející se klienti, storna.</p></li>
+        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-palette"/></svg></span><h3>Vlastní vzhled</h3><p>Logo, barva a&nbsp;slova podle oboru: terapeut, masér, trenér či kosmetička.</p></li>
+        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-key"/></svg></span><h3>Tým a&nbsp;přístupy</h3><p>Majitel, recepce a&nbsp;členové týmu. Každý vidí to, co potřebuje ke své práci.</p></li>
+        <li class="feature"><span class="feature__ico"><svg aria-hidden="true"><use href="#i-doc"/></svg></span><h3>Fakturační údaje a&nbsp;export</h3><p>Údaje firmy z&nbsp;ARES podle IČO, export dat do CSV kdykoli.</p></li>
       </ul>
     </div>
   </section>
@@ -148,18 +123,26 @@
     <div class="wrap">
       <div class="head">
         <p class="eyebrow">Ukázky</p>
-        <h2 id="ukazky-title">Podívejte se dovnitř</h2>
+        <h2 id="ukazky-title">Jak to vypadá</h2>
         <p class="head__lead">Skutečné obrazovky Bookáčku s&nbsp;vymyšlenými daty ukázkového studia.</p>
       </div>
 
       <div class="tabs" role="tablist" aria-label="Ukázky obrazovek">
-        <button class="tab" role="tab" id="tab-kalendar" aria-controls="panel-kalendar" aria-selected="true">Kalendář</button>
+        <button class="tab" role="tab" id="tab-prehled" aria-controls="panel-prehled" aria-selected="true">Přehled dne</button>
+        <button class="tab" role="tab" id="tab-kalendar" aria-controls="panel-kalendar" aria-selected="false" tabindex="-1">Kalendář</button>
         <button class="tab" role="tab" id="tab-mobil" aria-controls="panel-mobil" aria-selected="false" tabindex="-1">Rezervace z&nbsp;mobilu</button>
         <button class="tab" role="tab" id="tab-klienti" aria-controls="panel-klienti" aria-selected="false" tabindex="-1">Klienti</button>
         <button class="tab" role="tab" id="tab-permanentky" aria-controls="panel-permanentky" aria-selected="false" tabindex="-1">Permanentky</button>
         <button class="tab" role="tab" id="tab-platby" aria-controls="panel-platby" aria-selected="false" tabindex="-1">Platby</button>
-        <button class="tab" role="tab" id="tab-lekce" aria-controls="panel-lekce" aria-selected="false" tabindex="-1">Skupinové lekce</button>
         <button class="tab" role="tab" id="tab-statistiky" aria-controls="panel-statistiky" aria-selected="false" tabindex="-1">Statistiky</button>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-prehled" aria-labelledby="tab-prehled">
+        <figure class="browser">
+          <div class="browser__bar" aria-hidden="true"><span></span><span></span><span></span><em>bookacek.cz/vase-provozovna</em></div>
+          <img src="/img/prehled.webp" width="1920" height="1200" alt="Přehled dne: počet rezervací, obsazenost, probíhající termíny, příchody v příštích dvou hodinách a čekající QR platby.">
+        </figure>
+        <p class="panel__caption"><strong>Přehled dne.</strong> Kdo je právě na termínu a&nbsp;kdo přijde, obsazenost, přijaté a&nbsp;čekající platby.</p>
       </div>
 
       <div class="panel" role="tabpanel" id="panel-kalendar" aria-labelledby="tab-kalendar">
@@ -167,16 +150,16 @@
           <div class="browser__bar" aria-hidden="true"><span></span><span></span><span></span><em>bookacek.cz/vase-provozovna</em></div>
           <img src="/img/kalendar.webp" width="1920" height="1200" loading="lazy" alt="Týdenní kalendář s rezervacemi, pauzami, volnými okny a čekací listinou.">
         </figure>
-        <p class="panel__caption"><strong>Kalendář.</strong> Týden nebo den, všichni nebo jeden člen týmu. Vedle čekací listina a&nbsp;volná okna, do kterých jde hned zapsat.</p>
+        <p class="panel__caption"><strong>Kalendář.</strong> Týden nebo den, všichni nebo jeden člen týmu, čekací listina a&nbsp;volná okna.</p>
       </div>
 
       <div class="panel" role="tabpanel" id="panel-mobil" aria-labelledby="tab-mobil">
         <div class="phones">
           <figure class="phone"><img src="/img/mobil-domu.webp" width="600" height="1298" loading="lazy" alt="Klientský účet na mobilu: příští termín, čekající platba s QR kódem a zůstatek permanentky."><figcaption>Účet klienta</figcaption></figure>
-          <figure class="phone"><img src="/img/mobil-sluzby.webp" width="600" height="1298" loading="lazy" alt="Výběr služby při rezervaci na mobilu, rozdělený podle kategorií."><figcaption>1. Výběr služby</figcaption></figure>
-          <figure class="phone"><img src="/img/mobil-cas.webp" width="600" height="1298" loading="lazy" alt="Výběr dne a volného času při rezervaci na mobilu."><figcaption>2. Výběr času</figcaption></figure>
+          <figure class="phone"><img src="/img/mobil-sluzby.webp" width="600" height="1298" loading="lazy" alt="Výběr služby při rezervaci na mobilu, rozdělený podle kategorií."><figcaption>Výběr služby</figcaption></figure>
+          <figure class="phone"><img src="/img/mobil-cas.webp" width="600" height="1298" loading="lazy" alt="Výběr dne a volného času při rezervaci na mobilu."><figcaption>Výběr času</figcaption></figure>
         </div>
-        <p class="panel__caption"><strong>Rezervace z&nbsp;mobilu.</strong> Klient otevře váš odkaz, vybere službu, člena týmu a&nbsp;čas. Ve svém účtu vidí termíny, platby i&nbsp;permanentky.</p>
+        <p class="panel__caption"><strong>Rezervace z&nbsp;mobilu.</strong> Klient vybere službu, člena týmu a&nbsp;čas. Ve svém účtu vidí termíny, platby i&nbsp;permanentky.</p>
       </div>
 
       <div class="panel" role="tabpanel" id="panel-klienti" aria-labelledby="tab-klienti">
@@ -184,7 +167,7 @@
           <div class="browser__bar" aria-hidden="true"><span></span><span></span><span></span><em>bookacek.cz/vase-provozovna</em></div>
           <img src="/img/klienti.webp" width="1920" height="1200" loading="lazy" alt="Seznam klientů s kontakty, aktivními permanentkami, kreditem, poslední a příští návštěvou.">
         </figure>
-        <p class="panel__caption"><strong>Klienti.</strong> Kontakty, permanentky, kredit, poslední i&nbsp;příští návštěva. Filtry na dluhy, souhlasy nebo nové klienty.</p>
+        <p class="panel__caption"><strong>Klienti.</strong> Kontakty, permanentky, kredit, poslední i&nbsp;příští návštěva a&nbsp;filtry.</p>
       </div>
 
       <div class="panel" role="tabpanel" id="panel-permanentky" aria-labelledby="tab-permanentky">
@@ -192,7 +175,7 @@
           <div class="browser__bar" aria-hidden="true"><span></span><span></span><span></span><em>bookacek.cz/vase-provozovna</em></div>
           <img src="/img/permanentky.webp" width="1920" height="1200" loading="lazy" alt="Nabídka permanentek s cenou, slevou, platností a počtem prodaných kusů.">
         </figure>
-        <p class="panel__caption"><strong>Permanentky a&nbsp;kredit.</strong> Nabídka permanentek se slevou a&nbsp;platností, prodané kusy, nevyčerpané vstupy a&nbsp;kredity klientů.</p>
+        <p class="panel__caption"><strong>Permanentky a&nbsp;kredit.</strong> Nabídka se slevou a&nbsp;platností, prodané kusy a&nbsp;nevyčerpané vstupy.</p>
       </div>
 
       <div class="panel" role="tabpanel" id="panel-platby" aria-labelledby="tab-platby">
@@ -200,15 +183,7 @@
           <div class="browser__bar" aria-hidden="true"><span></span><span></span><span></span><em>bookacek.cz/vase-provozovna</em></div>
           <img src="/img/platby.webp" width="1920" height="1200" loading="lazy" alt="Vstupy a platby za týden podle zaměstnanců a zdroje platby, čekající QR platby.">
         </figure>
-        <p class="panel__caption"><strong>Vstupy a&nbsp;platby.</strong> Z&nbsp;čeho klienti platí, co je nezaplacené a&nbsp;kolik kdo z&nbsp;týmu odpracoval. Export do CSV pro účetní.</p>
-      </div>
-
-      <div class="panel" role="tabpanel" id="panel-lekce" aria-labelledby="tab-lekce">
-        <figure class="browser">
-          <div class="browser__bar" aria-hidden="true"><span></span><span></span><span></span><em>bookacek.cz/vase-provozovna</em></div>
-          <img src="/img/skupinove-lekce.webp" width="1920" height="1200" loading="lazy" alt="Rozvrh skupinových lekcí s obsazeností, plnými termíny a čekajícími klienty.">
-        </figure>
-        <p class="panel__caption"><strong>Skupinové lekce.</strong> Obsazenost každé lekce, plné termíny a&nbsp;kdo čeká na místo. Klienta přihlásíte jedním klikem.</p>
+        <p class="panel__caption"><strong>Vstupy a&nbsp;platby.</strong> Z&nbsp;čeho klienti platí, co je nezaplacené, export do CSV.</p>
       </div>
 
       <div class="panel" role="tabpanel" id="panel-statistiky" aria-labelledby="tab-statistiky">
@@ -216,85 +191,59 @@
           <div class="browser__bar" aria-hidden="true"><span></span><span></span><span></span><em>bookacek.cz/vase-provozovna</em></div>
           <img src="/img/statistiky.webp" width="1920" height="1200" loading="lazy" alt="Statistiky za měsíc: rezervace, obsazenost, tržby, noví klienti, míra storna a tržby podle kategorií.">
         </figure>
-        <p class="panel__caption"><strong>Statistiky.</strong> Rezervace, obsazenost, tržby a&nbsp;klienti za týden, měsíc nebo vlastní období, se srovnáním s&nbsp;minulým obdobím.</p>
+        <p class="panel__caption"><strong>Statistiky.</strong> Rezervace, obsazenost, tržby a&nbsp;klienti za zvolené období se srovnáním.</p>
       </div>
 
-      <div class="demo">
-        <div>
-          <h3>Vyzkoušejte si to sami</h3>
-          <p>Ukázková verze běží přímo ve vašem prohlížeči s&nbsp;vymyšlenými daty. Můžete rezervovat, rušit i&nbsp;přepínat mezi pohledem majitele, recepce a&nbsp;klienta. Nic nezničíte.</p>
+      <p class="demo-link"><a href="/demo/">Interaktivní ukázka s&nbsp;vymyšlenými daty<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+  </section>
+
+  <section class="section section--soft" id="moznosti" aria-labelledby="moznosti-title">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Možnosti</p>
+        <h2 id="moznosti-title">Co si provozovna nastaví</h2>
+      </div>
+      <div class="options">
+        <div class="options__col">
+          <h3>Obory s&nbsp;připraveným ceníkem</h3>
+          <ul class="options__list">
+            <li>Fyzioterapie a&nbsp;rehabilitace</li>
+            <li>Masáže a&nbsp;wellness</li>
+            <li>Fitness a&nbsp;osobní trenéři</li>
+            <li>Kosmetika a&nbsp;beauty</li>
+            <li>Další služby na termín (bez předvyplnění)</li>
+          </ul>
         </div>
-        <a class="btn btn--primary btn--lg" href="/demo/">Otevřít ukázku<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <div class="options__col">
+          <h3>Nastavení</h3>
+          <ul class="options__list">
+            <li>Služby, ceník a&nbsp;kategorie</li>
+            <li>Tým, pracovní doby, pauzy a&nbsp;místnosti</li>
+            <li>Pravidla online rezervací a&nbsp;storno podmínky</li>
+            <li>Permanentky, kredit a&nbsp;slevy</li>
+            <li>Platby QR kódem na vlastní účet</li>
+            <li>E-maily klientům a&nbsp;připomínky</li>
+            <li>Logo, barva a&nbsp;názvosloví oboru</li>
+            <li>Fakturační údaje, obchodní podmínky a&nbsp;GDPR</li>
+            <li>Import a&nbsp;export dat</li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="section section--soft" id="pro-koho" aria-labelledby="koho-title">
+  <section class="closing" aria-label="Kontakt">
     <div class="wrap">
-      <div class="head">
-        <p class="eyebrow">Pro koho</p>
-        <h2 id="koho-title">Připraveno pro váš obor</h2>
-        <p class="head__lead">Při založení vyberete obor a&nbsp;dostanete hotový ceník, názvosloví i&nbsp;ukázkové permanentky. Všechno pak upravíte.</p>
-      </div>
-      <ul class="segments">
-        <li><h3>Fyzioterapie a&nbsp;rehabilitace</h3><p>Vstupní vyšetření, terapie, přístroje, permanentky a&nbsp;skupinová cvičení.</p></li>
-        <li><h3>Masáže a&nbsp;wellness</h3><p>Masáže různých délek a&nbsp;technik, zvýhodněné permanentky a&nbsp;kredit.</p></li>
-        <li><h3>Fitness a&nbsp;osobní trenéři</h3><p>Osobní tréninky, skupinové lekce s&nbsp;kapacitou, permanentky a&nbsp;kredit.</p></li>
-        <li><h3>Kosmetika a&nbsp;beauty</h3><p>Kosmetická ošetření, manikúra, řasy a&nbsp;obočí.</p></li>
-        <li><h3>A&nbsp;další služby na termín</h3><p>Prázdná provozovna bez předvyplněných služeb. Vše si nastavíte podle sebe.</p></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="section" id="jak-zacit" aria-labelledby="zacit-title">
-    <div class="wrap">
-      <div class="head">
-        <p class="eyebrow">Jak začít</p>
-        <h2 id="zacit-title">Za pár dní můžete přijímat rezervace</h2>
-      </div>
-      <ol class="steps">
-        <li><span class="steps__n" aria-hidden="true">1</span><h3>Napíšete nám</h3><p>Domluvíme se, co vaše provozovna potřebuje.</p></li>
-        <li><span class="steps__n" aria-hidden="true">2</span><h3>Založíme vám přístup</h3><p>Dostanete odkaz do své administrace na adrese bookacek.cz/vase-provozovna.</p></li>
-        <li><span class="steps__n" aria-hidden="true">3</span><h3>Nastavíte si vše sami</h3><p>Služby a&nbsp;ceník, tým a&nbsp;pracovní doby, fakturační údaje, číslo účtu a&nbsp;vzhled. Kontrolní seznam vás provede.</p></li>
-        <li><span class="steps__n" aria-hidden="true">4</span><h3>Spustíte online rezervace</h3><p>Odkaz pošlete klientům, dáte na web nebo na sociální sítě.</p></li>
-      </ol>
-      <ul class="trust" aria-label="Bezpečnost dat">
-        <li><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Data v&nbsp;Evropské unii (Frankfurt)</li>
-        <li><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Denní zálohy</li>
-        <li><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Šifrované spojení</li>
-        <li><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Smlouva o&nbsp;zpracování osobních údajů (GDPR)</li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="cta" id="kontakt" aria-labelledby="kontakt-title">
-    <div class="wrap cta__inner">
-      <div>
-        <h2 id="kontakt-title">Chcete Bookáček pro svou provozovnu?</h2>
-        <p>Napište nám pár slov o&nbsp;tom, co děláte. Ozveme se a&nbsp;připravíme vám přístup.</p>
-      </div>
-      <div class="cta__actions">
-        <a class="btn btn--light btn--lg" href="mailto:hello@bookacek.cz?subject=Z%C3%A1jem%20o%20Book%C3%A1%C4%8Dek"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg>hello@bookacek.cz</a>
-        <a class="cta__login" href="/prihlaseni">Už Bookáček máte? Přihlaste se<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </div>
+      <p>V&nbsp;případě zájmu napište na <a href="mailto:hello@bookacek.cz">hello@bookacek.cz</a></p>
     </div>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap foot__grid">
-    <div class="foot__brand">
-      <img src="/img/bookacek-logo.svg" alt="Bookáček" width="160" height="46" loading="lazy">
-      <p>Online rezervační systém pro služby.</p>
-    </div>
-    <nav class="foot__links" aria-label="Odkazy v patičce">
-      <a href="/prihlaseni">Přihlášení</a>
-      <a href="/demo/">Ukázková verze</a>
-      <a href="#funkce">Co umí</a>
-      <a href="mailto:hello@bookacek.cz">hello@bookacek.cz</a>
-    </nav>
-    <p class="foot__legal">Provozovatel: Open tennis group s.r.o., IČO 04153235, se sídlem Majerského 2047/1, Chodov, 149&nbsp;00 Praha&nbsp;4, zapsaná v&nbsp;obchodním rejstříku vedeném Městským soudem v&nbsp;Praze, oddíl C, vložka 243336.</p>
-    <p class="foot__copy">© 2026 Open tennis group s.r.o.</p>
+    <img class="foot__logo" src="/img/bookacek-logo.svg" alt="Bookáček" width="140" height="40" loading="lazy">
+    <p class="foot__legal">Provozovatel: Open tennis group s.r.o., IČO 04153235, se sídlem Majerského 2047/1, Chodov, 149&nbsp;00 Praha&nbsp;4, zapsaná v&nbsp;obchodním rejstříku vedeném Městským soudem v&nbsp;Praze, oddíl C, vložka 243336. © 2026</p>
   </div>
 </footer>
 </body>
