@@ -12,6 +12,7 @@ import { applyBranding } from './branding';
 import { HubScreen, RegisterScreen, SignedOutScreen } from './Auth';
 import { ClientApp } from './ClientApp';
 import { Onboarding } from './Onboarding';
+import { PasswordDialog, PasswordOffer } from './PasswordDialog';
 
 /** Běží stránka v rámu (iframe) jiné stránky? */
 function isFramed(): boolean {
@@ -118,9 +119,19 @@ export function App(): JSX.Element {
     body = session.role === 'client' ? <ClientApp /> : <AdminApp />;
   }
 
+  // heslo se samo nabídne personálu a vlastníkovi platformy; klient ho má v registraci a v účtu
+  const me = useStore((s) => s.me);
+  const offerPassword =
+    SERVER_MODE &&
+    (status === 'platform' ||
+      (status === 'ready' && session.role !== 'client') ||
+      (status === 'hub' && !!me && (me.platformAdmin || me.tenants.some((t) => t.role !== 'client'))));
+
   return (
     <>
       {body}
+      {SERVER_MODE && <PasswordDialog />}
+      {offerPassword && <PasswordOffer />}
       {busy && (
         <div className="app-busy" role="status" aria-live="polite">
           <div className="app-busy__card">

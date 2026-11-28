@@ -9,6 +9,8 @@ import { countLabel, formatDate } from '../engine/format';
 import { PRESETS } from '../engine/presets';
 import { addDays, pragueNow } from '../engine/time';
 import { useStore } from '../store/hooks';
+import { canUsePassword } from '../api/auth';
+import { openPasswordDialog } from '../app/PasswordDialog';
 import { logout } from '../store/server';
 import { Badge, Button, Callout, Card, Checkbox, Dialog, EmptyState, Field, Icon, Input, Select, Spinner, Textarea, toast, type BadgeTone } from '../ui';
 import './platform.css';
@@ -116,6 +118,11 @@ export function PlatformConsole(): JSX.Element {
         </div>
         <div className="plt__user">
           <span className="plt__email">{session?.user.email}</span>
+          {canUsePassword() && (
+            <Button size="sm" variant="ghost" icon="lock" onClick={openPasswordDialog}>
+              Heslo
+            </Button>
+          )}
           <Button size="sm" variant="ghost" icon="logout" onClick={() => void logout()}>
             Odhlásit
           </Button>

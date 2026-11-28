@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
-import { AuthError, cancelRedirectLogin, confirmRedirectLogin, devLogin, pendingRedirectLogin, requestCode, takeRedirectError, verifyCode } from '../api/auth';
+import { AuthError, cancelRedirectLogin, canUsePassword, confirmRedirectLogin, devLogin, passwordProblem, pendingRedirectLogin, requestCode, setPassword, signInWithPassword, takeRedirectError, verifyCode } from '../api/auth';
 import { ApiError } from '../api/client';
 import { BASE_PATH, DEV_LOGIN, PLATFORM_LOGO, PLATFORM_NAME, SUPABASE_URL, SUPPORT_EMAIL } from '../api/config';
 import type { MyTenant } from '../api/protocol';
@@ -9,12 +9,15 @@ import { useStore } from '../store/hooks';
 import { logout, registerClient } from '../store/server';
 import { Button, Callout, Checkbox, Field, Icon, Input } from '../ui';
 import { LegalLink } from './Legal';
+import { openPasswordDialog } from './PasswordDialog';
 import './auth.css';
 
 /** Přihlašovací a registrační obrazovky ostrého provozu. */
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const RESEND_SECONDS = 60;
+/** Přihlášení heslem jen se Supabase Auth (lokální vývojové přihlášení hesla nemá). */
+const PASSWORDS = !!SUPABASE_URL;
 
 function message(e: unknown): string {
   if (e instanceof AuthError || e instanceof ApiError) return e.message;
@@ -76,8 +79,13 @@ export function LoginScreen(): JSX.Element {
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
+  const [password, setPasswordValue] = useState('');
   const [busy, setBusy] = useState(false);
+  /** Která akce právě běží (točí se jen její tlačítko). */
+  const [action, setAction] = useState<'password' | 'code'>('code');
   const [error, setError] = useState<string | null>(() => takeRedirectError());
+  /** U kterého pole se chyba ukáže. */
+  const [errorAt, setErrorAt] = useState<'email' | 'password'>('email');
   const [cooldown, setCooldown] = useState(0);
   const titleId = useId();
 
@@ -90,11 +98,13 @@ export function LoginScreen(): JSX.Element {
   const send = async (e?: FormEvent, preset?: string): Promise<void> => {
     e?.preventDefault();
     const normalized = (preset ?? email).trim().toLowerCase();
+    setErrorAt('email');
     if (!EMAIL_RE.test(normalized)) {
-      setError('Zadejte prosím platný e-mail.');
+      setError(PASSWORDS ? 'Zadejte prosím e-mail – pošleme na něj přihlašovací kód.' : 'Zadejte prosím platný e-mail.');
       return;
     }
     setBusy(true);
+    setAction('code');
     setError(null);
     try {
       // lokální vývoj bez Supabase: přihlásit rovnou (žádný e-mail se neposílá)
@@ -123,11 +133,38 @@ export function LoginScreen(): JSX.Element {
     void send(undefined, landing);
   }, [hub]);
 
+  /** Přihlášení e-mailem a heslem. */
+  const signIn = async (e: FormEvent): Promise<void> => {
+    e.preventDefault();
+    const normalized = email.trim().toLowerCase();
+    if (!EMAIL_RE.test(normalized)) {
+      setErrorAt('email');
+      setError('Zadejte prosím platný e-mail.');
+      return;
+    }
+    setErrorAt('password');
+    if (!password) {
+      setError('Zadejte prosím heslo. Pokud ho ještě nemáte, nechte si níže poslat kód e-mailem.');
+      return;
+    }
+    setBusy(true);
+    setAction('password');
+    setError(null);
+    try {
+      await signInWithPassword(normalized, password);
+      // po přihlášení se aplikace načte sama (změna přihlášení)
+    } catch (err) {
+      setError(message(err));
+      setBusy(false);
+    }
+  };
+
   const verify = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
     const digits = code.replace(/\s/g, '');
+    setErrorAt('email');
     if (!/^\d{6,10}$/.test(digits)) {
-      setError('Kód má 6 číslic – najdete ho v e-mailu.');
+      setError('Kód má 8 číslic – najdete ho v e-mailu.');
       return;
     }
     setBusy(true);
@@ -157,15 +194,19 @@ export function LoginScreen(): JSX.Element {
       <section className="auth__card" aria-labelledby={titleId}>
         <Brand />
         {step === 'email' ? (
-          <form className="auth__form" onSubmit={(e) => void send(e)} noValidate>
+          <form className="auth__form" onSubmit={(e) => void (PASSWORDS ? signIn(e) : send(e))} noValidate>
             <h1 id={titleId} className="auth__title">
               Přihlášení
             </h1>
             <p className="auth__lead">
-              {platform
-                ? 'Správa provozoven a licencí. Přihlaste se e-mailem vlastníka platformy – pošleme vám jednorázový kód.'
-                : hub
-                  ? 'Pro provozovny, jejich týmy i klienty. Zadejte e-mail – pošleme vám odkaz a jednorázový kód, žádné heslo.'
+              {PASSWORDS
+                ? platform
+                  ? 'Správa provozoven a licencí – jen pro vlastníka platformy.'
+                  : hub
+                    ? 'Pro provozovny, jejich týmy i klienty.'
+                    : 'Přihlaste se e-mailem a heslem. Jste tu poprvé? Nechte si poslat kód e-mailem.'
+                : platform
+                  ? 'Správa provozoven a licencí. Přihlaste se e-mailem vlastníka platformy – pošleme vám jednorázový kód.'
                   : 'Zadejte svůj e-mail. Pošleme vám jednorázový kód – žádné heslo si nemusíte pamatovat.'}
             </p>
             {!platform && (licenseState === 'blocked' || licenseState === 'readonly') && (
@@ -175,11 +216,11 @@ export function LoginScreen(): JSX.Element {
                   : 'Nové online rezervace teď nejdou. Přihlásit se můžete kvůli svým termínům, nebo kontaktujte provozovnu.'}
               </Callout>
             )}
-            <Field label="E-mail" error={error ?? undefined}>
+            <Field label="E-mail" error={errorAt === 'email' ? (error ?? undefined) : undefined}>
               <Input
                 type="email"
                 inputMode="email"
-                autoComplete="email"
+                autoComplete={PASSWORDS ? 'username' : 'email'}
                 autoFocus
                 value={email}
                 onValueChange={setEmail}
@@ -187,9 +228,29 @@ export function LoginScreen(): JSX.Element {
                 size="lg"
               />
             </Field>
-            <Button type="submit" variant="primary" size="lg" full loading={busy} icon="mail">
-              Poslat přihlašovací kód
-            </Button>
+            {PASSWORDS ? (
+              <>
+                <Field label="Heslo" error={errorAt === 'password' ? (error ?? undefined) : undefined}>
+                  <Input type="password" autoComplete="current-password" value={password} onValueChange={setPasswordValue} size="lg" />
+                </Field>
+                <Button type="submit" variant="primary" size="lg" full loading={busy && action === 'password'} disabled={busy}>
+                  Přihlásit se
+                </Button>
+                <p className="auth__or">
+                  <span>Poprvé, nebo bez hesla?</span>
+                </p>
+                <Button type="button" variant="secondary" size="lg" full icon="mail" loading={busy && action === 'code'} disabled={busy} onClick={() => void send()}>
+                  Poslat přihlašovací kód e-mailem
+                </Button>
+                <p className="auth__note">
+                  Kód přijde na e-mail vyplněný nahoře{hub || platform ? '.' : ' – nový účet se založí sám.'} Heslo si pak nastavíte po přihlášení.
+                </p>
+              </>
+            ) : (
+              <Button type="submit" variant="primary" size="lg" full loading={busy} icon="mail">
+                Poslat přihlašovací kód
+              </Button>
+            )}
             {hub ? (
               <p className="auth__note">
                 Přístup pro novou provozovnu zakládáme na požádání{SUPPORT_EMAIL ? ' – napište na ' : '.'}
@@ -200,7 +261,7 @@ export function LoginScreen(): JSX.Element {
                 )}
               </p>
             ) : (
-              <p className="auth__note">Jste u nás poprvé? Stačí zadat e-mail – účet se založí po ověření kódu.</p>
+              !PASSWORDS && <p className="auth__note">Jste u nás poprvé? Stačí zadat e-mail – účet se založí po ověření kódu.</p>
             )}
           </form>
         ) : (
@@ -212,14 +273,14 @@ export function LoginScreen(): JSX.Element {
               E-mail jsme poslali na <strong>{email}</strong>. Klikněte v něm na odkaz pro přihlášení, nebo sem opište kód, pokud ho
               e-mail obsahuje. Pokud e-mail nevidíte, podívejte se i do složky s nevyžádanou poštou.
             </p>
-            <Field label="Přihlašovací kód" error={error ?? undefined}>
+            <Field label="Přihlašovací kód" error={error ?? undefined} hint="8 číslic z e-mailu, platí 1 hodinu.">
               <Input
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 autoFocus
                 value={code}
                 onValueChange={(v) => setCode(v.replace(/[^\d\s]/g, '').slice(0, 12))}
-                placeholder="123456"
+                placeholder="12345678"
                 size="lg"
                 className="auth__code"
               />
@@ -387,6 +448,11 @@ export function HubScreen(): JSX.Element {
             <Button type="button" variant="ghost" size="sm" icon="logout" onClick={() => void logout()}>
               Odhlásit se
             </Button>
+            {canUsePassword() && (
+              <Button type="button" variant="ghost" size="sm" icon="lock" onClick={openPasswordDialog}>
+                Heslo
+              </Button>
+            )}
           </div>
         </div>
       </section>
@@ -411,14 +477,23 @@ export function RegisterScreen(): JSX.Element {
   const session = useStore((s) => s.session);
   const [form, setForm] = useState({ firstName: '', lastName: '', phone: '', birthDate: '' });
   const [consents, setConsents] = useState({ gdpr: false, health: false, marketingEmail: false, sms: false });
+  /** Nepovinné heslo pro příští přihlášení (bez něj kódem z e-mailu). */
+  const [password, setPasswordValue] = useState('');
+  const [passwordSaved, setPasswordSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const titleId = useId();
+  const withPassword = canUsePassword();
 
   const submit = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
     if (!form.firstName.trim() || !form.lastName.trim()) {
       setError('Vyplňte prosím jméno i příjmení.');
+      return;
+    }
+    const problem = withPassword && password && !passwordSaved ? passwordProblem(password) : null;
+    if (problem) {
+      setError(problem);
       return;
     }
     if (!consents.gdpr) {
@@ -428,6 +503,11 @@ export function RegisterScreen(): JSX.Element {
     setBusy(true);
     setError(null);
     try {
+      // heslo nejdřív: když ho služba odmítne (slabé, z úniku dat), registrace se nedokončí a jde ho opravit
+      if (withPassword && password && !passwordSaved) {
+        await setPassword(password);
+        setPasswordSaved(true);
+      }
       await registerClient({
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
@@ -467,6 +547,19 @@ export function RegisterScreen(): JSX.Element {
               <Input type="date" autoComplete="bday" value={form.birthDate} onValueChange={(v) => setForm({ ...form, birthDate: v })} />
             </Field>
           </div>
+          {withPassword && (
+            <Field label="Heslo" optional hint="Pro příští přihlášení: aspoň 10 znaků, písmena i číslice. Bez hesla se přihlásíte kódem z e-mailu.">
+              <Input
+                type="password"
+                autoComplete="new-password"
+                value={password}
+                onValueChange={(v) => {
+                  setPasswordValue(v);
+                  setPasswordSaved(false);
+                }}
+              />
+            </Field>
+          )}
           <fieldset className="auth__consents">
             <legend className="auth__legend">Souhlasy</legend>
             <Checkbox

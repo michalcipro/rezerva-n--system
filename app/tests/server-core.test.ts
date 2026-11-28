@@ -159,6 +159,36 @@ describe('server nad Postgresem', () => {
     expect(svc.rows[0].ok).toBe(true);
   });
 
+  it('heslo zadané před ověřením e-mailu se při prvním ověření zahodí (převzetí účtu předem)', async () => {
+    const db = await freshDb();
+    const id = (n: number): string => `00000000-0000-4000-8000-00000000000${n}`;
+    // útočník zaregistruje cizí e-mail s vlastním heslem (neověřený účet)
+    await db.query(`insert into auth.users (id, email, encrypted_password) values ($1, 'obet@example.cz', 'hash-utocnika')`, [id(1)]);
+    // změna bez ověření e-mailu heslo nechá
+    await db.query(`update auth.users set email = 'obet@example.cz' where id = $1`, [id(1)]);
+    expect((await db.query<{ p: string | null }>('select encrypted_password as p from auth.users where id = $1', [id(1)])).rows[0].p).toBe('hash-utocnika');
+    // majitel schránky se poprvé přihlásí kódem: e-mail se ověří a cizí heslo zmizí
+    await db.query(`update auth.users set email_confirmed_at = now() where id = $1`, [id(1)]);
+    expect((await db.query<{ p: string | null }>('select encrypted_password as p from auth.users where id = $1', [id(1)])).rows[0].p).toBeNull();
+    // heslo nastavené už ověřeným uživatelem zůstává (i při dalším přihlášení kódem)
+    await db.query(`update auth.users set encrypted_password = 'hash-majitele' where id = $1`, [id(1)]);
+    await db.query(`update auth.users set email_confirmed_at = now() where id = $1`, [id(1)]);
+    expect((await db.query<{ p: string | null }>('select encrypted_password as p from auth.users where id = $1', [id(1)])).rows[0].p).toBe('hash-majitele');
+    // účet založený serverem (už ověřený) se nemění
+    await db.query(`insert into auth.users (id, email, email_confirmed_at, encrypted_password) values ($1, 'majitel@example.cz', now(), 'hash')`, [id(2)]);
+    await db.query(`update auth.users set email = 'majitel@example.cz' where id = $1`, [id(2)]);
+    expect((await db.query<{ p: string | null }>('select encrypted_password as p from auth.users where id = $1', [id(2)])).rows[0].p).toBe('hash');
+    // spouští se i pro roli, která funkci spustit nesmí (Supabase Auth mění auth.users pod vlastní rolí)
+    await db.exec(`create role auth_admin_test nologin; grant usage on schema auth to auth_admin_test; grant select, insert, update on auth.users to auth_admin_test;`);
+    await db.query(`insert into auth.users (id, email, encrypted_password) values ($1, 'dalsi@example.cz', 'hash-utocnika')`, [id(3)]);
+    await db.exec('set role auth_admin_test');
+    await db.query(`update auth.users set email_confirmed_at = now() where id = $1`, [id(3)]);
+    await db.exec('reset role');
+    expect((await db.query<{ p: string | null }>('select encrypted_password as p from auth.users where id = $1', [id(3)])).rows[0].p).toBeNull();
+    const priv = await db.query<{ ok: boolean }>(`select has_function_privilege('auth_admin_test', 'app.clear_unverified_password()', 'EXECUTE') as ok`);
+    expect(priv.rows[0].ok).toBe(false);
+  });
+
   it('whoami vrátí roli personálu a propojeného klienta', async () => {
     const db = await freshDb();
     const store = createSqlStore((sql, params) => db.query(sql, params));

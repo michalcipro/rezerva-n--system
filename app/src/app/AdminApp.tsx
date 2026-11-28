@@ -18,6 +18,8 @@ import { logout } from '../store/server';
 import { AppShell, Avatar, Button, EmptyState, Icon, IconButton, Kbd, type IconName } from '../ui';
 import { TenantBrand } from '../components/TenantBrand';
 import { LicenseBanner } from './LicenseBanner';
+import { canUsePassword } from '../api/auth';
+import { openPasswordDialog } from './PasswordDialog';
 import { TestBar, useTestPersonName } from './TestBar';
 
 /** Ostrý provoz: upozornění na výpadek spojení se serverem. */
@@ -286,6 +288,7 @@ export function AdminApp(): JSX.Element {
               <span className="sb-user__name">{person}</span>
               <span className="sb-user__role">{roleLabels(words)[session.role]}</span>
             </div>
+            {SERVER_MODE && canUsePassword() && <IconButton icon="lock" size="sm" variant="ghost" label="Heslo pro přihlášení" onClick={openPasswordDialog} />}
             {SERVER_MODE && (
               <IconButton icon="logout" size="sm" variant="ghost" label="Odhlásit se" className="sb-user__logout" onClick={() => void logout()} />
             )}

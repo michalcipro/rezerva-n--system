@@ -157,7 +157,7 @@ describe('přihlašovací odkaz z e-mailu', () => {
     expect(JSON.parse(b.data.get('pohyb.auth.v1') ?? '{}')).toMatchObject({ email: 'obet@example.com', refreshToken: 'R0' });
   });
 
-  it('odkaz z žádosti tohoto prohlížeče (do 24 h, stejný e-mail) se převezme hned a značka zmizí', async () => {
+  it('odkaz z žádosti tohoto prohlížeče (do 2 h, stejný e-mail) se převezme hned a značka zmizí', async () => {
     const b = browser(link('jana@example.cz'), { 'pohyb.auth.pending.v1': marker('jana@example.cz') });
     const auth = await openPage('server');
     expect(auth.getAuth()).toMatchObject({ email: 'jana@example.cz', provider: 'supabase' });
@@ -166,8 +166,8 @@ describe('přihlašovací odkaz z e-mailu', () => {
     expect(b.url()).toBe('https://bookacek.cz/pohyb');
   });
 
-  it('starší než 24 h, jiný e-mail nebo jiný přihlášený účet → potvrzení', async () => {
-    let b = browser(link('jana@example.cz'), { 'pohyb.auth.pending.v1': marker('jana@example.cz', 25 * 3600_000) });
+  it('starší než 2 h, jiný e-mail nebo jiný přihlášený účet → potvrzení', async () => {
+    let b = browser(link('jana@example.cz'), { 'pohyb.auth.pending.v1': marker('jana@example.cz', 3 * 3600_000) });
     let auth = await openPage('server');
     expect(auth.getAuth()).toBeNull();
     expect(auth.pendingRedirectLogin()?.email).toBe('jana@example.cz');

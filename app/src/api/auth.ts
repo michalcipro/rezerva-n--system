@@ -1,8 +1,9 @@
 import { API_URL, DEV_LOGIN, SERVER_MODE, SUPABASE_ANON_KEY, SUPABASE_URL, storageKey } from './config';
 
 /**
- * Přihlášení v prohlížeči. Ostrý provoz: Supabase Auth – jednorázový kód z e-mailu (bez hesel).
- * Lokální vývoj: přihlášení e-mailem bez kódu přes vývojový server.
+ * Přihlášení v prohlížeči. Ostrý provoz: Supabase Auth – e-mail a heslo, nebo jednorázový kód (odkaz) z e-mailu
+ * (první přihlášení, zapomenuté heslo). Heslo si uživatel nastaví až přihlášený. Lokální vývoj: přihlášení
+ * e-mailem bez kódu přes vývojový server.
  * Volá jen pár koncových bodů Auth API přímo přes fetch (bez knihovny supabase-js).
  */
 
@@ -19,8 +20,8 @@ export interface StoredAuth {
 const KEY = storageKey('auth.v1');
 /** Tento prohlížeč si nechal poslat přihlašovací e-mail (e-mail a čas) – odkaz z něj se převezme bez potvrzení. */
 const PENDING_KEY = storageKey('auth.pending.v1');
-/** Stejně dlouho platí odkaz z e-mailu (docs/PROVOZ.md). */
-const PENDING_MAX_MS = 24 * 3600_000;
+/** O něco déle, než platí odkaz z e-mailu (1 hodina, docs/PROVOZ.md). */
+const PENDING_MAX_MS = 2 * 3600_000;
 const listeners = new Set<() => void>();
 let current: StoredAuth | null = read();
 let refreshing: Promise<StoredAuth | null> | null = null;
@@ -68,7 +69,7 @@ function clearPendingLogin(): void {
   }
 }
 
-/** Žádal tento prohlížeč v posledních 24 h o přihlašovací e-mail právě pro tento e-mail? */
+/** Žádal tento prohlížeč nedávno (PENDING_MAX_MS) o přihlašovací e-mail právě pro tento e-mail? */
 function requestedHere(email: string): boolean {
   if (!email) return false;
   try {
@@ -101,16 +102,28 @@ let redirectError: string | null = null;
 /** Přihlášení z odkazu, které čeká na potvrzení (jen v paměti, do úložiště až po potvrzení). */
 let awaiting: StoredAuth | null = null;
 
-function emailFromJwt(token: string): string {
+interface JwtClaims {
+  email?: unknown;
+  user_metadata?: { has_password?: unknown } | null;
+  amr?: { method?: unknown }[] | null;
+}
+
+/** Obsah tokenu jen pro zobrazení (e-mail, nápověda k heslu) – ověřuje ho vždy server. */
+function jwtClaims(token: string): JwtClaims {
   try {
     const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
     const padded = part + '='.repeat((4 - (part.length % 4)) % 4);
     const bytes = Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
-    const claims = JSON.parse(new TextDecoder().decode(bytes)) as { email?: unknown };
-    return typeof claims.email === 'string' ? claims.email.toLowerCase() : '';
+    const claims: unknown = JSON.parse(new TextDecoder().decode(bytes));
+    return claims && typeof claims === 'object' ? (claims as JwtClaims) : {};
   } catch {
-    return '';
+    return {};
   }
+}
+
+function emailFromJwt(token: string): string {
+  const { email } = jwtClaims(token);
+  return typeof email === 'string' ? email.toLowerCase() : '';
 }
 
 function consumeAuthRedirect(): void {
@@ -189,7 +202,14 @@ export function subscribeAuth(l: () => void): () => void {
   return () => listeners.delete(l);
 }
 
-export class AuthError extends Error {}
+export class AuthError extends Error {
+  /** Kód chyby ze Supabase Auth (např. invalid_credentials, weak_password), pokud ho služba poslala. */
+  code: string;
+  constructor(message: string, code = '') {
+    super(message);
+    this.code = code;
+  }
+}
 
 /** Kam se vrátit z odkazu v e-mailu: stejná stránka (provozovna nebo konzole), bez části za # a ?. */
 function returnUrl(): string | null {
@@ -197,12 +217,12 @@ function returnUrl(): string | null {
   return location.origin + location.pathname;
 }
 
-async function authFetch<T>(path: string, body: unknown, bearer?: string): Promise<T> {
+async function authFetch<T>(path: string, body: unknown, bearer?: string, method: 'POST' | 'PUT' = 'POST'): Promise<T> {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) throw new AuthError('Přihlášení není nastavené (chybí adresa Supabase).');
   let res: Response;
   try {
     res = await fetch(`${SUPABASE_URL}/auth/v1${path}`, {
-      method: 'POST',
+      method,
       headers: {
         apikey: SUPABASE_ANON_KEY,
         'Content-Type': 'application/json',
@@ -222,9 +242,10 @@ async function authFetch<T>(path: string, body: unknown, bearer?: string): Promi
   }
   const data = parsed as T & { error_code?: string };
   if (!res.ok) {
-    if (res.status === 429) throw new AuthError('Příliš mnoho pokusů. Počkejte prosím chvíli a zkuste to znovu.');
-    if (data.error_code === 'otp_expired') throw new AuthError('Kód je neplatný nebo vypršel. Nechte si poslat nový.');
-    throw new AuthError(path.startsWith('/verify') ? 'Kód je neplatný nebo vypršel. Nechte si poslat nový.' : 'Přihlášení se nepodařilo. Zkuste to prosím znovu.');
+    const code = typeof data.error_code === 'string' ? data.error_code : '';
+    if (res.status === 429) throw new AuthError('Příliš mnoho pokusů. Počkejte prosím chvíli a zkuste to znovu.', code || 'rate_limited');
+    if (code === 'otp_expired') throw new AuthError('Kód je neplatný nebo vypršel. Nechte si poslat nový.', code);
+    throw new AuthError(path.startsWith('/verify') ? 'Kód je neplatný nebo vypršel. Nechte si poslat nový.' : 'Přihlášení se nepodařilo. Zkuste to prosím znovu.', code);
   }
   return data;
 }
@@ -256,6 +277,91 @@ export async function verifyCode(email: string, code: string): Promise<void> {
   const normalized = email.trim().toLowerCase();
   const t = await authFetch<TokenResponse>('/verify', { type: 'email', email: normalized, token: code.replace(/\s/g, '') });
   write(fromTokens(t, normalized));
+}
+
+/** Přihlášení e-mailem a heslem. */
+export async function signInWithPassword(email: string, password: string): Promise<void> {
+  const normalized = email.trim().toLowerCase();
+  try {
+    const t = await authFetch<TokenResponse>('/token?grant_type=password', { email: normalized, password });
+    write(fromTokens(t, normalized));
+  } catch (e) {
+    if (!(e instanceof AuthError) || e.code === 'rate_limited' || e.code === 'over_request_rate_limit') throw e;
+    if (e.code === 'email_not_confirmed') throw new AuthError('E-mail ještě není ověřený. Přihlaste se prosím kódem z e-mailu.', e.code);
+    if (e.code === 'invalid_credentials' || e.code === 'validation_failed' || e.code === '') throw new AuthError('Nesprávný e-mail nebo heslo.', e.code);
+    throw e;
+  }
+}
+
+/** Nejmenší délka hesla (stejné pravidlo hlídá Supabase Auth; navíc písmena i číslice a ne heslo z úniků dat). */
+export const PASSWORD_MIN_LENGTH = 10;
+
+/** Jde nastavit heslo? Jen u přihlášení přes Supabase Auth (ne vývojové přihlášení ani testovací verze). */
+export function canUsePassword(): boolean {
+  return current?.provider === 'supabase';
+}
+
+/** Co heslu chybí (česky), nebo null. Předběžná kontrola kvůli srozumitelné hlášce – pravidla vynucuje Supabase Auth. */
+export function passwordProblem(password: string): string | null {
+  if (password.length < PASSWORD_MIN_LENGTH) return `Heslo musí mít aspoň ${PASSWORD_MIN_LENGTH} znaků.`;
+  if (!/\p{L}/u.test(password) || !/\d/.test(password)) return 'Heslo musí obsahovat písmena i číslice.';
+  return null;
+}
+
+/** Nastaví nebo změní heslo přihlášeného uživatele. */
+export async function setPassword(password: string): Promise<void> {
+  const token = await accessToken();
+  if (!token || current?.provider !== 'supabase') throw new AuthError('Nejdřív se prosím přihlaste.');
+  try {
+    await authFetch('/user', { password, data: { has_password: true } }, token, 'PUT');
+  } catch (e) {
+    if (!(e instanceof AuthError)) throw e;
+    if (e.code === 'weak_password') throw new AuthError('Heslo je příliš slabé nebo se objevilo v úniku dat. Zvolte prosím jiné.', e.code);
+    if (e.code === 'same_password') throw new AuthError('Nové heslo musí být jiné než to současné.', e.code);
+    if (e.code === 'reauthentication_needed')
+      throw new AuthError('Kvůli bezpečnosti se prosím odhlaste, přihlaste se znovu kódem z e-mailu a heslo změňte hned potom.', e.code);
+    if (e.code === 'rate_limited' || e.code === 'over_request_rate_limit') throw e;
+    throw new AuthError('Heslo se nepodařilo uložit. Zkuste to prosím znovu.', e.code);
+  }
+  rememberPassword(current.email);
+}
+
+const PASSWORD_KEY = storageKey('auth.password.v1');
+
+/** Na tomto zařízení už uživatel heslo nastavil (nebo nabídku odložil) – nabídka hesla se neopakuje. */
+function rememberPassword(email: string, until = Number.MAX_SAFE_INTEGER): void {
+  try {
+    const all = JSON.parse(localStorage.getItem(PASSWORD_KEY) || '{}') as Record<string, number>;
+    all[email] = until;
+    localStorage.setItem(PASSWORD_KEY, JSON.stringify(all));
+  } catch {
+    /* bez úložiště se nabídka jen zopakuje */
+  }
+}
+
+/** Odloží nabídku hesla o 30 dní („Teď ne“). */
+export function postponePasswordOffer(): void {
+  if (current) rememberPassword(current.email, Date.now() + 30 * 24 * 3600_000);
+}
+
+/**
+ * Nabídnout nastavení hesla? Ano po přihlášení kódem nebo odkazem, dokud účet heslo nemá (podle údajů v tokenu)
+ * a uživatel nabídku na tomto zařízení neodložil. Jen nápověda pro rozhraní – nic neověřuje.
+ */
+export function shouldOfferPassword(): boolean {
+  const a = current;
+  if (!a || a.provider !== 'supabase') return false;
+  const claims = jwtClaims(a.accessToken);
+  if (claims.user_metadata?.has_password === true) return false;
+  if (Array.isArray(claims.amr) && claims.amr.some((m) => m?.method === 'password')) return false;
+  try {
+    const all = JSON.parse(localStorage.getItem(PASSWORD_KEY) || '{}') as Record<string, number>;
+    const until = all[a.email];
+    if (typeof until === 'number' && until > Date.now()) return false;
+  } catch {
+    /* bez úložiště nabídnout */
+  }
+  return true;
 }
 
 /** Vývojové přihlášení (jen lokální server s VITE_DEV_LOGIN=1). */

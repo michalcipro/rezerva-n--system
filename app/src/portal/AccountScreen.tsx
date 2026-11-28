@@ -21,6 +21,8 @@ import { prep, type Terms } from '../engine/terms';
 import { addDays, dateOf, daysBetween } from '../engine/time';
 import { SERVER_MODE } from '../api/config';
 import { useClinic, useCommand, useNow, useTerms } from '../store/hooks';
+import { canUsePassword } from '../api/auth';
+import { openPasswordDialog } from '../app/PasswordDialog';
 import { logout } from '../store/server';
 import {
   ActionBar,
@@ -190,6 +192,11 @@ function AccountRoot(): JSX.Element {
 
       <ContactSection />
 
+      {SERVER_MODE && canUsePassword() && (
+        <Button variant="secondary" size="lg" full icon="lock" onClick={openPasswordDialog}>
+          Heslo pro přihlášení
+        </Button>
+      )}
       {SERVER_MODE && (
         <Button variant="secondary" size="lg" full icon="logout" onClick={() => void logout()}>
           Odhlásit se

@@ -151,7 +151,7 @@ export function createSqlStore(query: QueryFn): StateStore {
 
 /**
  * SQL, které v čistém Postgresu (PGlite) napodobí to, co Supabase vytvoří samo:
- * role anon / authenticated / service_role a tabulku uživatelů auth.users (jen sloupce, které čteme).
+ * role anon / authenticated / service_role a tabulku uživatelů auth.users (jen sloupce, které čteme nebo hlídáme).
  * Spouští se před migrací jen lokálně (testy, vývojový server).
  */
 export const SUPABASE_ROLES_SQL = `
@@ -166,6 +166,7 @@ create table if not exists auth.users (
   id uuid primary key,
   email text,
   email_confirmed_at timestamptz,
+  encrypted_password text,
   created_at timestamptz not null default now()
 );
 revoke all on schema auth from public;

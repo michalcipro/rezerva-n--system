@@ -342,3 +342,20 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* ---------------- Přihlášení heslem: oddělovač před kódem z e-mailu ---------------- */
+.auth__or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.auth__or::before,
+.auth__or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
